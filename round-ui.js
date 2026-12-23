@@ -107,7 +107,7 @@
       });
     } else if (s.host) {
       if (["CLUE_READY","BUZZ_OPEN","GUESSING"].includes(s.phase)) {
-        main.append(node("h2","Tebak Wajah"));
+        main.append(node("p","PANEL PETUNJUK","round-section-label"),node("h2","Tebak Wajah"));
         const frame = node("div",undefined,"round-image");
         if (api.image) {
           const img = node("img"); img.src = api.image; img.alt = "Petunjuk foto";
@@ -127,9 +127,13 @@
           }
         } else frame.append(node("p","Foto tidak tersedia."));
         main.append(frame);
-        const controls=node("div",undefined,"round-actions");
-        for(const [label,stage] of [["Potongan awal","tight"],["Lebih luas","mid"],["Tirai 3×3","grid"],["Foto penuh","full"]])
-          controls.append(action(label,"clue",{stage,focus:s.focus}));
+        main.append(node("p","Kontrol petunjuk","round-section-label"));
+        const controls=node("div",undefined,"round-actions round-clue-controls");
+        for(const [label,stage] of [["Potongan awal","tight"],["Lebih luas","mid"],["Tirai 3×3","grid"],["Foto penuh","full"]]){
+          const button=action(label,"clue",{stage,focus:s.focus});
+          button.setAttribute("aria-pressed",String(s.stage===stage));
+          controls.append(button);
+        }
         const focus=node("select");
         focus.dataset.focusKey="clue-focus";
         focus.setAttribute("aria-label","Fokus potongan");
@@ -177,7 +181,7 @@
       const secret=node("details",undefined,"round-secret"); secret.open=Boolean(secretOpen);
       secret.append(node("summary","Jawaban khusus Host"),node("p",s.answer||""));main.append(secret);
     } else {
-      main.append(node("h2",phaseNames[s.phase] || "Tebak Wajah"));
+      main.append(node("p","LAYAR PESERTA","round-section-label"),node("h2",phaseNames[s.phase] || "Tebak Wajah"));
       const own=s.you||{}, hand=s.queue.findLast(h=>h.isYou);
       const canRebuzz=Boolean(s.config.rebuzz && s.phase==="BUZZ_OPEN" && hand?.status==="wrong");
       if(api.avatar && !(hand && ["won","wrong"].includes(hand.status)))main.append(api.avatar(own.character_id));
@@ -206,7 +210,7 @@
       }
       main.append(node("p","Skor: "+(own.score||0)));
     }
-    side.append(node("h3","Antrean"));
+    side.append(node("p","LIVE ROOM","round-section-label"),node("h3","Antrean"));
     if(!s.queue.length)side.append(node("p","Belum ada peserta yang mengacungkan jari.","round-empty"));
     const queue=node("ol",undefined,"round-list");
     const statuses={active:"Sedang menjawab",pending:"Menunggu",wrong:"Salah",skipped:"Dilewati",won:"Benar"};

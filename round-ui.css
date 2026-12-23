@@ -296,3 +296,164 @@ body { overflow-x: clip; }
   .entry-art img { max-height: 120px; }
   .entry-form { padding: 22px; }
 }
+
+/* Live game board */
+#challengeScreen .challenge-card {
+  --board-ink: #eaf7ff;
+  --board-muted: #a8c8db;
+  --board-line: #31556c;
+  --board-panel: #17374e;
+  max-width: 1160px;
+  background: #10283b;
+  border: 1px solid #284c65;
+  border-radius: 24px;
+  color: var(--board-ink);
+  padding: clamp(14px, 2.4vw, 28px);
+  box-shadow: 0 16px 36px #0b263429;
+}
+.challenge-card .round-top {
+  padding: 12px 14px;
+  background: #193d55;
+  border: 1px solid var(--board-line);
+  border-radius: 14px;
+  margin-bottom: 10px;
+}
+.challenge-card .round-chip {
+  background: #244f69;
+  color: #c4edff;
+  border: 1px solid #3b6880;
+  padding: 7px 12px;
+}
+.challenge-card .round-top .btn {
+  background: transparent;
+  border: 1px solid #50758a;
+  color: var(--board-ink);
+}
+.challenge-card .round-guide {
+  color: var(--board-muted);
+  font-size: 14px;
+  margin: 12px 2px 18px;
+}
+.challenge-card .round-layout {
+  grid-template-columns: minmax(0, 2fr) minmax(250px, .85fr);
+  align-items: start;
+  gap: 16px;
+}
+.challenge-card .round-main, .challenge-card .round-side {
+  background: var(--board-panel);
+  border: 1px solid var(--board-line);
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 22px);
+}
+.challenge-card .round-section-label {
+  color: #72d5ff;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .12em;
+  margin: 0 0 7px;
+  line-height: 1.4;
+}
+.challenge-card .round-main h2 {
+  color: #fff;
+  font-size: clamp(25px, 3vw, 40px);
+  letter-spacing: -.045em;
+}
+.challenge-card .round-main h3, .challenge-card .round-side h3 { color: #fff; }
+.challenge-card .round-image {
+  aspect-ratio: 16/10;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at center, #234e68, #0a2031);
+  border: 1px solid #3b6076;
+  display: grid;
+  place-items: center;
+}
+.challenge-card .round-image img { position: absolute; inset: 0; object-fit: contain; }
+.challenge-card .round-image p { color: var(--board-muted); }
+.challenge-card .round-actions {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.challenge-card .round-clue-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.challenge-card .round-actions .btn,
+.challenge-card .round-main > .btn,
+.challenge-card .round-side .btn {
+  border-radius: 10px;
+  background: #24485f;
+  color: #e0f2fc;
+  border: 1px solid #41677e;
+  box-shadow: none;
+  font-size: 14px;
+}
+.challenge-card .round-actions .btn[aria-pressed="true"] {
+  background: #a9eaff;
+  border-color: #a9eaff;
+  color: #10384d;
+}
+.challenge-card .round-main .btn.primary,
+.challenge-card .round-actions .btn.primary {
+  background: #42ccff;
+  border-color: #42ccff;
+  color: #072a3e;
+  font-weight: 750;
+}
+.challenge-card .round-main > .btn.primary { min-height: 48px; }
+.challenge-card .round-main .round-buzzer { min-height: 68px; font-size: 20px; }
+.challenge-card .round-actions select {
+  width: 100%;
+  background: #102c40;
+  color: #e0f2fc;
+  border-color: #41677e;
+}
+.challenge-card .round-list-row {
+  background: #102d42;
+  border-color: var(--board-line);
+  color: var(--board-ink);
+}
+.challenge-card .round-list-row.round-active {
+  background: #205673;
+  border-color: #52ceff;
+  color: #fff;
+}
+.challenge-card .round-rank { background: #24536c; color: #a7e7ff; }
+.challenge-card .round-list-row small,
+.challenge-card .round-points,
+.challenge-card .round-empty { color: var(--board-muted); }
+.challenge-card .round-notice,
+.challenge-card .round-clock { background: #204a63; color: #d2f3ff; border-color: #41677e; }
+.challenge-card .round-secret { border-color: var(--board-line); color: var(--board-muted); }
+.challenge-card .round-full-image, .challenge-card .round-meme { border-radius: 12px; }
+.challenge-card.projector-only .round-layout { grid-template-columns: 1fr; }
+.challenge-card.projector-only .round-section-label,
+.challenge-card.projector-only .round-main > .btn { display: none; }
+
+/* Lobby and player selection */
+.lobby-card, .character-select-card, .host-card {
+  border-radius: 22px;
+  border-color: var(--play-border);
+}
+.lobby-card .section-heading, .character-select-card .section-heading,
+.host-card .section-heading {
+  border-bottom: 1px solid var(--play-border);
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+}
+.lobby-card .panel, .host-card .panel {
+  background: var(--surface-soft);
+  border: 1px solid var(--play-border);
+  border-radius: 16px;
+}
+.lobby-host-controls {
+  border: 1px solid var(--play-border);
+  border-radius: 16px;
+  padding: 16px;
+  background: var(--surface-soft);
+}
+.lobby-host-controls[hidden] { display: none; }
+@media (max-width: 760px) {
+  .challenge-card .round-layout { grid-template-columns: 1fr; }
+  .challenge-card .round-side { padding: 14px; }
+  .challenge-card .round-top .btn { margin-left: 0; }
+}
