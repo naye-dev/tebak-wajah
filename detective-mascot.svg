@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" role="img" aria-label="Maskot Frogs detektif dengan kaca pembesar">
+<defs>
+  <linearGradient id="coat" x2=".7" y2="1"><stop stop-color="#e2bb85"/><stop offset=".48" stop-color="#af8050"/><stop offset="1" stop-color="#68462f"/></linearGradient>
+  <linearGradient id="hat" x2=".7" y2="1"><stop stop-color="#f4d8a8"/><stop offset=".5" stop-color="#bd925e"/><stop offset="1" stop-color="#795232"/></linearGradient>
+  <linearGradient id="shell" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#d2f4ff"/><stop offset="1" stop-color="#5cafd1"/></linearGradient>
+  <linearGradient id="blue" x2=".7" y2="1"><stop stop-color="#68e2ff"/><stop offset=".5" stop-color="#00aeef"/><stop offset="1" stop-color="#00689c"/></linearGradient>
+  <linearGradient id="visor" x2=".8" y2="1"><stop stop-color="#205772"/><stop offset="1" stop-color="#081f37"/></linearGradient>
+  <radialGradient id="glass"><stop stop-color="#ddfaff" stop-opacity=".65"/><stop offset="1" stop-color="#48caff" stop-opacity=".45"/></radialGradient>
+  <radialGradient id="shade"><stop stop-color="#123e5a" stop-opacity=".4"/><stop offset="1" stop-color="#123e5a" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="172" cy="205" rx="106" ry="12" fill="url(#shade)"/>
+<!-- Trench coat and collar -->
+<path d="M112 140q-30 10-40 53l-7 13q100 12 196 0l-12-30q-11-31-45-38z" fill="url(#coat)" stroke="#805a37" stroke-width="2"/>
+<path d="M145 142l27 55 30-55z" fill="#eaf6fa"/>
+<path d="M170 151l-9 12 9 31 12-30-9-13z" fill="url(#blue)"/>
+<path d="M124 140l-14 20 22 6-9 13 46 25-28-60z M205 139l17 20-21 7 9 13-38 25 27-61z" fill="url(#hat)" stroke="#896440" stroke-width="2"/>
+<g fill="#563c2b"><circle cx="146" cy="190" r="3"/><circle cx="198" cy="190" r="3"/></g>
+<!-- Drone arms -->
+<path d="M115 92 79 72 M219 92l37-20" stroke="#73b9d2" stroke-width="12" stroke-linecap="round"/>
+<g fill="url(#blue)"><ellipse cx="79" cy="72" rx="15" ry="9"/><ellipse cx="256" cy="72" rx="15" ry="9"/></g>
+<g fill="#72d9f4"><ellipse cx="79" cy="65" rx="28" ry="3"/><ellipse cx="256" cy="65" rx="28" ry="3"/></g>
+<!-- Robot face -->
+<rect x="102" y="76" width="131" height="80" rx="32" fill="url(#shell)" stroke="#6db5d2" stroke-width="2"/>
+<rect x="113" y="89" width="109" height="53" rx="21" fill="url(#visor)"/>
+<g fill="#45d9ff"><ellipse cx="143" cy="111" rx="10" ry="13"/><ellipse cx="191" cy="111" rx="10" ry="13"/></g>
+<g fill="#fff"><circle cx="140" cy="106" r="4"/><circle cx="188" cy="106" r="4"/></g>
+<path d="M159 128q10 7 20-1" stroke="#6ceaff" stroke-width="3" fill="none" stroke-linecap="round"/>
+<!-- Deerstalker hat -->
+<path d="M104 80q4-44 53-52 48-8 68 49z" fill="url(#hat)" stroke="#916a43" stroke-width="2"/>
+<path d="M161 29q-17 18-18 44 M161 29q26 17 38 43" fill="none" stroke="#8d663e" stroke-width="2"/>
+<path d="M104 70q58-14 122 1l5 13q-66-10-130 4z" fill="#735039"/>
+<path d="M104 78q-30 4-39 14 24 7 61-6 M213 77q27 2 37 12-15 6-40-3" fill="url(#hat)" stroke="#88613c" stroke-width="2"/>
+<path d="M157 28q-15-15-24-5 1 12 23 10 17-17 28-10 1 12-25 11" fill="url(#coat)"/>
+<!-- Arm holding magnifying glass -->
+<path d="M228 160q23 11 41-5" stroke="#775136" stroke-width="21" stroke-linecap="round" fill="none"/>
+<path d="M228 155q23 11 41-5" stroke="url(#coat)" stroke-width="17" stroke-linecap="round" fill="none"/>
+<path d="M269 155l19-29" stroke="#164d70" stroke-width="13" stroke-linecap="round"/>
+<circle cx="270" cy="154" r="12" fill="url(#blue)"/>
+<circle cx="298" cy="108" r="31" fill="url(#glass)" stroke="#087ba9" stroke-width="8"/>
+<circle cx="298" cy="108" r="26" fill="none" stroke="#92e7ff" stroke-width="2"/>
+<path d="M281 100q5-13 17-14" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+<circle cx="309" cy="119" r="3" fill="#d7f8ff"/>
+</svg>

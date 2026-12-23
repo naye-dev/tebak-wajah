@@ -101,5 +101,7 @@ a:focus-visible{outline:3px solid #008ac5;outline-offset:4px}
 .mascot-button.reacting .hero-mascot{animation:mascot-reaction .65s ease-in-out}
 @keyframes mascot-reaction{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-12px) rotate(-9deg)}65%{transform:translateY(-5px) rotate(7deg)}}
 @media(prefers-reduced-motion:reduce){.mascot-button.reacting .hero-mascot{animation:none}}
+.face-art{background:radial-gradient(ellipse at 50% 90%,#ecfaff,#9edcf5 70%,#83c4ed)}
+.game-illustration{height:100%;max-width:100%;object-fit:contain}
 .hero .eyebrow span,.cta{background:#43c3ed}
 h1 span{color:#75d9f5}
