@@ -26,7 +26,7 @@
     {id:"spons",name:"Bro Rasakan",img:"karakter/spons.png"}
   ];
   let selectedCharacterId="";
-  const remote = {role:"",roomCode:"",playerId:"",hostToken:"",memes:null,snapshot:null,clockOffset:0,pollId:null,busy:false,lastQuestion:-1,revealKey:"",chatKey:"",reactionKey:"",error:""};
+  const remote = {role:"",roomCode:"",playerId:"",hostToken:"",memes:null,snapshot:null,pollId:null,busy:false,chatKey:"",reactionKey:"",error:""};
   let sourceImage = null, sourceData = "", crop = {x:90,y:55,w:180,h:180}, dragging = false, resizing = false, dragOffset = {x:0,y:0}, uploadVersion = 0;
   const cropCanvas = $("cropCanvas"), cropCtx = cropCanvas.getContext("2d");
   const previewCanvas = $("previewCanvas"), previewCtx = previewCanvas.getContext("2d");
@@ -435,10 +435,6 @@
     else{meme.audioData=oldAudioData;meme.audioName=oldAudioName;}
     renderMemes();
   }
-  function pickAudioMeme(memes){
-    const available=memes.filter(m=>m.audioData);
-    return available.length?available[Math.floor(Math.random()*available.length)]:null;
-  }
   function memeScenes(){
     return remote.role && remote.snapshot && remote.snapshot.meme_scenes || state.memeScenes;
   }
@@ -490,7 +486,7 @@
   function renderMemes(){
     const box=$("memeList");box.innerHTML="";
     if(!state.memes.length){box.innerHTML='<p class="helper">Belum ada meme. Unggah gambar untuk mulai.</p>';return;}
-    const labels={all:"Umum",correct:"Benar",wrong:"Salah",timeout:"Waktu habis"};
+    const labels={all:"Umum",correct:"Benar",wrong:"Salah",timeout:"Arsip waktu habis"};
     state.memes.forEach(m=>{
       const item=document.createElement("div");item.className="meme-item";
       const img=document.createElement("img");img.className="meme-thumbnail";img.src=m.data;img.alt="Meme";
@@ -678,7 +674,6 @@
           next.question.fullImage=prior.question.fullImage;
       }
       restoreImages(snapshot,previous);
-      if(snapshot.server_now)remote.clockOffset=Date.parse(snapshot.server_now)-Date.now();
       if(snapshot.status==="playing"||snapshot.status==="revealed"||snapshot.status==="finished"){
         const round=await roundRpc("state",{},roundAssetKey);
         if(round.phase==="LOBBY")throw new Error("Room memakai versi lama. Buat lobby baru.");
@@ -765,7 +760,7 @@
       sessionStorage.setItem("tebakWajahHost:"+code,token);
       sessionStorage.setItem("tebakWajahActiveHost",code);
       remote.role="host";remote.roomCode=code;remote.playerId="";remote.hostToken=token;
-        remote.memes=state.memes;remote.lastQuestion=-1;remote.revealKey="";remote.soundRevealKey="";remote.minimized=false;remote.chatKey="";remote.reactionKey="";remote.error="";
+        remote.memes=state.memes;remote.chatKey="";remote.reactionKey="";remote.error="";
       state.roomCode=code;persist($("roomMessage"));
       $("sharedRoomCode").textContent=code;
       const share=new URL(window.location.href);share.searchParams.set("room",code);
@@ -810,7 +805,7 @@
     });
     if(!Array.isArray(sharedMemes))throw new Error("Data meme room tidak valid.");
     remote.role="player";remote.roomCode=code;remote.playerId=id;remote.hostToken="";
-    remote.memes=sharedMemes;remote.lastQuestion=-1;remote.revealKey="";remote.submittedIndex=-1;remote.minimized=false;remote.chatKey="";remote.reactionKey="";remote.error="";
+    remote.memes=sharedMemes;remote.chatKey="";remote.reactionKey="";remote.error="";
     try{localStorage.setItem("frogsActivePlayer",JSON.stringify({code,name,characterId}));}catch(err){}
     showScreen("lobby");startRemotePolling();
   }
@@ -831,7 +826,7 @@
       sessionStorage.removeItem("tebakWajahPlayer:"+code);
     }catch(err){}
     remote.role="";remote.roomCode="";remote.playerId="";remote.hostToken="";remote.memes=null;
-    remote.snapshot=null;remote.lastQuestion=-1;remote.revealKey="";remote.submittedIndex=-1;remote.minimized=false;remote.chatKey="";remote.reactionKey="";remote.error="";
+    remote.snapshot=null;remote.chatKey="";remote.reactionKey="";remote.error="";
     showScreen("home");
     if(exitError)$("joinError").textContent="Koneksi room terputus; server belum menerima permintaan keluar: "+exitError;
   }
@@ -974,12 +969,12 @@
     reactionFrame=requestAnimationFrame(animate);
   }
   function submitAnswer(answer){if(answered)return;answered=true;$("answerGrid").querySelectorAll("button").forEach(button=>button.disabled=true);const q=state.questions[currentIndex];const isCorrect=answer===q.answer;let earned=0;if(isCorrect){correct++;streak++;earned=100+localPerformance;score+=earned;sound("correct");}else{wrong++;streak=0;sound("wrong");}
-    $("correctAnswerLine").hidden=false;$("correctAnswerDisplay").textContent=q.answer;$("fullFace").hidden=false;$("fullFace").alt="Foto wajah asli";$("fullFace").src=q.fullImage;$("playerMemeFallback").hidden=true;$("resultStatus").textContent=answer===null?"WAKTU HABIS":isCorrect?"BENAR!":"KURANG TEPAT";$("resultStatus").classList.toggle("bad",!isCorrect);$("revealTitle").textContent=answer===null?"Waktu kamu sudah habis!":isCorrect?"Jawaban kamu tepat!":"Belum tepat, tetap semangat!";$("earnedScore").textContent=earned;$("scoreDisplay").textContent=score;
+    $("correctAnswerLine").hidden=false;$("correctAnswerDisplay").textContent=q.answer;$("fullFace").hidden=false;$("fullFace").alt="Foto wajah asli";$("fullFace").src=q.fullImage;$("resultStatus").textContent=isCorrect?"BENAR!":"KURANG TEPAT";$("resultStatus").classList.toggle("bad",!isCorrect);$("revealTitle").textContent=isCorrect?"Jawaban kamu tepat!":"Belum tepat, tetap semangat!";$("earnedScore").textContent=earned;$("scoreDisplay").textContent=score;
     renderLiveLeaderboard("revealLeaderboard",[ {id:"local",name:player,score,correct,character_id:selectedCharacterId}],"local",player);
     showAnswerCharacterReaction(isCorrect);
-    showScreen("reveal",answer===null?"timeout":isCorrect?"correct":"wrong");
+    showScreen("reveal",isCorrect?"correct":"wrong");
   }
-  function showResults(){$("resultPlayer").textContent=player;$("finalScore").textContent=score;$("correctCount").textContent=correct;$("wrongCount").textContent=wrong;$("accuracy").textContent=Math.round(correct/Math.max(1,state.questions.length)*100)+"%";showScreen("result");}
+  function showResults(){$("resultPlayer").textContent=player;$("finalScore").textContent=score;$("correctCount").textContent=correct;$("wrongCount").textContent=wrong;$("performanceTotal").textContent=Math.max(0,score-correct*100);showScreen("result");}
   $("nextQuestion").onclick=()=>{currentIndex++;showQuestion();};$("exitGame").onclick=()=>{if(remote.role){leaveRemoteRoom();return;}showScreen("home");$("roomInput").value=state.roomCode;};$("playAgain").onclick=()=>startGame();$("backHome").onclick=()=>{if(remote.role){leaveRemoteRoom();return;}showScreen("home");$("roomInput").value=state.roomCode;};
   $("openHost").onclick=()=>{ $("hostRoomInput").value=state.roomCode;renderMemes();renderQuestionList();$("memeHome").checked=state.memeScenes.home;$("memeQuestion").checked=state.memeScenes.question;$("memeReveal").checked=state.memeScenes.reveal;showScreen("host");};
   $("hostBack").onclick=()=>{showScreen("home");$("roomInput").value=state.roomCode;};
@@ -1049,7 +1044,7 @@
       }
       const memes=await supabaseRpc("quiz_room_memes",{p_room_code:code,p_client_id:null,p_host_token:token});
       remote.role="host";remote.roomCode=code;remote.hostToken=token;remote.memes=memes;
-      remote.snapshot=snapshot;remote.clockOffset=Date.parse(snapshot.server_now)-Date.now();
+      remote.snapshot=snapshot;
       showScreen("lobby");
       startRemotePolling();
     }catch(err){

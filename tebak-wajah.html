@@ -98,13 +98,12 @@
               <option value="all">Umum — tampil acak</option>
               <option value="correct">Jawaban benar</option>
               <option value="wrong">Jawaban salah</option>
-              <option value="timeout">Waktu habis</option>
             </select>
-            <p class="helper">Meme benar/salah/waktu habis tampil saat reveal. Tambahkan suara opsional di kartu tiap meme (maksimal 8 detik dan 250 KB); suara diputar saat reveal di Host dan perangkat peserta.</p>
+            <p class="helper">Meme benar atau salah tampil saat hasil tebakan. Suara opsional maksimal 8 detik dan 250 KB.</p>
             <div class="meme-settings">
               <label><input type="checkbox" id="memeHome" checked> Sebelum Mulai (Home)</label>
-              <label><input type="checkbox" id="memeQuestion" checked> Saat Soal Berlangsung</label>
-              <label><input type="checkbox" id="memeReveal" checked> Saat Reveal</label>
+              <label><input type="checkbox" id="memeQuestion" checked> Saat Latihan Lokal</label>
+              <label><input type="checkbox" id="memeReveal" checked> Saat Hasil Tebakan</label>
             </div>
             <div id="memeList" class="meme-list"><p class="helper">Belum ada meme. Unggah gambar untuk mulai.</p></div>
             <p id="memeMessage" class="helper" role="status"></p>
@@ -243,10 +242,6 @@
         <p id="correctAnswerLine" class="correct-line">Jawaban benar: <strong id="correctAnswerDisplay"></strong></p>
         <div class="reveal-photo-wrap">
           <img id="fullFace" alt="Foto wajah asli">
-          <div id="playerMemeFallback" class="meme-fallback" hidden>
-            <span aria-hidden="true">🎭</span>
-            <span id="playerMemeFallbackText">Host belum mengunggah meme untuk hasil ini.</span>
-          </div>
         </div>
         <div class="reveal-score">+<strong id="earnedScore">0</strong> poin</div>
         <div id="revealLeaderboard" class="live-leaderboard" aria-label="Peringkat sementara"></div>
@@ -262,7 +257,7 @@
         <div class="stats-grid">
           <div><strong id="correctCount">0</strong><span>Benar</span></div>
           <div><strong id="wrongCount">0</strong><span>Salah</span></div>
-          <div><strong id="accuracy">0%</strong><span>Akurasi</span></div>
+          <div><strong id="performanceTotal">0</strong><span>Poin gaya</span></div>
         </div>
         <button id="playAgain" class="btn primary full" type="button">Main Lagi</button>
         <button id="backHome" class="btn secondary full" type="button">Kembali ke Home</button>
