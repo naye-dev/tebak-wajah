@@ -92,5 +92,14 @@ a:focus-visible{outline:3px solid #008ac5;outline-offset:4px}
   .game-card.ready:hover{transform:translateY(-3px);box-shadow:0 10px 22px #123e5a22}
 }
 @media(prefers-reduced-motion:reduce){.game-card{transition:none}}
+.mascot{padding:12px 0}
+.mascot-button{position:relative;border:0;background:transparent;cursor:pointer;color:#e0f5ff;display:flex;align-items:center;flex-direction:column;width:100%;padding:0;font:inherit;border-radius:22px;z-index:1}
+.mascot-button:focus-visible{outline:3px solid #77dcff;outline-offset:4px}
+.mascot-hint{font-size:12px;font-weight:650;letter-spacing:.03em;border:1px solid #77c5e477;border-radius:20px;padding:6px 13px;background:#123e5a}
+.mascot-bubble{position:relative;z-index:2;max-width:300px;text-align:center;background:#f0fbff;color:#123e5a;border-radius:16px;box-shadow:0 5px 16px #092b4333;font-size:14px;font-weight:650;line-height:1.45;padding:10px 15px;display:none}
+.mascot-bubble.visible{display:block}
+.mascot-button.reacting .hero-mascot{animation:mascot-reaction .65s ease-in-out}
+@keyframes mascot-reaction{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-12px) rotate(-9deg)}65%{transform:translateY(-5px) rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.mascot-button.reacting .hero-mascot{animation:none}}
 .hero .eyebrow span,.cta{background:#43c3ed}
 h1 span{color:#75d9f5}

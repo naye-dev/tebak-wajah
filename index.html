@@ -20,9 +20,13 @@
         <p class="intro">Satu panggung, tiga permainan. Kumpulkan timmu dan mulai keseruannya!</p>
         <a class="cta" href="#games">Jelajahi game</a>
       </div>
-      <div class="mascot" aria-hidden="true">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <img class="hero-mascot" src="frogs-mascot.svg" alt="Maskot robot drone Frogs">
+      <div class="mascot">
+        <div class="orbit orbit-one" aria-hidden="true"></div><div class="orbit orbit-two" aria-hidden="true"></div>
+        <div class="mascot-bubble" id="mascotMessage" role="status" aria-live="polite"></div>
+        <button class="mascot-button" type="button" id="mascotInteract" aria-label="Berinteraksi dengan maskot Frogs">
+          <img class="hero-mascot" src="frogs-mascot.svg" alt="">
+          <span class="mascot-hint">Sapa maskot</span>
+        </button>
       </div>
     </section>
     <section id="games" class="games" aria-labelledby="games-title">
@@ -58,5 +62,6 @@
     </section>
   </main>
   <footer>Frogs Indonesia · Frogs Play · Kick Off 2027</footer>
+  <script src="hub.js" defer></script>
 </body>
 </html>
