@@ -224,14 +224,14 @@ body { overflow-x: clip; }
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: 180px;
+  min-height: 210px;
   flex: 1;
   margin: 10px 0;
 }
 .entry-art img {
   position: relative;
-  width: min(100%, 330px);
-  max-height: 245px;
+  width: min(100%, 400px);
+  max-height: 300px;
   object-fit: contain;
   filter: drop-shadow(0 12px 12px #06243b55);
 }
@@ -306,8 +306,8 @@ body { overflow-x: clip; }
   .app-shell:has(#homeScreen.active) footer { margin: 12px 0 0; padding: 8px 0; }
   #homeScreen .entry-stage { padding: 24px clamp(24px, 3vw, 42px); }
   #homeScreen .entry-stage h1 { font-size: clamp(48px, 6vw, 72px); margin: 12px 0; }
-  #homeScreen .entry-art { min-height: 110px; margin: 6px 0; }
-  #homeScreen .entry-art img { max-height: min(20vh, 170px); }
+  #homeScreen .entry-art { min-height: 130px; margin: 6px 0; }
+  #homeScreen .entry-art img { max-height: min(25vh, 205px); }
   #homeScreen .entry-steps { padding-top: 10px; }
   #homeScreen .entry-form { padding: 24px clamp(24px, 3vw, 42px); }
   #homeScreen .entry-description { margin-bottom: 8px; }
@@ -319,8 +319,8 @@ body { overflow-x: clip; }
   .entry-stage { padding: 22px; }
   .entry-stage h1 { font-size: 46px; margin: 12px 0 8px; }
   .entry-stage h1 br { display: none; }
-  .entry-art { min-height: 100px; height: 120px; margin: 4px 0; }
-  .entry-art img { max-height: 120px; }
+  .entry-art { min-height: 125px; height: 150px; margin: 4px 0; }
+  .entry-art img { max-height: 150px; }
   .entry-form { padding: 22px; }
 }
 
