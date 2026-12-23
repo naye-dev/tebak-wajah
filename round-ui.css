@@ -483,6 +483,15 @@ body { overflow-x: clip; }
   background: var(--surface-soft);
 }
 .lobby-host-controls[hidden] { display: none; }
+.local-round-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 16px 0;
+}
+.local-round-actions > p, .local-round-actions > label { flex-basis: 100%; }
+.local-round-actions > .btn { flex: 1 1 auto; }
 @media (max-width: 760px) {
   .challenge-card .round-layout { grid-template-columns: 1fr; }
   .challenge-card .round-side { padding: 14px; }

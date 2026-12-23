@@ -7,11 +7,11 @@
   const MAX_MEME_AUDIO_BYTES = 250 * 1024;
   const MAX_MEME_AUDIO_SECONDS = 8;
   const MAX_SHARED_MEME_BYTES = 5000000;
-  const defaults = { roomCode: "MOCHI1", memes: [], memeScenes: {home:true, question:true, reveal:true}, showParticipantQuestionImage:false, questions: [] };
+  const defaults = { roomCode: "MOCHI1", memes: [], memeScenes: {home:true, question:true, reveal:true}, questions: [] };
   let state = loadState();
   let pendingMemeAudioUploads = 0;
   let player = "", currentIndex = 0, score = 0, correct = 0, wrong = 0, streak = 0;
-  let timerId = null, timeLeft = 0, totalTime = 15, timerEnd = 0, answered = false;
+  let answered = false;
   let audioContext = null, memeAudioPlayer = null, memeAudioId = "", muted = false, manualTheme = false;
   let reactionFrame=0, reactionKey="";
   let localPerformance=0;
@@ -26,7 +26,7 @@
     {id:"spons",name:"Bro Rasakan",img:"karakter/spons.png"}
   ];
   let selectedCharacterId="";
-  const remote = {role:"",roomCode:"",playerId:"",hostToken:"",memes:null,snapshot:null,clockOffset:0,pollId:null,timerId:null,busy:false,lastQuestion:-1,revealKey:"",soundRevealKey:"",submitting:false,submittedIndex:-1,minimized:false,chatKey:"",reactionKey:"",error:""};
+  const remote = {role:"",roomCode:"",playerId:"",hostToken:"",memes:null,snapshot:null,clockOffset:0,pollId:null,busy:false,lastQuestion:-1,revealKey:"",chatKey:"",reactionKey:"",error:""};
   let sourceImage = null, sourceData = "", crop = {x:90,y:55,w:180,h:180}, dragging = false, resizing = false, dragOffset = {x:0,y:0}, uploadVersion = 0;
   const cropCanvas = $("cropCanvas"), cropCtx = cropCanvas.getContext("2d");
   const previewCanvas = $("previewCanvas"), previewCtx = previewCanvas.getContext("2d");
@@ -65,8 +65,6 @@
   function isQuestion(q){
     return q && typeof q.id === "string" && typeof q.question === "string" &&
       typeof q.part === "string" && typeof q.answer === "string" &&
-      Array.isArray(q.wrong) && q.wrong.length === 3 && q.wrong.every(a=>typeof a === "string") &&
-      Number.isFinite(Number(q.timer)) && Number(q.timer) > 0 &&
       typeof q.fullImage === "string" && q.fullImage.length > 0 &&
       typeof q.croppedImage === "string" && q.croppedImage.length > 0;
   }
@@ -89,7 +87,6 @@
         ...saved,
         roomCode:typeof saved.roomCode==="string"&&saved.roomCode.trim()?saved.roomCode.trim().slice(0,12).toUpperCase():defaults.roomCode,
         memes,
-        showParticipantQuestionImage:typeof saved.showParticipantQuestionImage==="boolean"?saved.showParticipantQuestionImage:defaults.showParticipantQuestionImage,
         memeScenes:{
           home:saved.memeScenes&&typeof saved.memeScenes.home==="boolean"?saved.memeScenes.home:defaults.memeScenes.home,
           question:saved.memeScenes&&typeof saved.memeScenes.question==="boolean"?saved.memeScenes.question:defaults.memeScenes.question,
@@ -205,9 +202,9 @@
   }
   function makeDefaultQuestions(){
     return [
-      {id:"demo1",question:"Kumis tebal ini milik siapa?",part:"BAGIAN MULUT",answer:"Budi Kumis",wrong:["Siti Gingsul","Ucup Kacamata","Mbak Rara"],timer:15,fullImage:cartoon("budi"),croppedImage:cartoonCrop("budi")},
-      {id:"demo2",question:"Senyum dengan gingsul ini milik siapa?",part:"BAGIAN GIGI",answer:"Siti Gingsul",wrong:["Budi Kumis","Ucup Kacamata","Pak Darto"],timer:12,fullImage:cartoon("siti"),croppedImage:cartoonCrop("siti")},
-      {id:"demo3",question:"Kacamata bulat ini milik siapa?",part:"BAGIAN MATA",answer:"Ucup Kacamata",wrong:["Budi Kumis","Siti Gingsul","Mbak Rara"],timer:20,fullImage:cartoon("ucup"),croppedImage:cartoonCrop("ucup")}
+      {id:"demo1",question:"Kumis tebal ini milik siapa?",part:"BAGIAN MULUT",answer:"Budi Kumis",fullImage:cartoon("budi"),croppedImage:cartoonCrop("budi")},
+      {id:"demo2",question:"Senyum dengan gingsul ini milik siapa?",part:"BAGIAN GIGI",answer:"Siti Gingsul",fullImage:cartoon("siti"),croppedImage:cartoonCrop("siti")},
+      {id:"demo3",question:"Kacamata bulat ini milik siapa?",part:"BAGIAN MATA",answer:"Ucup Kacamata",fullImage:cartoon("ucup"),croppedImage:cartoonCrop("ucup")}
     ];
   }
   function drawCartoon(kind){
@@ -595,8 +592,6 @@
       return;
     }
     const target=document.querySelector("#lobbyScreen.active")?$("lobbyStatus"):
-      document.querySelector("#projectorScreen.active")?$("projectorStatus"):
-      document.querySelector("#answerWaitScreen.active")?$("answerWaitStatus"):
       document.querySelector("#gameScreen.active")?$("playerGameStatus"):$("lobbyStatus");
     target.textContent=message;
   }
@@ -652,238 +647,15 @@
     if(isHost){
       $("startSharedGame").hidden=snapshot.status!=="waiting";
       $("startSharedGame").disabled=snapshot.participants.length===0;
-      $("hostOpenProjector").hidden=snapshot.status==="waiting";
     }
     if(remote.error)$("lobbyStatus").textContent=remote.error;
     else if(snapshot.status==="closed")$("lobbyStatus").textContent="Room ini telah ditutup oleh Host.";
     else if(snapshot.status==="waiting"&&isHost)$("lobbyStatus").textContent="Bagikan kode "+remote.roomCode+" kepada peserta.";
     else $("lobbyStatus").textContent="";
   }
-  async function handAction(action,extra={}){
-    return supabaseRpc("quiz_hand_action",{
-      p_room_code:remote.roomCode,p_action:action,
-      p_player_id:remote.role==="player"?remote.playerId:null,
-      p_host_token:remote.role==="host"?remote.hostToken:null,...extra
-    });
-  }
-  async function runHandAction(action,extra={}){
-    try{
-      await handAction(action,extra);
-      await refreshRemote();
-    }catch(err){setRemoteStatus(err.message);}
-  }
-  let handQueueKey="", selectedHand=null;
-  function renderHandHost(snapshot){
-    const panel=$("handHostPanel");
-    panel.hidden=snapshot.status!=="playing";
-    if(panel.hidden)return;
-    $("handAnswer").textContent=snapshot.question.answer||"";
-    const queue=snapshot.handQueue||[];
-    const selected=queue.find(h=>h.state==="selected");
-    if(selectedHand!==selected?.id){
-      selectedHand=selected?.id;
-      $("performanceScore").value="0";
-    }
-    $("handJudging").hidden=!selected;
-    $("handSelected").textContent=selected?"Sedang menebak: "+selected.name:"";
-    const key=JSON.stringify(queue);
-    if(key===handQueueKey)return;
-    handQueueKey=key;
-    const list=$("handQueue");
-    list.replaceChildren();
-    if(!queue.length){
-      const p=document.createElement("p");p.textContent="Menunggu peserta mengacungkan jari.";list.append(p);
-    }
-    queue.forEach((hand,i)=>{
-      const row=document.createElement("div");row.className="hand-row";
-      const name=document.createElement("span");
-      name.textContent=(i+1)+". "+hand.name+" · "+({queued:"Antrean",selected:"Sedang tampil",judged:"Dinilai"}[hand.state]);
-      row.append(name);
-      if(hand.state==="queued"){
-        const pick=document.createElement("button");pick.type="button";pick.className="btn secondary";
-        pick.textContent="Panggil";pick.disabled=Boolean(selected);
-        pick.onclick=()=>runHandAction("select",{p_hand_id:hand.id});
-        row.append(pick);
-      }
-      list.append(row);
-    });
-  }
-  function renderHandPlayer(snapshot){
-    ensureScreen("game");
-    const key=remote.roomCode+":"+snapshot.question_index;
-    if(remote.lastQuestion!==key){
-      remote.lastQuestion=key;
-      renderStickers("question");
-      $("questionNumber").textContent="SOAL "+(snapshot.question_index+1)+" / "+snapshot.question_count;
-      $("playerNameDisplay").textContent=snapshot.you?snapshot.you.name:player;
-      $("playerAvatar").replaceChildren(createCharacterAvatar(snapshot.you&&snapshot.you.character_id));
-      $("facePartDisplay").textContent=snapshot.question.part||"";
-      $("questionDisplay").textContent="Lihat potongan foto di layar Host";
-      $("croppedFace").parentElement.hidden=true;
-      $("participantImageNotice").hidden=false;
-      $("participantImageNotice").textContent="Tebak secara lisan saat dipanggil Host.";
-      const grid=$("answerGrid");grid.replaceChildren();
-      const button=document.createElement("button");
-      button.type="button";button.className="btn primary full";button.id="raiseHand";
-      button.textContent="Acungkan Jari";
-      button.onclick=async()=>{
-        button.disabled=true;
-        try{await handAction("raise");await refreshRemote();}
-        catch(err){$("handPlayerStatus").textContent=err.message;button.disabled=false;}
-      };
-      grid.append(button);
-    }
-    const own=(snapshot.handQueue||[]).find(h=>h.is_you);
-    const button=$("raiseHand");
-    if(button){
-      button.disabled=Boolean(own);
-      button.textContent=own?"Jari sudah diacungkan":"Acungkan Jari";
-    }
-    $("handPlayerStatus").textContent=own?
-      ({queued:"Kamu masuk antrean.",selected:"Giliranmu! Jawab secara lisan dan bersiap menirukan gaya.",judged:"Nilai sudah dicatat Host."}[own.state]):
-      "Tekan tombol untuk meminta giliran.";
-    $("scoreDisplay").textContent=snapshot.you?snapshot.you.score:0;
-    renderLiveLeaderboard("gameLeaderboard",snapshot.participants,null,snapshot.you&&snapshot.you.name||player);
-  }
-  $("judgeCorrect").onclick=()=>{
-    const input=$("performanceScore"), value=Number(input.value);
-    if(!input.reportValidity()||!Number.isInteger(value)||value<0||value>100)return;
-    runHandAction("judge",{p_hand_id:selectedHand,p_correct:true,p_performance:value});
-  };
-  $("judgeWrong").onclick=()=>runHandAction("judge",{p_hand_id:selectedHand,p_correct:false,p_performance:0});
-  function renderProjector(snapshot){
-    document.body.classList.add("oral-mode");
-    ensureScreen("projector");
-    const question=snapshot.question;
-    $("projectorRoomCode").textContent="ROOM "+remote.roomCode;
-    $("projectorQuestionNumber").textContent=question?"SOAL "+(snapshot.question_index+1)+" / "+snapshot.question_count:"";
-    $("projectorQuestion").textContent=snapshot.status==="finished"?"Permainan selesai!":
-      question?question.question:"Menunggu peserta...";
-    const projectorImage=snapshot.status==="revealed"&&question?question.fullImage:question&&question.croppedImage;
-    $("projectorFace").hidden=!projectorImage;
-    if(projectorImage){
-      $("projectorFace").src=projectorImage;
-      $("projectorFace").alt=snapshot.status==="revealed"?"Foto wajah jawaban benar":"Potongan wajah soal";
-    }
-    $("projectorAnswer").hidden=snapshot.status!=="revealed";
-    $("projectorAnswer").textContent=snapshot.status==="revealed"&&question?"Jawaban benar: "+question.answer:"";
-    $("projectorProgress").textContent=snapshot.participants.length+" peserta";
-    renderHandHost(snapshot);
-    $("revealSharedAnswer").hidden=snapshot.status!=="playing";
-    $("nextSharedQuestion").hidden=snapshot.status!=="revealed";
-    if(snapshot.status==="playing"||snapshot.status==="revealed"||snapshot.status==="finished"){
-      renderLiveLeaderboard("projectorLeaderboard",snapshot.participants,"","");
-    }else{
-      $("projectorLeaderboard").innerHTML="";
-    }
-    if(snapshot.status==="revealed"){
-      const revealKey=remote.roomCode+":"+snapshot.question_index;
-      if(remote.soundRevealKey!==revealKey){
-        remote.soundRevealKey=revealKey;
-      if(memeScenes().reveal)playMemeAudio(pickAudioMeme(remote.memes||state.memes));
-      }
-    }else if(snapshot.status==="playing")remote.soundRevealKey="";
-    $("projectorStatus").textContent=remote.error;
-    updateRemoteTimer();
-  }
-  function renderPlayer(snapshot){
-    document.body.classList.add("oral-mode");
-    if(snapshot.status==="waiting"||snapshot.status==="closed"){
-      renderLobby(snapshot);
-      if(snapshot.status==="closed")$("lobbyHeading").textContent="Room sudah ditutup";
-      return;
-    }
-    const question=snapshot.question;
-    if(snapshot.status==="playing"){
-      renderHandPlayer(snapshot);
-      return;
-      const hasAnswered=Boolean(snapshot.own_answer)||remote.submittedIndex===snapshot.question_index;
-      if(hasAnswered){
-        ensureScreen("answerWait");
-        $("waitingPlayerName").textContent=snapshot.you?snapshot.you.name:player;
-        $("waitingPlayerScore").textContent=snapshot.you?snapshot.you.score:score;
-        renderLiveLeaderboard("answerWaitLeaderboard",snapshot.participants,null,snapshot.you&&snapshot.you.name||player);
-        $("answerWaitStatus").textContent=remote.error;
-      }else{
-        ensureScreen("game");
-        const key=remote.roomCode+":"+snapshot.question_index;
-        if(remote.lastQuestion!==key){
-          remote.lastQuestion=key;
-          renderStickers("question");
-          $("questionNumber").textContent="SOAL "+(snapshot.question_index+1)+" / "+snapshot.question_count;
-          $("playerNameDisplay").textContent=snapshot.you?snapshot.you.name:player;
-          $("playerAvatar").replaceChildren(createCharacterAvatar(snapshot.you&&snapshot.you.character_id));
-          $("facePartDisplay").textContent=question.part||"";
-          $("questionDisplay").textContent=question.question;
-          const questionImage=question.croppedImage||"";
-          $("croppedFace").parentElement.hidden=!questionImage;
-          $("participantImageNotice").hidden=Boolean(questionImage);
-          $("croppedFace").src=questionImage;
-          $("playerGameStatus").textContent="";
-          const grid=$("answerGrid");grid.innerHTML="";
-          (question.choices||[]).forEach((choice,i)=>{
-            const button=document.createElement("button");button.className="answer-btn";button.type="button";
-            button.textContent=["A. ","B. ","C. ","D. "][i]+choice;
-            button.onclick=()=>submitRemoteAnswer(choice,snapshot.question_index);
-            grid.append(button);
-          });
-        }
-        $("scoreDisplay").textContent=snapshot.you?snapshot.you.score:0;
-        renderLiveLeaderboard("gameLeaderboard",snapshot.participants,null,snapshot.you&&snapshot.you.name||player);
-        $("timerText").textContent=question.timer+" detik";
-        $("playerGameStatus").textContent=remote.error;
-      }
-      updateRemoteTimer();
-      return;
-    }
-    if(snapshot.status==="revealed"){
-      const own=snapshot.own_answer;
-      const isCorrect=Boolean(own&&own.correct);
-      const outcome=!own?"timeout":isCorrect?"correct":"wrong";
-      ensureScreen("reveal",outcome);
-      const revealKey=remote.roomCode+":"+snapshot.question_index;
-      if(remote.revealKey!==revealKey){
-        remote.revealKey=revealKey;
-        const meme=memeScenes().reveal?pickOutcomeMeme(outcome):null;
-        if(meme)playMemeAudio(meme);
-        $("correctAnswerLine").hidden=true;
-        $("correctAnswerDisplay").textContent="";
-        $("fullFace").hidden=Boolean(!meme);
-        $("fullFace").alt=meme?"Meme untuk hasil jawaban pemain":"";
-        if(meme)$("fullFace").src=meme.data;
-        $("playerMemeFallback").hidden=Boolean(meme);
-        $("playerMemeFallbackText").textContent="Host belum mengunggah meme untuk "+(outcome==="correct"?"jawaban benar":outcome==="wrong"?"jawaban salah":"waktu habis")+".";
-      }
-      $("resultStatus").textContent=!own?"TANPA GILIRAN":isCorrect?"BENAR!":"KURANG TEPAT";
-      $("resultStatus").classList.toggle("bad",!isCorrect);
-      $("revealTitle").textContent=!own?"Soal selesai.":isCorrect?"Jawaban kamu tepat!":"Belum tepat, tetap semangat!";
-      $("earnedScore").textContent=own?own.points:0;
-      $("scoreDisplay").textContent=snapshot.you?snapshot.you.score:0;
-      renderLiveLeaderboard("revealLeaderboard",snapshot.participants,null,snapshot.you&&snapshot.you.name||player);
-      showAnswerCharacterReaction(isCorrect,remote.roomCode+":"+snapshot.question_index,
-        snapshot.you&&snapshot.you.character_id||selectedCharacterId);
-      $("nextQuestion").hidden=true;
-      $("nextQuestion").disabled=true;
-      return;
-    }
-    if(snapshot.status==="finished"){
-      ensureScreen("result");
-      const you=snapshot.you||{score:0,correct:0,wrong:0,name:player};
-      $("resultPlayer").textContent=you.name;
-      $("finalScore").textContent=you.score;
-      $("correctCount").textContent=you.correct;
-      $("wrongCount").textContent=you.wrong;
-      $("accuracy").textContent=Math.round(you.correct/Math.max(1,snapshot.question_count)*100)+"%";
-      $("playAgain").hidden=true;
-      $("backHome").textContent="Keluar Room";
-    }
-  }
   function renderRemote(snapshot){
-    if(remote.role==="host"){
-      if(snapshot.status==="waiting"||(remote.minimized&&snapshot.status!=="finished")){
-        renderLobby(snapshot);
-      }else renderProjector(snapshot);
-    }else renderPlayer(snapshot);
+    renderLobby(snapshot);
+    if(snapshot.status==="closed")$("lobbyHeading").textContent="Room sudah ditutup";
   }
   async function refreshRemote(){
     if(!remote.role||remote.busy)return;
@@ -958,53 +730,14 @@
       }
     });
     remote.pollId=setInterval(refreshRemote,2000);
-    remote.timerId=setInterval(updateRemoteTimer,100);
+
     refreshRemote();
   }
   function stopRemotePolling(){
     window.FrogsRealtime.stop();
     if(remote.pollId!==null)clearInterval(remote.pollId);
-    if(remote.timerId!==null)clearInterval(remote.timerId);
-    remote.pollId=null;remote.timerId=null;remote.busy=false;
-  }
-  function updateRemoteTimer(){
-    // Oral rounds are controlled by the Host without a countdown.
-    if(remote.role)return;
-    const snapshot=remote.snapshot;
-    if(!snapshot||snapshot.status!=="playing"||!snapshot.deadline)return;
-    const question=snapshot.question;
-    const total=Math.max(1,Number(question&&question.timer)||15);
-    const remaining=Math.max(0,(Date.parse(snapshot.deadline)-(Date.now()+remote.clockOffset))/1000);
-    const percent=Math.max(0,Math.min(100,remaining/total*100));
-    if(remote.role==="host")$("projectorTimerBar").style.width=percent+"%";
-    else if(document.querySelector("#gameScreen.active")){
-      $("timerText").textContent=Math.ceil(remaining)+" detik";
-      $("timerBar").style.width=percent+"%";
-      if(remaining===0&&remote.submittedIndex!==snapshot.question_index)submitRemoteAnswer(null,snapshot.question_index);
-    }
-  }
-  async function submitRemoteAnswer(choice,index){
-    if(remote.submitting||remote.submittedIndex===index)return;
-    remote.submitting=true;remote.submittedIndex=index;
-    $("answerGrid").querySelectorAll("button").forEach(button=>button.disabled=true);
-    ensureScreen("answerWait");
-    $("waitingPlayerName").textContent=player;
-    try{
-      await supabaseRpc("submit_quiz_answer",{
-        p_room_code:remote.roomCode,p_player_id:remote.playerId,
-        p_question_index:index,p_choice:choice
-      });
-      sound("correct");
-      await refreshRemote();
-    }catch(err){
-      remote.submittedIndex=-1;
-      $("answerWaitStatus").textContent=err.message;
-      if(remote.snapshot&&remote.snapshot.status==="playing"&&Date.parse(remote.snapshot.deadline)>Date.now()+remote.clockOffset){
-        remote.submitting=false;
-        renderPlayer(remote.snapshot);
-        $("answerGrid").querySelectorAll("button").forEach(button=>button.disabled=false);
-      }
-    }finally{remote.submitting=false;}
+
+    remote.pollId=null;remote.busy=false;
   }
   async function createSharedRoom(){
     if(!hasSupabaseConfig()){$("sharedRoomMessage").textContent="Isi URL dan anon key Supabase di supabase-config.js, lalu jalankan supabase-setup.sql.";return;}
@@ -1022,7 +755,7 @@
       token=makeHostToken();
       await supabaseRpc("create_quiz_room",{
         p_room_code:code,p_host_token:token,p_questions:state.questions,
-        p_show_question_image:$("showParticipantQuestionImage").checked
+        p_show_question_image:false
       });
       roomCreated=true;
       await supabaseRpc("set_quiz_room_scenes",{p_room_code:code,p_host_token:token,p_scenes:state.memeScenes});
@@ -1103,7 +836,7 @@
     if(exitError)$("joinError").textContent="Koneksi room terputus; server belum menerima permintaan keluar: "+exitError;
   }
   async function hostAction(name){
-    const buttons=[$("startSharedGame"),$("revealSharedAnswer"),$("nextSharedQuestion"),$("closeSharedRoom")];
+    const buttons=[$("startSharedGame")];
     buttons.forEach(button=>button.disabled=true);
     try{
       if(name==="start"){
@@ -1113,9 +846,7 @@
           auto:$("roundAuto").checked,duration:Number($("roundDuration").value),
           ...($("tieQuestion").value?{tieIndex:Number($("tieQuestion").value)-1}:{})});
       }
-      else if(name==="reveal")await handAction("finish");
-      else if(name==="next")await roundRpc("next");
-      else await leaveRemoteRoom();
+
       if(remote.role){window.FrogsRealtime.notify();await refreshRemote();}
     }catch(err){setRemoteStatus(err.message);}
     finally{buttons.forEach(button=>button.disabled=false);}
@@ -1147,7 +878,7 @@
   };
   function startGame(){currentIndex=0;score=0;correct=0;wrong=0;streak=0;$("nextQuestion").hidden=false;$("nextQuestion").disabled=false;$("playAgain").hidden=false;$("backHome").textContent="Kembali ke Home";$("playerNameDisplay").textContent=player;showQuestion();}
   function showQuestion(){
-    clearTimer();if(currentIndex>=state.questions.length){showResults();return;}
+    if(currentIndex>=state.questions.length){showResults();return;}
     showScreen("game");
     document.body.classList.add("oral-mode");
     answered=false;const q=state.questions[currentIndex];
@@ -1180,14 +911,6 @@
     renderLiveLeaderboard("gameLeaderboard",[ {id:"local",name:player,score,correct,character_id:selectedCharacterId}],"local",player);
     renderStickers("question");
   }
-  function startTimer(seconds){
-    clearTimer();totalTime=Number(seconds);
-    if(!Number.isFinite(totalTime)||totalTime<=0)totalTime=15;
-    timeLeft=totalTime;timerEnd=Date.now()+totalTime*1000;
-    $("timerText").textContent=Math.ceil(timeLeft)+" detik";$("timerBar").style.width="100%";
-    timerId=setInterval(()=>{timeLeft=Math.max(0,(timerEnd-Date.now())/1000);$("timerText").textContent=Math.ceil(timeLeft)+" detik";$("timerBar").style.width=(timeLeft/totalTime*100)+"%";if(timeLeft<=0){clearTimer();submitAnswer(null);}},100);
-  }
-  function clearTimer(){if(timerId!==null){clearInterval(timerId);timerId=null;}}
   function stopCharacterReaction(){
     if(reactionFrame)cancelAnimationFrame(reactionFrame);
     reactionFrame=0;
@@ -1250,29 +973,22 @@
     };
     reactionFrame=requestAnimationFrame(animate);
   }
-  function submitAnswer(answer){if(answered)return;answered=true;clearTimer();$("answerGrid").querySelectorAll("button").forEach(button=>button.disabled=true);const q=state.questions[currentIndex];const isCorrect=answer===q.answer;let earned=0;if(isCorrect){correct++;streak++;earned=100+localPerformance;score+=earned;sound("correct");}else{wrong++;streak=0;sound("wrong");}
+  function submitAnswer(answer){if(answered)return;answered=true;$("answerGrid").querySelectorAll("button").forEach(button=>button.disabled=true);const q=state.questions[currentIndex];const isCorrect=answer===q.answer;let earned=0;if(isCorrect){correct++;streak++;earned=100+localPerformance;score+=earned;sound("correct");}else{wrong++;streak=0;sound("wrong");}
     $("correctAnswerLine").hidden=false;$("correctAnswerDisplay").textContent=q.answer;$("fullFace").hidden=false;$("fullFace").alt="Foto wajah asli";$("fullFace").src=q.fullImage;$("playerMemeFallback").hidden=true;$("resultStatus").textContent=answer===null?"WAKTU HABIS":isCorrect?"BENAR!":"KURANG TEPAT";$("resultStatus").classList.toggle("bad",!isCorrect);$("revealTitle").textContent=answer===null?"Waktu kamu sudah habis!":isCorrect?"Jawaban kamu tepat!":"Belum tepat, tetap semangat!";$("earnedScore").textContent=earned;$("scoreDisplay").textContent=score;
     renderLiveLeaderboard("revealLeaderboard",[ {id:"local",name:player,score,correct,character_id:selectedCharacterId}],"local",player);
     showAnswerCharacterReaction(isCorrect);
     showScreen("reveal",answer===null?"timeout":isCorrect?"correct":"wrong");
   }
-  function showResults(){clearTimer();$("resultPlayer").textContent=player;$("finalScore").textContent=score;$("correctCount").textContent=correct;$("wrongCount").textContent=wrong;$("accuracy").textContent=Math.round(correct/Math.max(1,state.questions.length)*100)+"%";showScreen("result");}
-  $("nextQuestion").onclick=()=>{currentIndex++;showQuestion();};$("exitGame").onclick=()=>{if(remote.role){leaveRemoteRoom();return;}clearTimer();showScreen("home");$("roomInput").value=state.roomCode;};$("playAgain").onclick=()=>startGame();$("backHome").onclick=()=>{if(remote.role){leaveRemoteRoom();return;}showScreen("home");$("roomInput").value=state.roomCode;};
-  $("openHost").onclick=()=>{ $("hostRoomInput").value=state.roomCode;$("showParticipantQuestionImage").checked=state.showParticipantQuestionImage;renderMemes();renderQuestionList();$("memeHome").checked=state.memeScenes.home;$("memeQuestion").checked=state.memeScenes.question;$("memeReveal").checked=state.memeScenes.reveal;showScreen("host");};
-  $("showParticipantQuestionImage").onchange=e=>{
-    const previous=state.showParticipantQuestionImage;
-    state.showParticipantQuestionImage=e.target.checked;
-    if(!persist($("sharedRoomMessage"))){state.showParticipantQuestionImage=previous;e.target.checked=previous;}
-    else $("sharedRoomMessage").textContent="Pengaturan tampilan foto peserta disimpan.";
-  };
+  function showResults(){$("resultPlayer").textContent=player;$("finalScore").textContent=score;$("correctCount").textContent=correct;$("wrongCount").textContent=wrong;$("accuracy").textContent=Math.round(correct/Math.max(1,state.questions.length)*100)+"%";showScreen("result");}
+  $("nextQuestion").onclick=()=>{currentIndex++;showQuestion();};$("exitGame").onclick=()=>{if(remote.role){leaveRemoteRoom();return;}showScreen("home");$("roomInput").value=state.roomCode;};$("playAgain").onclick=()=>startGame();$("backHome").onclick=()=>{if(remote.role){leaveRemoteRoom();return;}showScreen("home");$("roomInput").value=state.roomCode;};
+  $("openHost").onclick=()=>{ $("hostRoomInput").value=state.roomCode;renderMemes();renderQuestionList();$("memeHome").checked=state.memeScenes.home;$("memeQuestion").checked=state.memeScenes.question;$("memeReveal").checked=state.memeScenes.reveal;showScreen("host");};
   $("hostBack").onclick=()=>{showScreen("home");$("roomInput").value=state.roomCode;};
   $("randomRoom").onclick=()=>{$("hostRoomInput").value=randomCode();$("roomMessage").textContent="Kode acak dibuat. Klik Simpan Kode untuk mengaktifkannya.";sound("click");};
   $("saveRoom").onclick=()=>{const v=$("hostRoomInput").value.trim().toUpperCase();if(!v){$("roomMessage").textContent="Kode room tidak boleh kosong.";return;}const previous=state.roomCode;state.roomCode=v;if(persist($("roomMessage"))){$("roomInput").value=v;$("roomMessage").textContent="Kode room berhasil disimpan: "+v;sound("correct");}else{state.roomCode=previous;$("hostRoomInput").value=previous;}};
   $("questionForm").addEventListener("submit",e=>{
     e.preventDefault();
     if(!sourceImage||!sourceData){$("hostMessage").textContent="Upload foto wajah terlebih dahulu.";return;}
-    const q={id:createId(),question:$("questionText").value.trim(),part:$("facePart").value.trim().toUpperCase(),answer:$("correctAnswer").value.trim(),division:$("targetDivision").value.trim(),wrong:["","",""],timer:15,fullImage:sourceData,croppedImage:previewCanvas.toDataURL("image/jpeg",.78)};
-    const choices=[q.answer,...q.wrong].map(a=>a.toLocaleLowerCase());
+    const q={id:createId(),question:$("questionText").value.trim(),part:$("facePart").value.trim().toUpperCase(),answer:$("correctAnswer").value.trim(),division:$("targetDivision").value.trim(),fullImage:sourceData,croppedImage:previewCanvas.toDataURL("image/jpeg",.78)};
     if(!q.answer){$("hostMessage").textContent="Isi nama target terlebih dahulu.";return;}
     state.questions.push(q);
     if(persist($("hostMessage"))){$("hostMessage").textContent="Soal berhasil disimpan!";$("questionForm").reset();sourceImage=null;sourceData="";questionUpload.value="";questionFileName.textContent="Belum ada foto dipilih";saveQuestionButton.disabled=true;drawCrop();renderQuestionList();sound("correct");}
@@ -1280,11 +996,6 @@
   });
   $("createSharedRoom").onclick=createSharedRoom;
   $("startSharedGame").onclick=()=>hostAction("start");
-  $("revealSharedAnswer").onclick=()=>hostAction("reveal");
-  $("nextSharedQuestion").onclick=()=>hostAction("next");
-  $("closeSharedRoom").onclick=()=>hostAction("close");
-  $("projectorBack").onclick=()=>{remote.minimized=true;if(remote.snapshot)renderLobby(remote.snapshot);};
-  $("hostOpenProjector").onclick=()=>{remote.minimized=false;if(remote.snapshot)renderProjector(remote.snapshot);};
   $("leaveRoom").onclick=leaveRemoteRoom;
   $("chatForm").addEventListener("submit",async e=>{
     e.preventDefault();const input=$("chatInput"),message=input.value.trim();
@@ -1339,7 +1050,7 @@
       const memes=await supabaseRpc("quiz_room_memes",{p_room_code:code,p_client_id:null,p_host_token:token});
       remote.role="host";remote.roomCode=code;remote.hostToken=token;remote.memes=memes;
       remote.snapshot=snapshot;remote.clockOffset=Date.parse(snapshot.server_now)-Date.now();
-      showScreen(snapshot.status==="waiting"?"lobby":"projector");
+      showScreen("lobby");
       startRemotePolling();
     }catch(err){
       // Keep the token on network failure so a later refresh can retry.

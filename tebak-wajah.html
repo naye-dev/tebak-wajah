@@ -113,11 +113,7 @@
 
         <section class="panel multiplayer-panel">
           <h3>🌐 Room bersama</h3>
-          <p class="helper">Buat lobby dengan soal tersimpan. Bagikan kode atau tautan kepada peserta.</p>
-          <div class="meme-settings">
-            <label><input type="checkbox" id="showParticipantQuestionImage"> Tampilkan potongan foto di perangkat peserta</label>
-          </div>
-          <p class="helper">Jika tidak dicentang, peserta melihat pertanyaan dan pilihan jawaban saja. Foto tetap tampil di layar proyektor Host.</p>
+          <p class="helper">Buat lobby dengan foto tersimpan. Bagikan kode atau tautan kepada peserta.</p>
           <button id="createSharedRoom" class="btn primary" type="button">Buat Lobby Multiplayer</button>
           <p id="sharedRoomMessage" class="helper" role="status"></p>
           <div id="sharedRoomInfo" class="shared-room-info" hidden>
@@ -131,7 +127,7 @@
         </section>
 
         <section class="panel question-editor">
-          <h3>📸 Buat Soal Baru</h3>
+          <h3>Foto Ronde Baru</h3>
           <div class="editor-grid">
             <div>
               <span class="field-label">Foto wajah asli</span>
@@ -157,10 +153,6 @@
               <label for="targetDivision">Divisi target</label>
               <input id="targetDivision" placeholder="Contoh: Engineering">
               <p class="helper">Jawaban disampaikan secara lisan. Host menilai tebakan dan impersonasi.</p>
-              <input id="wrong1" type="hidden">
-              <input id="wrong2" type="hidden">
-              <input id="wrong3" type="hidden">
-              <select id="questionTimer" hidden><option selected>15</option></select>
               <button class="btn primary full" type="submit" disabled>＋ Simpan Soal</button>
               <p id="hostMessage" class="helper" role="status"></p>
             </form>
@@ -220,75 +212,24 @@
             <input id="lobbyShareLink" readonly>
             <button id="copyLobbyLink" class="btn secondary" type="button">Salin Tautan</button>
           </div>
-          <button id="hostOpenProjector" class="btn secondary" type="button" hidden>Tampilkan Proyektor</button>
           <button id="startSharedGame" class="btn primary" type="button">Mulai Permainan</button>
         </div>
         <p id="lobbyStatus" class="helper" role="status"></p>
       </div>
     </section>
 
-    <section id="projectorScreen" class="screen">
-      <div class="card projector-card">
-        <div class="projector-topline"><span id="projectorRoomCode"></span><span id="projectorQuestionNumber"></span></div>
-        <div class="timer-track"><div id="projectorTimerBar" class="timer-bar"></div></div>
-        <div class="projector-layout">
-          <div class="projector-main">
-            <h1 id="projectorQuestion">Menunggu Host memulai permainan...</h1>
-            <div class="projector-image"><img id="projectorFace" alt="Gambar soal"></div>
-            <p id="projectorAnswer" class="projector-answer" hidden></p>
-            <p id="projectorProgress" class="helper"></p>
-            <div class="projector-controls">
-              <button id="projectorBack" class="btn ghost" type="button">Kembali ke Lobby</button>
-              <button id="revealSharedAnswer" class="btn secondary" type="button">Akhiri Soal dan Tampilkan Jawaban</button>
-              <button id="nextSharedQuestion" class="btn primary" type="button" hidden>Soal Berikutnya</button>
-              <button id="closeSharedRoom" class="btn ghost" type="button">Akhiri Room</button>
-            </div>
-          </div>
-          <aside class="projector-rank-panel" aria-label="Peringkat peserta">
-            <h3>🏆 Peringkat</h3>
-            <div id="projectorLeaderboard" class="projector-leaderboard"></div>
-          </aside>
-        </div>
-        <section id="handHostPanel" class="hand-panel" hidden>
-          <h3>Antrean peserta</h3>
-          <details><summary>Jawaban khusus Host</summary><strong id="handAnswer"></strong></details>
-          <div id="handQueue"></div>
-          <div id="handJudging" hidden>
-            <p id="handSelected"></p>
-            <label for="performanceScore">Nilai impersonasi (0–100)</label>
-            <input id="performanceScore" type="number" min="0" max="100" value="0">
-            <button id="judgeCorrect" class="btn primary" type="button">Benar</button>
-            <button id="judgeWrong" class="btn secondary" type="button">Salah</button>
-          </div>
-        </section>
-        <p id="projectorStatus" class="helper" role="status"></p>
-      </div>
-    </section>
-
-    <section id="answerWaitScreen" class="screen">
-      <div class="card answer-wait-card">
-        <div class="eyebrow">JAWABAN TERKIRIM</div>
-        <h1>Bagus, <span id="waitingPlayerName"></span>!</h1>
-        <p id="answerWaitMessage">Jawabanmu sudah dicatat. Tunggu Host menampilkan hasilnya.</p>
-        <div class="final-score"><strong id="waitingPlayerScore">0</strong><span>POIN</span></div>
-        <div id="answerWaitLeaderboard" class="live-leaderboard" aria-label="Peringkat sementara"></div>
-        <p id="answerWaitStatus" class="helper" role="status"></p>
-      </div>
-    </section>
-
     <section id="gameScreen" class="screen">
       <div class="game-header card">
         <div class="game-meta"><span id="questionNumber">SOAL 1/3</span><span id="playerAvatar"></span><strong id="playerNameDisplay">Pemain</strong><span>⭐ <b id="scoreDisplay">0</b></span><button id="exitGame" class="exit-btn" type="button" aria-label="Keluar">×</button></div>
-        <div class="timer-track"><div id="timerBar" class="timer-bar"></div></div>
       </div>
       <button id="toggleGameLeaderboard" class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="gameLeaderboard">🏆 Peringkat</button>
       <div class="question-card card">
-        <div class="question-top"><span id="facePartDisplay" class="part-badge">BAGIAN MATA</span><span id="timerText" class="timer-badge">15 detik</span></div>
+        <div class="question-top"><span id="facePartDisplay" class="part-badge">BAGIAN MATA</span></div>
         <h2 id="questionDisplay">Siapa pemilik potongan wajah ini?</h2>
         <div class="face-image-wrap"><img id="croppedFace" alt="Potongan wajah untuk ditebak"></div>
-        <p id="participantImageNotice" class="helper" hidden>Lihat layar proyektor untuk gambar soal.</p>
+        <p id="participantImageNotice" class="helper" hidden>Lihat potongan foto di layar Host.</p>
       </div>
-      <div id="answerGrid" class="answer-grid"></div>
+      <div id="answerGrid" class="local-round-actions"></div>
       <p id="handPlayerStatus" class="helper" role="status"></p>
       <div id="gameLeaderboard" class="live-leaderboard" aria-label="Peringkat sementara"></div>
       <p id="playerGameStatus" class="helper" role="status"></p>
@@ -309,7 +250,7 @@
         </div>
         <div class="reveal-score">+<strong id="earnedScore">0</strong> poin</div>
         <div id="revealLeaderboard" class="live-leaderboard" aria-label="Peringkat sementara"></div>
-        <button id="nextQuestion" class="btn primary full" type="button">Soal Berikutnya</button>
+        <button id="nextQuestion" class="btn primary full" type="button">Ronde Berikutnya</button>
       </div>
     </section>
 

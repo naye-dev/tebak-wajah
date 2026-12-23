@@ -3,6 +3,6 @@
   "private": true,
   "scripts": {
     "build": "node build-site.cjs",
-    "test": "node --test tests/avatars3d.test.cjs tests/round-ui.test.cjs"
+    "test": "node --test tests/avatars3d.test.cjs tests/round-ui.test.cjs tests/dom-refs.test.cjs"
   }
 }
