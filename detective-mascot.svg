@@ -1,43 +1,279 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" role="img" aria-label="Maskot Frogs detektif dengan kaca pembesar">
-<defs>
-  <linearGradient id="coat" x2=".7" y2="1"><stop stop-color="#e2bb85"/><stop offset=".48" stop-color="#af8050"/><stop offset="1" stop-color="#68462f"/></linearGradient>
-  <linearGradient id="hat" x2=".7" y2="1"><stop stop-color="#f4d8a8"/><stop offset=".5" stop-color="#bd925e"/><stop offset="1" stop-color="#795232"/></linearGradient>
-  <linearGradient id="shell" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#d2f4ff"/><stop offset="1" stop-color="#5cafd1"/></linearGradient>
-  <linearGradient id="blue" x2=".7" y2="1"><stop stop-color="#68e2ff"/><stop offset=".5" stop-color="#00aeef"/><stop offset="1" stop-color="#00689c"/></linearGradient>
-  <linearGradient id="visor" x2=".8" y2="1"><stop stop-color="#205772"/><stop offset="1" stop-color="#081f37"/></linearGradient>
-  <radialGradient id="glass"><stop stop-color="#ddfaff" stop-opacity=".65"/><stop offset="1" stop-color="#48caff" stop-opacity=".45"/></radialGradient>
-  <radialGradient id="shade"><stop stop-color="#123e5a" stop-opacity=".4"/><stop offset="1" stop-color="#123e5a" stop-opacity="0"/></radialGradient>
-</defs>
-<ellipse cx="172" cy="205" rx="106" ry="12" fill="url(#shade)"/>
-<!-- Trench coat and collar -->
-<path d="M112 140q-30 10-40 53l-7 13q100 12 196 0l-12-30q-11-31-45-38z" fill="url(#coat)" stroke="#805a37" stroke-width="2"/>
-<path d="M145 142l27 55 30-55z" fill="#eaf6fa"/>
-<path d="M170 151l-9 12 9 31 12-30-9-13z" fill="url(#blue)"/>
-<path d="M124 140l-14 20 22 6-9 13 46 25-28-60z M205 139l17 20-21 7 9 13-38 25 27-61z" fill="url(#hat)" stroke="#896440" stroke-width="2"/>
-<g fill="#563c2b"><circle cx="146" cy="190" r="3"/><circle cx="198" cy="190" r="3"/></g>
-<!-- Drone arms -->
-<path d="M115 92 79 72 M219 92l37-20" stroke="#73b9d2" stroke-width="12" stroke-linecap="round"/>
-<g fill="url(#blue)"><ellipse cx="79" cy="72" rx="15" ry="9"/><ellipse cx="256" cy="72" rx="15" ry="9"/></g>
-<g fill="#72d9f4"><ellipse cx="79" cy="65" rx="28" ry="3"/><ellipse cx="256" cy="65" rx="28" ry="3"/></g>
-<!-- Robot face -->
-<rect x="102" y="76" width="131" height="80" rx="32" fill="url(#shell)" stroke="#6db5d2" stroke-width="2"/>
-<rect x="113" y="89" width="109" height="53" rx="21" fill="url(#visor)"/>
-<g fill="#45d9ff"><ellipse cx="143" cy="111" rx="10" ry="13"/><ellipse cx="191" cy="111" rx="10" ry="13"/></g>
-<g fill="#fff"><circle cx="140" cy="106" r="4"/><circle cx="188" cy="106" r="4"/></g>
-<path d="M159 128q10 7 20-1" stroke="#6ceaff" stroke-width="3" fill="none" stroke-linecap="round"/>
-<!-- Deerstalker hat -->
-<path d="M104 80q4-44 53-52 48-8 68 49z" fill="url(#hat)" stroke="#916a43" stroke-width="2"/>
-<path d="M161 29q-17 18-18 44 M161 29q26 17 38 43" fill="none" stroke="#8d663e" stroke-width="2"/>
-<path d="M104 70q58-14 122 1l5 13q-66-10-130 4z" fill="#735039"/>
-<path d="M104 78q-30 4-39 14 24 7 61-6 M213 77q27 2 37 12-15 6-40-3" fill="url(#hat)" stroke="#88613c" stroke-width="2"/>
-<path d="M157 28q-15-15-24-5 1 12 23 10 17-17 28-10 1 12-25 11" fill="url(#coat)"/>
-<!-- Arm holding magnifying glass -->
-<path d="M228 160q23 11 41-5" stroke="#775136" stroke-width="21" stroke-linecap="round" fill="none"/>
-<path d="M228 155q23 11 41-5" stroke="url(#coat)" stroke-width="17" stroke-linecap="round" fill="none"/>
-<path d="M269 155l19-29" stroke="#164d70" stroke-width="13" stroke-linecap="round"/>
-<circle cx="270" cy="154" r="12" fill="url(#blue)"/>
-<circle cx="298" cy="108" r="31" fill="url(#glass)" stroke="#087ba9" stroke-width="8"/>
-<circle cx="298" cy="108" r="26" fill="none" stroke="#92e7ff" stroke-width="2"/>
-<path d="M281 100q5-13 17-14" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
-<circle cx="309" cy="119" r="3" fill="#d7f8ff"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" id="frog-mascot" viewBox="0 0 320 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Maskot robot Frogs memakai topi detektif dan memegang kaca pembesar">
+                <defs>
+                    <!-- Gradasi Mantel Detektif -->
+                    <linearGradient id="coatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#dfb182"></stop>
+                        <stop offset="35%" stop-color="#b48050"></stop>
+                        <stop offset="75%" stop-color="#875832"></stop>
+                        <stop offset="100%" stop-color="#5c381c"></stop>
+                    </linearGradient>
+
+                    <!-- Gradasi Highlight Sisi Kiri Mantel -->
+                    <linearGradient id="coatHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#f3d2b0" stop-opacity="0.55"></stop>
+                        <stop offset="100%" stop-color="#b48050" stop-opacity="0"></stop>
+                    </linearGradient>
+
+                    <!-- Gradasi Kerah (Lapels) 3D -->
+                    <linearGradient id="lapelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#e3b688"></stop>
+                        <stop offset="50%" stop-color="#a57245"></stop>
+                        <stop offset="100%" stop-color="#6e4526"></stop>
+                    </linearGradient>
+
+                    <!-- Gradasi Sabuk & Gesper -->
+                    <linearGradient id="beltGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#6e4526"></stop>
+                        <stop offset="50%" stop-color="#4a2b13"></stop>
+                        <stop offset="100%" stop-color="#2b190d"></stop>
+                    </linearGradient>
+                    <linearGradient id="buckleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fef08a"></stop>
+                        <stop offset="50%" stop-color="#eab308"></stop>
+                        <stop offset="100%" stop-color="#a16207"></stop>
+                    </linearGradient>
+
+                    <!-- Gradasi Lengan Silinder 3D -->
+                    <linearGradient id="sleeveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#e3b688"></stop>
+                        <stop offset="50%" stop-color="#a87447"></stop>
+                        <stop offset="100%" stop-color="#5e3a1e"></stop>
+                    </linearGradient>
+
+                    <!-- Gradasi Kemeja & Dasi 3D -->
+                    <linearGradient id="shirtGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#e2e8f0"></stop>
+                        <stop offset="50%" stop-color="#ffffff"></stop>
+                        <stop offset="100%" stop-color="#cbd5e1"></stop>
+                    </linearGradient>
+                    <linearGradient id="tieGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#7dd3fc"></stop>
+                        <stop offset="50%" stop-color="#0284c7"></stop>
+                        <stop offset="100%" stop-color="#0c4a6e"></stop>
+                    </linearGradient>
+
+                    <!-- Gradasi Kancing 3D -->
+                    <radialGradient id="buttonGrad" cx="35%" cy="35%" r="65%">
+                        <stop offset="0%" stop-color="#a67c52"></stop>
+                        <stop offset="50%" stop-color="#5d3a20"></stop>
+                        <stop offset="100%" stop-color="#2b190d"></stop>
+                    </radialGradient>
+
+                    <!-- Bayangan Lembut (Drop Shadow) untuk Efek 3D -->
+                    <filter id="shadow3d" x="-20%" y="-20%" width="140%" height="140%">
+                        <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#1e0f05" flood-opacity="0.45"></feDropShadow>
+                    </filter>
+
+                    <!-- Gradasi Topi Deerstalker -->
+                    <linearGradient id="hatGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#c49464"></stop>
+                        <stop offset="100%" stop-color="#8b5a34"></stop>
+                    </linearGradient>
+
+                    <!-- Gradasi Kepala Robot Putih-Biru -->
+                    <linearGradient id="headGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#e0f2fe"></stop>
+                        <stop offset="65%" stop-color="#bae6fd"></stop>
+                        <stop offset="100%" stop-color="#7dd3fc"></stop>
+                    </linearGradient>
+
+                    <!-- Gradasi Layar Wajah -->
+                    <linearGradient id="screenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#0f2942"></stop>
+                        <stop offset="100%" stop-color="#071726"></stop>
+                    </linearGradient>
+
+                    <!-- Gradasi Kaca Pembesar -->
+                    <linearGradient id="lensGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.55"></stop>
+                        <stop offset="100%" stop-color="#0284c7" stop-opacity="0.25"></stop>
+                    </linearGradient>
+
+                    <!-- Gradasi Tangan & Baling-baling Drone Biru -->
+                    <radialGradient id="droneBlue" cx="35%" cy="35%" r="65%">
+                        <stop offset="0%" stop-color="#38bdf8"></stop>
+                        <stop offset="60%" stop-color="#0284c7"></stop>
+                        <stop offset="100%" stop-color="#075985"></stop>
+                    </radialGradient>
+
+                    <!-- Filter Glow untuk Mata & Senyum Digital -->
+                    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="2.5" result="blur"></feGaussianBlur>
+                        <feMerge>
+                            <feMergeNode in="blur"></feMergeNode>
+                            <feMergeNode in="SourceGraphic"></feMergeNode>
+                        </feMerge>
+                    </filter>
+                </defs>
+<style>
+  .frog-float { transform-box: view-box; transform-origin: 158px 180px; animation: frog-hover 4s ease-in-out infinite; }
+  .frog-shadow { transform-box: fill-box; transform-origin: center; animation: shadow-breathe 4s ease-in-out infinite; }
+  .drone-blade-left, .drone-blade-right { transform-box: fill-box; transform-origin: center; animation: blade-spin 1.25s linear infinite; }
+  .drone-blade-right { animation-direction: reverse; }
+  .digital-eyes { transform-box: view-box; transform-origin: 160px 146px; animation: eye-blink 5.2s ease-in-out infinite; }
+  .magnifying-glass-group { transform-box: view-box; transform-origin: 250px 184px; animation: inspect 4s ease-in-out infinite; }
+  .glass-glint { animation: lens-glint 2.6s ease-in-out infinite alternate; }
+  .glass-glint:nth-of-type(2) { animation-delay: .35s; }
+
+  @keyframes frog-hover {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-4px) rotate(-.8deg); }
+    50% { transform: translateY(-6px) rotate(0deg); }
+    75% { transform: translateY(-2px) rotate(.8deg); }
+  }
+  @keyframes shadow-breathe {
+    0%, 100% { transform: scaleX(1); opacity: .5; }
+    50% { transform: scaleX(.88); opacity: .34; }
+  }
+  @keyframes blade-spin { to { transform: rotate(360deg); } }
+  @keyframes eye-blink {
+    0%, 18%, 20%, 67%, 69%, 100% { transform: scaleY(1); }
+    19%, 68% { transform: scaleY(.08); }
+  }
+  @keyframes inspect {
+    0%, 100% { transform: rotate(0deg); }
+    24% { transform: rotate(-2deg); }
+    52% { transform: rotate(1deg); }
+    76% { transform: rotate(3deg); }
+  }
+  @keyframes lens-glint {
+    from { opacity: .45; }
+    to { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .frog-float, .frog-shadow, .drone-blade-left, .drone-blade-right,
+    .digital-eyes, .magnifying-glass-group, .glass-glint { animation: none; }
+  }
+</style>
+
+                <!-- Bayangan Mengambang di Lantai -->
+                <ellipse class="frog-shadow" cx="158" cy="272" rx="68" ry="11" fill="#040b14" opacity="0.5"></ellipse>
+
+                <!-- GRUP UTAMA MASKOT (Animasi Mengambang) -->
+                <g class="frog-float">
+                    <!-- Baling-baling Drone Kiri -->
+                    <g>
+                        <line x1="100" y1="118" x2="76" y2="108" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"></line>
+                        <ellipse cx="76" cy="108" rx="14" ry="7" fill="url(#droneBlue)"></ellipse>
+                        <ellipse class="drone-blade-left" cx="76" cy="102" rx="34" ry="3.5" fill="#7dd3fc" opacity="0.85"></ellipse>
+                    </g>
+
+                    <!-- Baling-baling Drone Kanan -->
+                    <g>
+                        <line x1="216" y1="114" x2="244" y2="102" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"></line>
+                        <ellipse cx="244" cy="102" rx="14" ry="7" fill="url(#droneBlue)"></ellipse>
+                        <ellipse class="drone-blade-right" cx="244" cy="96" rx="34" ry="3.5" fill="#7dd3fc" opacity="0.85"></ellipse>
+                    </g>
+
+                    <!-- Badan / Mantel Detektif (Trench Coat) 3D Redesign -->
+                    <g filter="url(#shadow3d)">
+                        <!-- Lengan Kiri (Belakang, Santai di Samping) -->
+                        <path d="M104 202 C88 212 82 232 88 250 L108 246 C104 234 106 218 116 208 Z" fill="url(#sleeveGrad)" stroke="#5c381c" stroke-width="1"></path>
+                        <!-- Ujung Lengan Kiri (Cuff) -->
+                        <rect x="86" y="242" width="24" height="8" rx="4" fill="#6e4526" transform="rotate(-12 98 246)"></rect>
+                        <!-- Tangan Robot Kiri -->
+                        <circle cx="95" cy="254" r="8.5" fill="url(#droneBlue)"></circle>
+
+                        <!-- Siluet Utama Mantel (Bahu Lebih Proporsional) -->
+                        <path d="M106 196 Q158 182 210 196 C224 202 226 226 228 254 Q158 264 88 254 C90 226 92 202 106 196 Z" fill="url(#coatGrad)" stroke="#5c381c" stroke-width="1.2"></path>
+
+                        <!-- Rim Light / Highlight Kiri Bahu untuk Efek Volume -->
+                        <path d="M106 196 Q124 190 134 194 L112 256 L88 254 C90 226 92 202 106 196 Z" fill="url(#coatHighlight)"></path>
+
+                        <!-- Bayangan Dalam (Under-head Shadow) di bawah leher -->
+                        <path d="M108 196 Q158 218 208 196 L214 204 Q158 228 102 204 Z" fill="#3a200e" opacity="0.45"></path>
+
+                        <!-- Storm Flap (Lapisan Khas Jas Detektif di Bahu) -->
+                        <path d="M104 198 Q128 214 148 202 L144 218 Q122 224 98 212 Z" fill="url(#lapelGrad)" opacity="0.85"></path>
+                        <path d="M212 198 Q188 214 168 202 L172 218 Q194 224 218 212 Z" fill="url(#lapelGrad)" opacity="0.85"></path>
+
+                        <!-- Kemeja Putih & Dasi Biru 3D -->
+                        <polygon points="134,194 182,194 158,242" fill="url(#shirtGrad)"></polygon>
+                        <polygon points="150,196 166,196 162,205 154,205" fill="#0369a1"></polygon>
+                        <polygon points="154,205 162,205 167,226 158,238 149,226" fill="url(#tieGrad)"></polygon>
+                        <!-- Garis kilap tipis pada dasi -->
+                        <line x1="156" y1="207" x2="154" y2="225" stroke="#e0f2fe" stroke-width="1.5" opacity="0.6" stroke-linecap="round"></line>
+
+                        <!-- Kerah Mantel (Lapels) Lebih Tegas & Simetris -->
+                        <g filter="url(#shadow3d)">
+                            <path d="M132 193 L158 230 L142 242 L114 208 Z" fill="url(#lapelGrad)" stroke="#6e4526" stroke-width="1" stroke-linejoin="round"></path>
+                            <path d="M184 193 L158 230 L174 242 L202 208 Z" fill="url(#lapelGrad)" stroke="#6e4526" stroke-width="1" stroke-linejoin="round"></path>
+                        </g>
+
+                        <!-- Sabuk Pinggang (Trench Coat Belt) -->
+                        <path d="M90 238 Q158 248 226 238 L227 248 Q158 258 89 248 Z" fill="url(#beltGrad)"></path>
+                        <!-- Gesper Sabuk (Buckle) -->
+                        <rect x="148" y="241" width="20" height="12" rx="3" fill="none" stroke="url(#buckleGrad)" stroke-width="2.5"></rect>
+                        <line x1="158" y1="241" x2="158" y2="253" stroke="url(#buckleGrad)" stroke-width="2"></line>
+
+                        <!-- Kancing Mantel 3D (Double-breasted) -->
+                        <circle cx="136" cy="230" r="3.5" fill="url(#buttonGrad)"></circle>
+                        <circle cx="135" cy="229" r="1" fill="#e6c8a8" opacity="0.8"></circle>
+                        <circle cx="180" cy="230" r="3.5" fill="url(#buttonGrad)"></circle>
+                        <circle cx="179" cy="229" r="1" fill="#e6c8a8" opacity="0.8"></circle>
+                    </g>
+
+                    <!-- KEPALA ROBOT -->
+                    <rect x="96" y="102" width="128" height="98" rx="40" fill="url(#headGrad)"></rect>
+                    <!-- Layar Wajah Gelap -->
+                    <rect x="108" y="114" width="104" height="74" rx="28" fill="url(#screenGrad)"></rect>
+
+                    <!-- MATA & MULUT DIGITAL -->
+                    <g class="digital-eyes">
+                        <g class="pupil">
+                            <!-- Mata Kiri -->
+                            <ellipse cx="136" cy="146" rx="9" ry="12" fill="#38bdf8" filter="url(#glow)"></ellipse>
+                            <circle cx="133" cy="141" r="3" fill="#e0f2fe"></circle>
+                            <!-- Mata Kanan -->
+                            <ellipse cx="184" cy="146" rx="9" ry="12" fill="#38bdf8" filter="url(#glow)"></ellipse>
+                            <circle cx="181" cy="141" r="3" fill="#e0f2fe"></circle>
+                        </g>
+                    </g>
+                    <!-- Senyum Digital -->
+                    <path d="M150 166 Q160 174 170 166" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" filter="url(#glow)"></path>
+
+                    <!-- TOPI DETEKTIF (Deerstalker) -->
+                    <!-- Pita / Simpul di Puncak Topi -->
+                    <ellipse cx="146" cy="54" rx="11" ry="6" fill="#c49464" transform="rotate(20 146 54)"></ellipse>
+                    <ellipse cx="166" cy="54" rx="11" ry="6" fill="#8b5a34" transform="rotate(-20 166 54)"></ellipse>
+                    <!-- Kubah Topi -->
+                    <path d="M100 104 Q112 52 156 54 Q202 52 216 104 Z" fill="url(#hatGrad)"></path>
+                    <!-- Garis Jahitan Topi -->
+                    <path d="M156 54 Q142 78 136 102 M156 54 Q174 78 182 102" fill="none" stroke="#7c4e2d" stroke-width="1.8" opacity="0.7"></path>
+                    <!-- Sabuk Topi -->
+                    <path d="M98 98 Q158 88 218 98 L220 112 Q158 102 96 112 Z" fill="#6b4423"></path>
+                    <!-- Visor Depan & Belakang -->
+                    <path d="M68 118 Q98 96 122 106 Q102 122 68 118 Z" fill="#b48356" stroke="#6b4423" stroke-width="1.2"></path>
+                    <path d="M198 106 Q224 96 248 114 Q216 120 198 106 Z" fill="#8b5a34"></path>
+
+                    <!-- GRUP TANGAN KANAN & KACA PEMBESAR -->
+                    <g class="magnifying-glass-group">
+                        <!-- Lengan Kanan Mantel Lebih Proporsional (Bahu ke Pergelangan) -->
+                        <path d="M206 202 C226 206 234 222 246 204 L258 190 L238 182 C232 194 224 196 208 194 Z" fill="url(#sleeveGrad)" stroke="#5c381c" stroke-width="1" filter="url(#shadow3d)"></path>
+                        <!-- Highlight halus di bagian atas lengan -->
+                        <path d="M214 199 C226 202 234 208 242 196" fill="none" stroke="#f3d2b0" stroke-width="2.5" stroke-linecap="round" opacity="0.45"></path>
+
+                        <!-- Ujung Lengan Jas (Cuff) dengan Kancing -->
+                        <rect x="234" y="182" width="26" height="9" rx="4" fill="#6e4526" transform="rotate(25 247 186)"></rect>
+                        <circle cx="242" cy="186" r="1.8" fill="url(#buttonGrad)"></circle>
+
+                        <!-- Gagang Kaca Pembesar -->
+                        <line x1="250" y1="184" x2="260" y2="162" stroke="#0c4a6e" stroke-width="9" stroke-linecap="round"></line>
+
+                        <!-- Tangan Robot Bulat Biru (Menjepit Gagang) -->
+                        <circle cx="250" cy="184" r="9.5" fill="url(#droneBlue)"></circle>
+                        <circle cx="247" cy="181" r="2.5" fill="#e0f2fe" opacity="0.55"></circle>
+
+                        <!-- Bingkai Kaca Pembesar -->
+                        <circle cx="266" cy="140" r="29" fill="none" stroke="#0284c7" stroke-width="7"></circle>
+                        <circle cx="266" cy="140" r="25" fill="none" stroke="#38bdf8" stroke-width="2"></circle>
+
+                        <!-- Lensa Kaca -->
+                        <circle cx="266" cy="140" r="24" fill="url(#lensGrad)"></circle>
+
+                        <!-- Kilatan Cahaya (Glint) -->
+                        <path class="glass-glint" d="M251 131 Q255 121 266 120" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"></path>
+                        <circle class="glass-glint" cx="277" cy="150" r="2.5" fill="#ffffff"></circle>
+                    </g>
+                </g>
+            </svg>
