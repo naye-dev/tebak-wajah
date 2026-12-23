@@ -26,20 +26,34 @@
 
     <section id="homeScreen" class="screen active">
       <div class="hero-card card">
-        <div class="eyebrow">🎯 GAME KUIS • TEBAK SIAPA</div>
-        <h1>Kenali wajahnya,<br><span>tebak orangnya!</span></h1>
-        <p class="subtext">Lihat petunjuk, acungkan jari untuk menebak secara lisan, lalu tirukan gaya target dengan ramah.</p>
+        <div class="entry-stage">
+          <div class="entry-kicker"><span></span> FROGS PLAY · KICK OFF 2027</div>
+          <h1>Tebak<br>Wajah<span>.</span></h1>
+          <p class="entry-intro">Kenali rekanmu dari potongan foto, lalu tirukan gayanya di depan tim.</p>
+          <div class="entry-art" aria-hidden="true">
+            <div class="entry-orbit"></div>
+            <img src="detective-mascot.svg" alt="">
+          </div>
+          <div class="entry-steps" aria-label="Cara bermain">
+            <span><b>01</b> Amati</span><span><b>02</b> Tebak</span><span><b>03</b> Tirukan</span>
+          </div>
+        </div>
+        <div class="entry-form">
+        <div class="entry-kicker">RUANG PERMAINAN</div>
+        <h2>Gabung ke room</h2>
+        <p class="entry-description">Masukkan kode dari host dan nama yang akan tampil di layar.</p>
         <form id="joinForm" class="join-form">
           <label for="roomInput">Kode Room</label>
-          <input id="roomInput" autocomplete="off" value="MOCHI1" maxlength="12" required>
+          <input id="roomInput" autocomplete="off" autocapitalize="characters" value="MOCHI1" maxlength="12" required>
           <label for="playerInput">Nama Pemain</label>
           <input id="playerInput" autocomplete="nickname" placeholder="Masukkan nama kamu" maxlength="24" required>
           <p id="joinError" class="error-message" role="alert"></p>
           <button class="btn primary full" type="submit">Pilih Karakter</button>
         </form>
-        <button id="openHost" class="btn secondary full" type="button">⚙️ Mode Host (Kelola Soal & Meme)</button>
+        <button id="openHost" class="btn secondary full" type="button">Mode Host</button>
         <p class="tiny-note">Kode room demo: <strong>MOCHI1</strong></p>
         <p id="backendNotice" class="tiny-note">Mode room multiplayer memerlukan konfigurasi Supabase. Tanpa konfigurasi, tombol Mulai Bermain menjalankan demo lokal.</p>
+        </div>
       </div>
     </section>
 

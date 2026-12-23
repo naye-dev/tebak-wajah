@@ -146,3 +146,153 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 @media (prefers-reduced-motion: reduce) {
   .challenge-card *, .btn { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Game entry */
+body, .btn, input, select, .sound-toggle {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+body { background: var(--bg); }
+body { overflow-x: clip; }
+@media (max-width: 1500px) {
+  .sticker-slot { display: none; }
+}
+.app-shell { width: min(1160px, calc(100% - 48px)); }
+.topbar { height: auto; min-height: 52px; margin-bottom: 24px; gap: 12px; }
+.brand { font-weight: 750; letter-spacing: -.045em; }
+.topbar > .btn { margin-right: auto; }
+.topbar-controls { gap: 8px; }
+.sound-toggle, .topbar > .btn {
+  border: 1px solid var(--play-border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 10px;
+}
+#homeScreen .hero-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  overflow: hidden;
+  border: 1px solid var(--play-border);
+  border-radius: 24px;
+}
+.entry-stage {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(26px, 4vw, 54px);
+  color: #fff;
+  background: radial-gradient(ellipse at 80% 45%, #126b93, transparent 58%),
+    linear-gradient(145deg, #102a43, #10476a);
+}
+.entry-kicker {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .13em;
+  line-height: 1.5;
+}
+.entry-stage .entry-kicker { color: #a7e6ff; }
+.entry-kicker span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #43d2ff;
+}
+.entry-stage h1 {
+  font-size: clamp(48px, 6.5vw, 88px);
+  line-height: .95;
+  letter-spacing: -.065em;
+  margin: 20px 0 16px;
+  font-weight: 800;
+}
+.entry-stage h1 span { color: #55d5ff; }
+.entry-intro {
+  font-size: clamp(15px, 1.5vw, 18px);
+  color: #dceef8;
+  line-height: 1.55;
+  max-width: 390px;
+  margin: 0;
+}
+.entry-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 180px;
+  flex: 1;
+  margin: 10px 0;
+}
+.entry-art img {
+  position: relative;
+  width: min(100%, 330px);
+  max-height: 245px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 12px #06243b55);
+}
+.entry-orbit {
+  position: absolute;
+  width: 85%;
+  height: 75%;
+  border: 1px solid #86dcff55;
+  border-radius: 50%;
+  transform: rotate(-12deg);
+}
+.entry-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  width: 100%;
+  border-top: 1px solid #81c7e344;
+  padding-top: 16px;
+  color: #e1f3fc;
+  font-size: 13px;
+}
+.entry-steps b { color: #73ddff; margin-right: 3px; font-size: 11px; }
+.entry-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(24px, 4vw, 52px);
+  background: var(--surface);
+  min-width: 0;
+}
+.entry-form .entry-kicker { color: var(--play-muted); }
+.entry-form h2 {
+  font-size: clamp(25px, 3vw, 36px);
+  letter-spacing: -.045em;
+  margin: 8px 0;
+  line-height: 1.15;
+}
+.entry-description { color: var(--play-muted); font-size: 15px; line-height: 1.55; margin: 0 0 16px; }
+.entry-form .join-form label { font-size: 14px; margin-top: 13px; }
+.entry-form input {
+  border-radius: 10px;
+  border-color: var(--play-border);
+  font-size: 16px;
+}
+.entry-form .btn { border-radius: 10px; min-height: 46px; }
+.entry-form .btn.secondary {
+  background: transparent;
+  border: 1px solid var(--play-border);
+  color: var(--ink);
+  margin-top: 10px;
+}
+.entry-form .tiny-note { color: var(--play-muted); margin: 10px 0 0; line-height: 1.45; }
+.entry-form #backendNotice { font-size: 12px; }
+@media (max-width: 760px) {
+  .app-shell { width: min(100% - 24px, 600px); }
+  .topbar { margin-bottom: 12px; flex-wrap: wrap; }
+  #homeScreen .hero-card { grid-template-columns: 1fr; border-radius: 18px; }
+  .entry-stage { padding: 22px; }
+  .entry-stage h1 { font-size: 46px; margin: 12px 0 8px; }
+  .entry-stage h1 br { display: none; }
+  .entry-art { min-height: 100px; height: 120px; margin: 4px 0; }
+  .entry-art img { max-height: 120px; }
+  .entry-form { padding: 22px; }
+}
