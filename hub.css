@@ -42,3 +42,6 @@ a:hover{filter:brightness(1.08)}a:focus-visible{outline:3px solid #74b845;outlin
 footer{text-align:center;padding:18px;color:#53675b;font-size:13px}
 @media(max-width:700px){.hub,.hub-header{padding-left:16px;padding-right:16px}.hero{grid-template-columns:1fr;padding:28px}.mascot{min-height:135px}.frog{font-size:115px}.game-grid{grid-template-columns:1fr}.art{height:105px}.event-tag{font-size:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.logo .brand-symbol{display:inline-grid;place-items:center;width:34px;height:34px;background:#194b36;color:#c6f1d9;border-radius:9px;font-size:23px;font-weight:900}
+.tech-mark{width:min(82%,310px);position:relative;filter:drop-shadow(0 12px 12px #09271988);transform:rotate(-8deg)}
+.hero{background:radial-gradient(ellipse at 85% 30%,#286b60,transparent 48%),linear-gradient(125deg,#102c26,#164a40)}
