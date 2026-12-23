@@ -41,6 +41,7 @@
     const focused = document.activeElement;
     const focusKey = focused && root.contains?.(focused) ? focused.dataset?.focusKey : null;
     const secretOpen = root.querySelector?.(".round-secret")?.open;
+    const rankingScroll = root.querySelector?.(".round-ranking-list")?.scrollTop || 0;
     root.replaceChildren();
     root.classList.toggle("projector-only",projectorOnly && s.host);
     const phaseNames = {
@@ -210,6 +211,25 @@
       }
       main.append(node("p","Skor: "+(own.score||0)));
     }
+    function appendRanking() {
+      const heading=node("div",undefined,"round-ranking-heading");
+      heading.append(node("h3",s.host?"Ranking Live Admin":"Ranking Live"),
+        node("span","LIVE","round-live-badge"));
+      side.append(heading);
+      if(!s.board.length)side.append(node("p","Belum ada peserta di room.","round-empty"));
+      const board=node("ol",undefined,"round-list round-ranking-list");
+      let rank=0, previousScore=null;
+      s.board.forEach((p,i)=>{
+        if(i===0 || p.score!==previousScore)rank=i+1;
+        previousScore=p.score;
+        const row=node("li",undefined,"round-list-row round-ranking-row"+(rank===1?" is-leading":""));
+        row.append(node("span",String(rank),"round-rank"),
+          node("strong",p.name),node("span",p.score+" poin","round-points"));
+        board.append(row);
+      });
+      side.append(board);
+    }
+    if(s.host)appendRanking();
     side.append(node("p","LIVE ROOM","round-section-label"),node("h3","Antrean"));
     if(!s.queue.length)side.append(node("p","Belum ada peserta yang mengacungkan jari.","round-empty"));
     const queue=node("ol",undefined,"round-list");
@@ -220,15 +240,8 @@
       info.append(node("strong",h.name),node("small",(statuses[h.status]||h.status)+" · +"+h.deltaMs+" ms"));
       row.append(node("span",String(i+1),"round-rank"),info);queue.append(row);
     });
-    side.append(queue,node("h3","Klasemen"));
-    const board=node("ol",undefined,"round-list");
-    if(!s.board.length)side.append(node("p","Skor akan muncul setelah penilaian.","round-empty"));
-    s.board.forEach((p,i)=>{
-      const row=node("li",undefined,"round-list-row");
-      row.append(node("span",String(i+1),"round-rank"),node("strong",p.name),node("span",p.score+" poin","round-points"));
-      board.append(row);
-    });
-    side.append(board);
+    side.append(queue);
+    if(!s.host)appendRanking();
     if(s.host && s.canUndo)side.append(action("Undo aksi terakhir","undo"));
     if(s.host){
       const sync=node("button","Sinkronkan ulang","btn secondary");sync.type="button";
@@ -247,6 +260,8 @@
     const exit=node("button",s.host?"Tutup room":"Keluar room","btn ghost");
     exit.type="button";exit.onclick=()=>{if(confirm("Keluar dari room ini?"))api.leave();};
     side.append(exit);root.append(error);
+    const rankingList=root.querySelector?.(".round-ranking-list");
+    if(rankingList)rankingList.scrollTop=rankingScroll;
     if(focusKey && root.querySelectorAll){
       const replacement=Array.from(root.querySelectorAll("[data-focus-key]")).find(el=>el.dataset.focusKey===focusKey);
       if(replacement && !replacement.disabled)replacement.focus({preventScroll:true});

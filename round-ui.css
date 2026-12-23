@@ -424,6 +424,37 @@ body { overflow-x: clip; }
 .challenge-card .round-notice,
 .challenge-card .round-clock { background: #204a63; color: #d2f3ff; border-color: #41677e; }
 .challenge-card .round-secret { border-color: var(--board-line); color: var(--board-muted); }
+.challenge-card .round-ranking-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.challenge-card .round-ranking-heading h3 { margin: 0; font-size: 18px; }
+.round-live-badge {
+  color: #8af3ce;
+  background: #164c46;
+  border: 1px solid #297364;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  border-radius: 20px;
+  padding: 4px 8px;
+}
+.round-ranking-list {
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.challenge-card .round-ranking-row.is-leading {
+  border-color: #b59245;
+  background: #3a3629;
+}
+.challenge-card .round-ranking-row.is-leading .round-rank {
+  background: #eac56c;
+  color: #342707;
+}
 .challenge-card .round-full-image, .challenge-card .round-meme { border-radius: 12px; }
 .challenge-card.projector-only .round-layout { grid-template-columns: 1fr; }
 .challenge-card.projector-only .round-section-label,
