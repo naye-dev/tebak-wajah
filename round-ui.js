@@ -38,22 +38,39 @@
       s.prompt,s.winner,s.board,s.you,s.canUndo,s.tie,s.tieWinner,s.config,s.imageKey,Boolean(api.image)]);
     if (key === signature && root.childElementCount) { tick(); return; }
     signature = key;
+    const focused = document.activeElement;
+    const focusKey = focused && root.contains?.(focused) ? focused.dataset?.focusKey : null;
+    const secretOpen = root.querySelector?.(".round-secret")?.open;
     root.replaceChildren();
     root.classList.toggle("projector-only",projectorOnly && s.host);
     const phaseNames = {
       CLUE_READY:"Siapkan petunjuk",BUZZ_OPEN:"Buzzer terbuka",GUESSING:"Menebak",
       IMPERSONATE:"Tirukan gaya",SCORING:"Penilaian",ROUND_END:"Ronde selesai",FINISHED:"Hasil akhir"
     };
+    const guidance = {
+      CLUE_READY:s.host?"Periksa potongan foto, lalu buka buzzer.":"Siapkan diri. Host akan membuka petunjuk.",
+      BUZZ_OPEN:s.host?"Bagikan layar petunjuk dan tunggu peserta mengacungkan jari.":"Lihat petunjuk. Acungkan jari jika sudah tahu.",
+      GUESSING:s.host?"Dengarkan jawaban peserta sesuai urutan antrean.":"Dengarkan jawaban peserta yang sedang mendapat giliran.",
+      IMPERSONATE:"Pemenang tebakan menirukan gaya target secara langsung.",
+      SCORING:"Berikan nilai untuk penampilan peserta.",
+      ROUND_END:"Lihat hasil ronde sebelum melanjutkan.",
+      FINISHED:"Terima kasih sudah bermain bersama."
+    };
     const top = node("div", undefined, "round-top");
     top.append(node("span", s.tie ? "Tie-breaker" : "Ronde " + (s.round + 1) + " / " + s.total, "round-chip"),
       node("span", phaseNames[s.phase] || s.phase, "round-chip"));
     root.append(top);
+    const guide=node("p",guidance[s.phase]||"","round-guide");
+    root.append(guide);
     if(s.host){
       const view=node("button",projectorOnly?"Tampilkan kontrol Host":"Mode proyektor","btn secondary");
       view.type="button";
+      view.dataset.focusKey="projector";
+      view.setAttribute("aria-pressed",String(projectorOnly));
       view.onclick=()=>{
         projectorOnly=!projectorOnly;
         root.classList.toggle("projector-only",projectorOnly);
+        view.setAttribute("aria-pressed",String(projectorOnly));
         view.textContent=projectorOnly?"Tampilkan kontrol Host":"Mode proyektor";
       };
       top.append(view);
@@ -64,6 +81,7 @@
     function action(label, command, args = {}, cls = "secondary") {
       const b = node("button", label, "btn " + cls);
       b.type = "button";
+      b.dataset.focusKey=command + ":" + JSON.stringify(args);
       b.onclick = async () => {
         if (busy) return;
         busy = true; b.disabled = true; error.textContent = "";
@@ -113,6 +131,7 @@
         for(const [label,stage] of [["Potongan awal","tight"],["Lebih luas","mid"],["Tirai 3×3","grid"],["Foto penuh","full"]])
           controls.append(action(label,"clue",{stage,focus:s.focus}));
         const focus=node("select");
+        focus.dataset.focusKey="clue-focus";
         focus.setAttribute("aria-label","Fokus potongan");
         for(let i=0;i<9;i++){const opt=node("option","Fokus "+(i+1));opt.value=i;opt.selected=i===s.focus;focus.append(opt);}
         focus.onchange=()=>api.act("clue",{stage:s.stage,focus:Number(focus.value)});
@@ -155,12 +174,13 @@
         }
         if(s.phase==="ROUND_END") main.append(action("Ronde Berikut","next",{},"primary"));
       }
-      const secret=node("details"); secret.append(node("summary","Jawaban khusus Host"),node("p",s.answer||""));main.append(secret);
+      const secret=node("details",undefined,"round-secret"); secret.open=Boolean(secretOpen);
+      secret.append(node("summary","Jawaban khusus Host"),node("p",s.answer||""));main.append(secret);
     } else {
       main.append(node("h2",phaseNames[s.phase] || "Tebak Wajah"));
       const own=s.you||{}, hand=s.queue.findLast(h=>h.isYou);
       const canRebuzz=Boolean(s.config.rebuzz && s.phase==="BUZZ_OPEN" && hand?.status==="wrong");
-      if(api.avatar)main.append(api.avatar(own.character_id));
+      if(api.avatar && !(hand && ["won","wrong"].includes(hand.status)))main.append(api.avatar(own.character_id));
       if(api.avatar && hand && ["won","wrong"].includes(hand.status)){
         const reaction=node("div",undefined,"answer-character-reaction "+(hand.status==="won"?"correct":"wrong"));
         reaction.append(api.avatar(own.character_id),
@@ -176,6 +196,7 @@
       else if(["BUZZ_OPEN","GUESSING"].includes(s.phase))status="Buzzer terbuka.";
       main.append(node("p",status,"round-notice"));
       const buzz=action("Acungkan Jari!","buzz",{},"primary full");
+      buzz.className+=" round-buzzer";
       buzz.disabled=Boolean(own.cooldown||!own.eligible||own.blocked||(hand&&!canRebuzz)||!["BUZZ_OPEN","GUESSING"].includes(s.phase));
       main.append(buzz);
       if(hand)main.append(node("p","Posisi antrean #"+(s.queue.indexOf(hand)+1)));
@@ -186,11 +207,24 @@
       main.append(node("p","Skor: "+(own.score||0)));
     }
     side.append(node("h3","Antrean"));
-    if(!s.queue.length)side.append(node("p","Belum ada peserta."));
-    s.queue.forEach((h,i)=>side.append(node("p","#"+(i+1)+" "+h.name+" · "+h.status+" · +"+h.deltaMs+" ms",
-      h.status==="active"?"round-active":"round-notice")));
-    side.append(node("h3","Klasemen"));
-    s.board.forEach((p,i)=>side.append(node("p",(i+1)+". "+p.name+" · "+p.score)));
+    if(!s.queue.length)side.append(node("p","Belum ada peserta yang mengacungkan jari.","round-empty"));
+    const queue=node("ol",undefined,"round-list");
+    const statuses={active:"Sedang menjawab",pending:"Menunggu",wrong:"Salah",skipped:"Dilewati",won:"Benar"};
+    s.queue.forEach((h,i)=>{
+      const row=node("li",undefined,"round-list-row"+(h.status==="active"?" round-active":""));
+      const info=node("div");
+      info.append(node("strong",h.name),node("small",(statuses[h.status]||h.status)+" · +"+h.deltaMs+" ms"));
+      row.append(node("span",String(i+1),"round-rank"),info);queue.append(row);
+    });
+    side.append(queue,node("h3","Klasemen"));
+    const board=node("ol",undefined,"round-list");
+    if(!s.board.length)side.append(node("p","Skor akan muncul setelah penilaian.","round-empty"));
+    s.board.forEach((p,i)=>{
+      const row=node("li",undefined,"round-list-row");
+      row.append(node("span",String(i+1),"round-rank"),node("strong",p.name),node("span",p.score+" poin","round-points"));
+      board.append(row);
+    });
+    side.append(board);
     if(s.host && s.canUndo)side.append(action("Undo aksi terakhir","undo"));
     if(s.host){
       const sync=node("button","Sinkronkan ulang","btn secondary");sync.type="button";
@@ -209,6 +243,10 @@
     const exit=node("button",s.host?"Tutup room":"Keluar room","btn ghost");
     exit.type="button";exit.onclick=()=>{if(confirm("Keluar dari room ini?"))api.leave();};
     side.append(exit);root.append(error);
+    if(focusKey && root.querySelectorAll){
+      const replacement=Array.from(root.querySelectorAll("[data-focus-key]")).find(el=>el.dataset.focusKey===focusKey);
+      if(replacement && !replacement.disabled)replacement.focus({preventScroll:true});
+    }
     lastPhase=s.phase;
     tick();
     if(!timer)timer=setInterval(tick,200);
