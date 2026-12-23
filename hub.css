@@ -45,3 +45,7 @@ footer{text-align:center;padding:18px;color:#53675b;font-size:13px}
 .logo .brand-symbol{display:inline-grid;place-items:center;width:34px;height:34px;background:#194b36;color:#c6f1d9;border-radius:9px;font-size:23px;font-weight:900}
 .tech-mark{width:min(82%,310px);position:relative;filter:drop-shadow(0 12px 12px #09271988);transform:rotate(-8deg)}
 .hero{background:radial-gradient(ellipse at 85% 30%,#286b60,transparent 48%),linear-gradient(125deg,#102c26,#164a40)}
+.brand-logo{width:36px;height:36px;object-fit:cover;border-radius:50%;vertical-align:middle}
+.hero-logo{width:min(48%,190px);aspect-ratio:1;object-fit:cover;border-radius:50%;position:relative;filter:drop-shadow(0 12px 18px #09271988)}
+.hero .eyebrow span,.cta{background:#43c3ed}
+h1 span{color:#75d9f5}
