@@ -152,68 +152,8 @@ canvas{background:var(--surface-image);border-color:var(--line)}
 @media(max-width:760px){.lobby-grid{grid-template-columns:1fr}.lobby-card{padding:16px}}
 @media(max-width:760px){}
 .participant-row{align-items:center}.participant-person{display:flex;align-items:center;gap:8px;min-width:0}.participant-person strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.live-leaderboard-row{grid-template-columns:34px 44px minmax(0,1fr) auto}
-.live-leaderboard-row .meme-avatar{width:38px;height:38px}
-
-#playerAvatar{display:flex}.game-meta #playerAvatar .meme-avatar{width:34px;height:34px}
-.character-select-card{max-width:760px;margin:20px auto;padding:28px}
-.character-select-subtext{margin:8px 0 18px;max-width:none}
-.character-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.character-card{position:relative;isolation:isolate;border:2px solid var(--line);border-radius:16px;background:linear-gradient(145deg,var(--surface),var(--surface-soft));padding:14px 8px;text-align:center;cursor:pointer;transform-style:preserve-3d;will-change:transform;transition:transform .22s ease,border-color .18s ease,box-shadow .22s ease}
-.character-card:before{content:"";position:absolute;z-index:-1;inset:5px -5px -8px 5px;border-radius:inherit;background:linear-gradient(135deg,var(--blue),#aab5ff);opacity:.28;transform:translateZ(-12px);filter:blur(.2px)}
-.character-card:hover{box-shadow:0 18px 26px rgba(39,51,94,.2)}
-.character-card.selected{border:4px solid var(--blue);transform:perspective(700px) rotateX(3deg) rotateY(-3deg) translateZ(16px) scale(1.04);box-shadow:0 18px 28px rgba(83,109,254,.28)}
-.character-card.selected:before{opacity:.7;transform:translateZ(-18px) translateY(3px)}
-.character-card-name{display:block;margin-top:8px;font-size:13px;font-weight:700;min-height:34px}
-.meme-avatar{position:relative;width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:var(--soft-blue);border:2px solid var(--surface-border);color:var(--ink);font-size:18px;font-weight:700;transform:translateZ(14px);box-shadow:0 5px 0 rgba(26,35,75,.22),0 9px 14px rgba(26,35,75,.2)}
-.meme-avatar.large{width:82px;height:82px;margin:0 auto;border-width:3px;font-size:28px;box-shadow:0 7px 0 rgba(26,35,75,.24),0 13px 20px rgba(26,35,75,.2)}
-.meme-avatar img{width:100%;height:100%;object-fit:cover;transform:scale(1.03)}
-.meme-avatar.spons img{object-position:center 20%}
-.meme-avatar-fallback{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(135deg,var(--soft-blue),var(--surface))}
-.participant-person{display:flex;align-items:center;gap:8px;min-width:0}
-.answer-character-reaction{min-height:100px;display:flex;align-items:center;justify-content:center;gap:10px;position:relative}
-.answer-character-reaction .meme-avatar{width:82px;height:82px;border-width:3px}
-.answer-character-reaction.correct .meme-avatar{animation:characterJump .7s ease-in-out 2}
-.answer-character-reaction.wrong .meme-avatar{animation:characterShake .55s ease-in-out 2}
-.reaction-message{font-size:18px;font-weight:700;color:var(--blue)}
-.answer-character-reaction.wrong .reaction-message{color:#dc5265}
-.confetti{position:absolute;width:8px;height:8px;border-radius:2px;animation:confettiFall .9s ease-out forwards}
-@keyframes characterJump{0%,100%{transform:translateY(0)}45%{transform:translateY(-24px) rotate(-4deg)}70%{transform:translateY(-8px) rotate(4deg)}}
-@keyframes characterShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}75%{transform:rotate(-6deg)}}
-@keyframes confettiFall{from{transform:translateY(-35px) rotate(0);opacity:1}to{transform:translateY(55px) rotate(220deg);opacity:0}}
-@media(max-width:760px){.character-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.character-select-card{padding:18px 14px}.character-card{padding:12px 6px}}
-@media(hover:none),(prefers-reduced-motion:reduce){.character-card{will-change:auto;transition:border-color .18s ease,box-shadow .18s ease}.character-card.selected{transform:scale(1.03)}.character-card:hover{box-shadow:none}}
-
-/* Rendered toy avatars */
-.meme-avatar.has-model {
-  --avatar-light:#dce4ff;
-  --avatar-dark:#899ee8;
-  background:radial-gradient(ellipse at 50% 22%,var(--avatar-light),var(--avatar-dark));
-  border-color:rgba(255,255,255,.68);
-}
-.meme-avatar[data-avatar="titut"] {--avatar-light:#f1eaff;--avatar-dark:#a89cde}
-.meme-avatar[data-avatar="kekeyi"] {--avatar-light:#c8f8f0;--avatar-dark:#66b8cb}
-.meme-avatar[data-avatar="windah"] {--avatar-light:#dce6ff;--avatar-dark:#8298d8}
-.meme-avatar[data-avatar="kucing"] {--avatar-light:#ffe4b4;--avatar-dark:#dd9d77}
-.meme-avatar[data-avatar="spons"] {--avatar-light:#fff0ab;--avatar-dark:#dfb65a}
-.meme-avatar .avatar-model {display:block;width:100%;height:100%;object-fit:contain}
-.meme-avatar.large.has-model {
-  width:112px;height:112px;border-radius:22px;
-  box-shadow:0 6px 0 rgba(26,35,75,.18),0 12px 18px rgba(26,35,75,.18);
-}
-.character-card {touch-action:pan-y}
+.participant-initial{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:var(--soft-blue);border:1px solid var(--surface-border);color:var(--ink);font-weight:700}
 .brand .brand-logo{width:32px;height:32px;border-radius:50%;object-fit:cover;vertical-align:middle}
-.character-card:focus-visible {outline:3px solid var(--blue);outline-offset:4px}
-@media(max-width:420px){.meme-avatar.large.has-model{width:96px;height:96px}}
-.answer-character-reaction .meme-avatar.has-model {
-  width:112px;height:112px;border-radius:22px;animation:none;
-}
-.answer-character-reaction.correct .meme-avatar.has-model,
-.answer-character-reaction.wrong .meme-avatar.has-model {animation:none}
-@media(prefers-reduced-motion:reduce) {
-  .answer-character-reaction .meme-avatar,.answer-character-reaction .confetti {animation:none!important}
-  .answer-character-reaction .confetti {display:none}
-}
 .challenge-card{max-width:1100px;margin:auto}
 .round-top,.round-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .round-top{justify-content:space-between;margin-bottom:18px}

@@ -13,19 +13,9 @@
   let player = "", currentIndex = 0, score = 0, correct = 0, wrong = 0, streak = 0;
   let answered = false;
   let audioContext = null, memeAudioPlayer = null, memeAudioId = "", muted = false, manualTheme = false;
-  let reactionFrame=0, reactionKey="";
   let localPerformance=0;
   let roundAssetKey="", roundImage="", roundPhaseKey="";
   let roundMeme=null;
-  const CHARACTER_KEY="tebakWajahMemeCharacter_v1";
-  const CHARACTERS=[
-    {id:"titut",name:"Titut",img:"karakter/titut.png"},
-    {id:"kekeyi",name:"Kekeyi",img:"karakter/kekeyi.png"},
-    {id:"windah",name:"Windah Basudara",img:"karakter/windah.png"},
-    {id:"kucing",name:"Kucing Onde Mande",img:"karakter/kucing.png"},
-    {id:"spons",name:"Bro Rasakan",img:"karakter/spons.png"}
-  ];
-  let selectedCharacterId="";
   const remote = {role:"",roomCode:"",playerId:"",hostToken:"",memes:null,snapshot:null,pollId:null,busy:false,chatKey:"",reactionKey:"",error:""};
   let sourceImage = null, sourceData = "", crop = {x:90,y:55,w:180,h:180}, dragging = false, resizing = false, dragOffset = {x:0,y:0}, uploadVersion = 0;
   const cropCanvas = $("cropCanvas"), cropCtx = cropCanvas.getContext("2d");
@@ -140,7 +130,7 @@
     if(!remote.role&&name!=="game")document.body.classList.remove("oral-mode");
     const target=$(name+"Screen");
     if(!target){console.error("Layar tidak ditemukan:",name);return;}
-    if(name!=="reveal"){stopMemeAudio();stopCharacterReaction();}
+    if(name!=="reveal"){stopMemeAudio();}
     document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
     target.classList.add("active");
     const revealMemes=renderStickers(name,memeOutcome);
@@ -156,7 +146,6 @@
       name:p.name,
       score:Number(p.score)||0,
       correct:Number(p.correct)||0,
-      characterId:p.character_id||p.characterId||p.character||null
     })):[];
     if(!list.length)return;
     list.sort((a,b)=>b.score-a.score||b.correct-a.correct||a.name.localeCompare(b.name,"id"));
@@ -175,12 +164,10 @@
       row.className="live-leaderboard-row";
       const isYou=ownId&&participant.id===ownId||!ownId&&ownName&&participant.name===ownName;
       if(isYou)row.classList.add("is-you");
-      if(isYou)participant.characterId=selectedCharacterId;
 
       const rank=document.createElement("span");
       rank.className="live-leaderboard-rank";
       rank.textContent=String(index+1);
-      const avatar=createCharacterAvatar(participant.characterId);
       const name=document.createElement("span");
       name.className="live-leaderboard-name";
       name.textContent=participant.name+(isYou?" (Anda)":"");
@@ -188,7 +175,7 @@
       score.className="live-leaderboard-score";
       score.textContent=participant.score+" poin";
 
-      row.append(rank,avatar,name,score);
+      row.append(rank,name,score);
       container.append(row);
     };
     topList.forEach((participant,index)=>appendRow(participant,index));
@@ -224,135 +211,6 @@
   function randomCode(){return "ROOM"+Math.random().toString(36).slice(2,6).toUpperCase();}
   function createId(){return makeHostToken();}
   function shuffle(items){for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
-  function getCharacter(characterId){
-    return CHARACTERS.find(character=>character.id===characterId)||CHARACTERS.find(character=>character.id===selectedCharacterId)||null;
-  }
-  function createCharacterAvatar(characterId,large=false){
-    const character=getCharacter(characterId);
-    const avatar=document.createElement("div");
-    avatar.className="meme-avatar"+(large?" large":"");
-    if(character&&character.id==="spons")avatar.classList.add("spons");
-    if(!character){
-      avatar.classList.add("meme-avatar-fallback");
-      avatar.textContent="?";
-      return avatar;
-    }
-    avatar.setAttribute("aria-label",character.name);
-    avatar.dataset.avatar = character.id;
-    const canvas=document.createElement("canvas");
-    canvas.width=canvas.height=256;
-    canvas.className="avatar-model";
-    canvas.setAttribute("role","img");
-    canvas.setAttribute("aria-label",character.name+" versi 3D");
-    if(window.TebakAvatars3D&&window.TebakAvatars3D.render(canvas,character.id,0,!large)){
-      avatar.classList.add("has-model");
-      avatar.append(canvas);
-      return avatar;
-    }
-    const image=document.createElement("img");
-    image.src=character.img;
-    image.alt=character.name;
-    image.addEventListener("error",()=>{
-      avatar.replaceChildren();
-      avatar.classList.add("meme-avatar-fallback");
-      avatar.textContent=character.name.charAt(0).toUpperCase();
-    });
-    avatar.append(image);
-    return avatar;
-  }
-  function renderCharacterGrid(){
-    const grid=$("characterGrid");
-    if(!grid)return;
-    grid.innerHTML="";
-    CHARACTERS.forEach(character=>{
-      const card=document.createElement("button");
-      card.type="button";
-      card.className="character-card";
-      card.dataset.characterId=character.id;
-      card.setAttribute("aria-pressed","false");
-      card.append(createCharacterAvatar(character.id,true));
-      const name=document.createElement("span");
-      name.className="character-card-name";
-      name.textContent=character.name;
-      card.append(name);
-      let modelFrame=0, modelYaw=0, dragStart=null, dragged=false;
-      const model=card.querySelector(".avatar-model");
-      const rotateModel=yaw=>{
-        if(!model||!window.TebakAvatars3D)return;
-        modelYaw=Math.max(-1.25,Math.min(1.25,yaw));
-        if(!modelFrame)modelFrame=requestAnimationFrame(()=>{
-          modelFrame=0;
-          window.TebakAvatars3D.render(model,character.id,modelYaw);
-        });
-      };
-      card.onclick=()=>{
-        if(dragged){dragged=false;return;}
-        selectedCharacterId=character.id;
-        try{localStorage.setItem(CHARACTER_KEY,selectedCharacterId);}catch(err){}
-        grid.querySelectorAll(".character-card").forEach(item=>{
-          const selected=item===card;
-          item.style.transform="";
-          item.classList.toggle("selected",selected);
-          item.setAttribute("aria-pressed",String(selected));
-        });
-        $("joinCharacterGame").disabled=false;
-        $("characterError").textContent="";
-      };
-      card.addEventListener("pointermove",event=>{
-        if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-        if(event.pointerType!=="mouse"){
-          if(dragStart===null)return;
-          const distance=event.clientX-dragStart;
-          if(Math.abs(distance)>8)dragged=true;
-          if(dragged)rotateModel(distance/70);
-          return;
-        }
-        const bounds=card.getBoundingClientRect();
-        const x=(event.clientX-bounds.left)/bounds.width-.5;
-        const y=(event.clientY-bounds.top)/bounds.height-.5;
-        rotateModel(x*1.8);
-        if(!card.classList.contains("selected"))
-          card.style.transform="perspective(700px) rotateX("+(-y*12)+"deg) rotateY("+(x*14)+"deg) translateZ(12px)";
-      });
-      card.addEventListener("pointerleave",()=>{
-        if(dragStart!==null)return;
-        card.style.transform="";
-        if(modelFrame)cancelAnimationFrame(modelFrame);
-        modelFrame=0;
-        if(model&&window.TebakAvatars3D)window.TebakAvatars3D.render(model,character.id);
-      });
-      card.addEventListener("pointerdown",event=>{
-        dragged=false;
-        if(event.pointerType==="mouse")return;
-        dragStart=event.clientX;
-        card.setPointerCapture(event.pointerId);
-      });
-      const finishDrag=()=>{
-        if(dragStart===null)return;
-        dragStart=null;
-        if(dragged)setTimeout(()=>{dragged=false;},0);
-        if(modelFrame)cancelAnimationFrame(modelFrame);
-        modelFrame=0;
-        if(model&&window.TebakAvatars3D)window.TebakAvatars3D.render(model,character.id);
-      };
-      card.addEventListener("pointerup",finishDrag);
-      card.addEventListener("pointercancel",finishDrag);
-      card.addEventListener("keydown",event=>{
-        if(event.key!=="ArrowLeft"&&event.key!=="ArrowRight")return;
-        event.preventDefault();
-        rotateModel(modelYaw+(event.key==="ArrowLeft"?-.25:.25));
-      });
-      grid.append(card);
-    });
-    if(selectedCharacterId){
-      const savedCard=grid.querySelector('[data-character-id="'+selectedCharacterId+'"]');
-      if(savedCard){
-        savedCard.classList.add("selected");
-        savedCard.setAttribute("aria-pressed","true");
-        $("joinCharacterGame").disabled=false;
-      }
-    }
-  }
   function sound(type="click"){
     if(muted)return;
     try{audioContext ||= new (window.AudioContext||window.webkitAudioContext)();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.connect(gain);gain.connect(audioContext.destination);const now=audioContext.currentTime;const notes=type==="correct"?[660,880]:type==="wrong"?[220,165]:[480];osc.frequency.setValueAtTime(notes[0],now);if(notes[1])osc.frequency.setValueAtTime(notes[1],now+.1);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+.2);osc.start(now);osc.stop(now+.22);}catch(e){}
@@ -621,7 +479,7 @@
       const row=document.createElement("div");row.className="participant-row";
       const person=document.createElement("div");person.className="participant-person";
       const isYou=remote.role==="player"&&snapshot.you&&p.name===snapshot.you.name;
-      person.append(createCharacterAvatar(isYou?selectedCharacterId:(p.character_id||p.characterId||p.character)));
+      const badge=document.createElement("span");badge.className="participant-initial";badge.textContent=(p.name.trim().charAt(0)||"?").toUpperCase();person.append(badge);
       const name=document.createElement("strong");name.textContent=p.name+(remote.role==="player"&&snapshot.you&&p.name===snapshot.you.name?" (Kamu)":"");
       person.append(name);
       const status=document.createElement("small");status.textContent=snapshot.status==="waiting"?"Bergabung":p.answered?"Sudah menjawab":"Menunggu jawaban";
@@ -710,7 +568,7 @@
         }
         ensureScreen("challenge");
         window.FrogsRoundUI.render(round,{
-          image:roundImage,avatar:id=>createCharacterAvatar(id,true),act:async(action,args={})=>{
+          image:roundImage,act:async(action,args={})=>{
             try{await roundRpc(action,args);window.FrogsRealtime.notify();await refreshRemote();}
             catch(err){$("roundError").textContent=err.message;}
           },leave:leaveRemoteRoom,
@@ -801,14 +659,14 @@
     }
     finally{button.disabled=false;}
   }
-  async function joinRemoteRoom(code,name,characterId){
+  async function joinRemoteRoom(code,name){
     const idKey="tebakWajahPlayer:"+code;
     let id="";
     try{id=sessionStorage.getItem(idKey)||localStorage.getItem(idKey)||"";}catch(err){}
     if(!id)id=createId();
     try{sessionStorage.setItem(idKey,id);localStorage.setItem(idKey,id);}catch(err){}
     try{
-      await supabaseRpc("join_quiz_room",{p_room_code:code,p_player_id:id,p_player_name:name,p_character_id:characterId});
+      await supabaseRpc("join_quiz_room",{p_room_code:code,p_player_id:id,p_player_name:name});
     }catch(joinError){
       try{
         await supabaseRpc("join_quiz_room",{p_room_code:code,p_player_id:id,p_player_name:name});
@@ -825,7 +683,7 @@
     if(!Array.isArray(sharedMemes))throw new Error("Data meme room tidak valid.");
     remote.role="player";remote.roomCode=code;remote.playerId=id;remote.hostToken="";
     remote.memes=sharedMemes;remote.chatKey="";remote.reactionKey="";remote.error="";
-    try{localStorage.setItem("frogsActivePlayer",JSON.stringify({code,name,characterId}));}catch(err){}
+    try{localStorage.setItem("frogsActivePlayer",JSON.stringify({code,name}));}catch(err){}
     showScreen("lobby");startRemotePolling();
   }
   async function leaveRemoteRoom(){
@@ -866,30 +724,21 @@
     finally{buttons.forEach(button=>button.disabled=false);}
   }
 
-  $("joinForm").addEventListener("submit",e=>{
+  $("joinForm").addEventListener("submit",async e=>{
     e.preventDefault();
-    const code=$("roomInput").value.trim().toUpperCase();player=$("playerInput").value.trim();
+    const code=$("roomInput").value.trim().toUpperCase();
+    player=$("playerInput").value.trim();
     if(!player){$("joinError").textContent="Masukkan nama pemain terlebih dahulu.";return;}
     $("joinError").textContent="";
-    if(hasSupabaseConfig()){renderCharacterGrid();showScreen("character");return;}
-    if(code!==state.roomCode.toUpperCase()){$("joinError").textContent="Kode room tidak cocok. Periksa kode dari Host.";sound("wrong");return;}
-    if(!state.questions.length){$("joinError").textContent="Belum ada foto ronde yang tersedia.";return;}
-    renderCharacterGrid();showScreen("character");
-  });
-  $("characterBack").onclick=()=>showScreen("home");
-  $("joinCharacterGame").onclick=async()=>{
-    if(!selectedCharacterId){$("characterError").textContent="Pilih satu karakter terlebih dahulu.";return;}
-    const code=$("roomInput").value.trim().toUpperCase();
-    $("joinCharacterGame").disabled=true;
     if(hasSupabaseConfig()){
-      try{await joinRemoteRoom(code,player,selectedCharacterId);}
-      catch(err){$("characterError").textContent=err.message;}
-      finally{$("joinCharacterGame").disabled=false;}
+      try{await joinRemoteRoom(code,player);}
+      catch(err){$("joinError").textContent=err.message;}
       return;
     }
-    $("joinCharacterGame").disabled=false;
+    if(code!==state.roomCode.toUpperCase()){$("joinError").textContent="Kode room tidak cocok. Periksa kode dari Host.";sound("wrong");return;}
+    if(!state.questions.length){$("joinError").textContent="Belum ada foto ronde yang tersedia.";return;}
     startGame();
-  };
+  });
   function startGame(){currentIndex=0;score=0;correct=0;wrong=0;streak=0;$("nextQuestion").hidden=false;$("nextQuestion").disabled=false;$("playAgain").hidden=false;$("backHome").textContent="Kembali ke Home";$("playerNameDisplay").textContent=player;showQuestion();}
   function showQuestion(){
     if(currentIndex>=state.questions.length){showResults();return;}
@@ -897,7 +746,6 @@
     document.body.classList.add("oral-mode");
     answered=false;const q=state.questions[currentIndex];
     $("questionNumber").textContent=`SOAL ${currentIndex+1}/${state.questions.length}`;$("scoreDisplay").textContent=score;$("facePartDisplay").textContent=q.part;$("questionDisplay").textContent=q.question;$("croppedFace").src=q.croppedImage;
-    $("playerAvatar").replaceChildren(createCharacterAvatar(selectedCharacterId));
     const grid=$("answerGrid");grid.replaceChildren();
     $("croppedFace").parentElement.hidden=false;
     $("participantImageNotice").hidden=true;
@@ -922,75 +770,12 @@
       }
     };
     grid.append(reveal);
-    renderLiveLeaderboard("gameLeaderboard",[ {id:"local",name:player,score,correct,character_id:selectedCharacterId}],"local",player);
+    renderLiveLeaderboard("gameLeaderboard",[ {id:"local",name:player,score,correct}],"local",player);
     renderStickers("question");
-  }
-  function stopCharacterReaction(){
-    if(reactionFrame)cancelAnimationFrame(reactionFrame);
-    reactionFrame=0;
-    reactionKey="";
-  }
-  function showAnswerCharacterReaction(isCorrect,key="local:"+currentIndex,characterId=selectedCharacterId){
-    const reaction=$("answerCharacterReaction");
-    if(!reaction||reactionKey===key)return;
-    stopCharacterReaction();
-    reactionKey=key;
-    reaction.innerHTML="";
-    reaction.className="answer-character-reaction "+(isCorrect?"correct":"wrong");
-    const avatar=createCharacterAvatar(characterId,true);
-    reaction.append(avatar);
-    const message=document.createElement("strong");
-    message.className="reaction-message";
-    message.textContent=isCorrect?"Mantap!":"Coba lagi!";
-    reaction.append(message);
-    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if(isCorrect&&!reduced){
-      const colors=["#536dfe","#f2a94b","#25b99a","#e8799a","#ffd166"];
-      for(let i=0;i<18;i++){
-        const confetti=document.createElement("span");
-        confetti.className="confetti";
-        confetti.style.left=(10+Math.random()*80)+"%";
-        confetti.style.top=(Math.random()*20)+"%";
-        confetti.style.background=colors[i%colors.length];
-        confetti.style.animationDelay=(Math.random()*0.25)+"s";
-        reaction.append(confetti);
-      }
-    }
-    const canvas=avatar.querySelector(".avatar-model");
-    if(!canvas||!window.TebakAvatars3D||reduced)return;
-    const duration=isCorrect?1550:1250;
-    let start=null, lastDraw=-Infinity;
-    const animate=now=>{
-      if(!canvas.isConnected||reactionKey!==key){reactionFrame=0;return;}
-      if(start===null)start=now;
-      const t=Math.min(1,(now-start)/duration);
-      if(now-lastDraw>=40||t===1){
-        const envelope=Math.sin(Math.PI*t);
-        const blink=Math.max(0,1-Math.abs(t-.78)/.045);
-        const bounce=Math.abs(Math.sin(t*Math.PI*2.5));
-        const pose=isCorrect?{
-          mood:"correct",lift:.10*bounce*envelope,arms:.92*envelope,
-          headRoll:.24*Math.sin(t*Math.PI*4)*envelope,
-          headYaw:.18*Math.sin(t*Math.PI*3)*envelope,
-          headPitch:-.10*envelope,eyeOpen:1-.90*blink
-        }:{
-          mood:"wrong",lift:0,arms:-.18*envelope,
-          headYaw:.72*Math.sin(t*Math.PI*6)*(1-t),
-          headRoll:.18*Math.sin(t*Math.PI*4)*envelope,
-          headPitch:.18*envelope,eyeOpen:1-.90*blink
-        };
-        window.TebakAvatars3D.render(canvas,characterId,0,false,pose);
-        lastDraw=now;
-      }
-      if(t<1)reactionFrame=requestAnimationFrame(animate);
-      else reactionFrame=0;
-    };
-    reactionFrame=requestAnimationFrame(animate);
   }
   function submitAnswer(answer){if(answered)return;answered=true;$("answerGrid").querySelectorAll("button").forEach(button=>button.disabled=true);const q=state.questions[currentIndex];const isCorrect=answer===q.answer;let earned=0;if(isCorrect){correct++;streak++;earned=100+localPerformance;score+=earned;sound("correct");}else{wrong++;streak=0;sound("wrong");}
     $("correctAnswerLine").hidden=false;$("correctAnswerDisplay").textContent=q.answer;$("fullFace").hidden=false;$("fullFace").alt="Foto wajah asli";$("fullFace").src=q.fullImage;$("resultStatus").textContent=isCorrect?"BENAR!":"KURANG TEPAT";$("resultStatus").classList.toggle("bad",!isCorrect);$("revealTitle").textContent=isCorrect?"Jawaban kamu tepat!":"Belum tepat, tetap semangat!";$("earnedScore").textContent=earned;$("scoreDisplay").textContent=score;
-    renderLiveLeaderboard("revealLeaderboard",[ {id:"local",name:player,score,correct,character_id:selectedCharacterId}],"local",player);
-    showAnswerCharacterReaction(isCorrect);
+    renderLiveLeaderboard("revealLeaderboard",[ {id:"local",name:player,score,correct}],"local",player);
     showScreen("reveal",isCorrect?"correct":"wrong");
   }
   function showResults(){$("resultPlayer").textContent=player;$("finalScore").textContent=score;$("correctCount").textContent=correct;$("wrongCount").textContent=wrong;$("performanceTotal").textContent=Math.max(0,score-correct*100);showScreen("result");}
@@ -1036,10 +821,6 @@
     board.classList.toggle("is-open",open);
     $("toggleGameLeaderboard").setAttribute("aria-expanded",String(open));
   };
-  try{
-    const savedCharacterId=localStorage.getItem(CHARACTER_KEY);
-    if(CHARACTERS.some(character=>character.id===savedCharacterId))selectedCharacterId=savedCharacterId;
-  }catch(err){}
   initTheme();
   const requestedRoom=new URLSearchParams(window.location.search).get("room");
   $("roomInput").value=requestedRoom?requestedRoom.toUpperCase():state.roomCode;
@@ -1078,8 +859,8 @@
       if(sessionStorage.getItem("tebakWajahActiveHost"))return;
       const saved=JSON.parse(localStorage.getItem("frogsActivePlayer")||"null");
       if(!saved||!saved.code||!saved.name||requestedRoom&&requestedRoom.toUpperCase()!==saved.code)return;
-      player=saved.name;selectedCharacterId=saved.characterId||selectedCharacterId;
-      await joinRemoteRoom(saved.code,player,selectedCharacterId);
+      player=saved.name;
+      await joinRemoteRoom(saved.code,player);
     }catch(err){console.warn("Sesi peserta belum dapat dipulihkan.",err);}
   }
   restorePlayerSession();

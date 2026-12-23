@@ -185,13 +185,6 @@
       main.append(node("p","LAYAR PESERTA","round-section-label"),node("h2",phaseNames[s.phase] || "Tebak Wajah"));
       const own=s.you||{}, hand=s.queue.findLast(h=>h.isYou);
       const canRebuzz=Boolean(s.config.rebuzz && s.phase==="BUZZ_OPEN" && hand?.status==="wrong");
-      if(api.avatar && !(hand && ["won","wrong"].includes(hand.status)))main.append(api.avatar(own.character_id));
-      if(api.avatar && hand && ["won","wrong"].includes(hand.status)){
-        const reaction=node("div",undefined,"answer-character-reaction "+(hand.status==="won"?"correct":"wrong"));
-        reaction.append(api.avatar(own.character_id),
-          node("strong",hand.status==="won"?"Mantap!":"Coba lagi!","reaction-message"));
-        main.append(reaction);
-      }
       let status="Tunggu aba-aba Host.";
       if(own.cooldown)status="Istirahat 1 ronde, beri kesempatan teman lain!";
       else if(!own.eligible)status="Khusus peserta yang seri.";

@@ -48,25 +48,12 @@
           <label for="playerInput">Nama Pemain</label>
           <input id="playerInput" autocomplete="nickname" placeholder="Masukkan nama kamu" maxlength="24" required>
           <p id="joinError" class="error-message" role="alert"></p>
-          <button class="btn primary full" type="submit">Lanjut ke Pemilihan Karakter</button>
+          <button class="btn primary full" type="submit">Gabung ke Room</button>
         </form>
         <button id="openHost" class="btn secondary full" type="button">Buat Room (Mode Host)</button>
         <p class="tiny-note">Kode room demo: <strong>MOCHI1</strong></p>
         <p id="backendNotice" class="tiny-note">Mode room multiplayer memerlukan konfigurasi Supabase. Tanpa konfigurasi, tombol Mulai Bermain menjalankan demo lokal.</p>
         </div>
-      </div>
-    </section>
-
-    <section id="characterScreen" class="screen">
-      <div class="card character-select-card">
-        <div class="section-heading">
-          <div><div class="eyebrow">IDENTITAS PEMAIN</div><h2>Pilih Karakter Meme</h2></div>
-          <button id="characterBack" class="btn ghost" type="button">Kembali</button>
-        </div>
-        <p class="subtext character-select-subtext">Pilih karakter untuk mewakilimu. Arahkan kursor atau geser mendatar pada model untuk melihatnya dari samping.</p>
-        <div id="characterGrid" class="character-grid"></div>
-        <p id="characterError" class="error-message" role="alert"></p>
-        <button id="joinCharacterGame" class="btn primary full" type="button" disabled>Gabung</button>
       </div>
     </section>
 
@@ -219,7 +206,7 @@
 
     <section id="gameScreen" class="screen">
       <div class="game-header card">
-        <div class="game-meta"><span id="questionNumber">RONDE 1/3</span><span id="playerAvatar"></span><strong id="playerNameDisplay">Pemain</strong><span>⭐ <b id="scoreDisplay">0</b></span><button id="exitGame" class="exit-btn" type="button" aria-label="Keluar">×</button></div>
+        <div class="game-meta"><span id="questionNumber">RONDE 1/3</span><strong id="playerNameDisplay">Pemain</strong><span>⭐ <b id="scoreDisplay">0</b></span><button id="exitGame" class="exit-btn" type="button" aria-label="Keluar">×</button></div>
       </div>
       <button id="toggleGameLeaderboard" class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="gameLeaderboard">🏆 Peringkat</button>
       <div class="question-card card">
@@ -238,7 +225,6 @@
       <div class="card reveal-card">
         <div id="resultStatus" class="result-status">BENAR!</div>
         <h2 id="revealTitle">Jawaban kamu tepat!</h2>
-        <div id="answerCharacterReaction" class="answer-character-reaction" aria-live="polite"></div>
         <p id="correctAnswerLine" class="correct-line">Jawaban benar: <strong id="correctAnswerDisplay"></strong></p>
         <div class="reveal-photo-wrap">
           <img id="fullFace" alt="Foto wajah asli">
@@ -270,7 +256,6 @@
     <footer>TEBAK WAJAH <span>•</span> Frogs Play</footer>
   </main>
   <script src="supabase-config.js"></script>
-  <script src="avatars3d.js"></script>
   <script src="round-ui.js"></script>
   <script src="round-realtime.js"></script>
   <script src="script.js"></script>
