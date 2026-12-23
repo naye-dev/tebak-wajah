@@ -50,5 +50,47 @@ footer{text-align:center;padding:18px;color:#53675b;font-size:13px}
 .hero-mascot{width:min(100%,360px);height:auto;position:relative;filter:drop-shadow(0 12px 10px #09271955)}
 @media(prefers-reduced-motion:no-preference){.hero-mascot{animation:mascot-float 3.5s ease-in-out infinite}}
 @keyframes mascot-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+/* Frogs brand palette */
+:root {
+  --hub-bg:#f1f7fc;
+  --hub-ink:#102c45;
+  --hub-muted:#476178;
+  --hub-blue:#007db8;
+  --hub-cyan:#00aeef;
+  --hub-line:#cbdfea;
+}
+body{background:var(--hub-bg);color:var(--hub-ink)}
+.hub-header{padding-top:24px;padding-bottom:24px}
+.logo{color:var(--hub-ink);display:inline-flex;align-items:center;gap:9px}
+.event-tag{background:#fff;color:#07567f;border-color:#b4d9ea}
+.hero{
+  background:radial-gradient(ellipse at 82% 30%,#126c93 0%,transparent 48%),
+    linear-gradient(120deg,#102a43 0%,#123e5a 65%,#07557a 100%);
+  box-shadow:0 14px 36px #123e5a26;
+}
+.hero .eyebrow{color:#a7e6ff}
+.hero .eyebrow span{background:#39c9ff}
+h1{color:#fff}
+h1 span{color:#83e0ff}
+.intro{color:#e1f2fc}
+.cta{background:#49cef8;color:#082b43;box-shadow:0 4px 0 #0085b8}
+.cta:hover{background:#8be3ff}
+.orbit{border-color:#72d3ff55}
+.games .eyebrow{color:#006998}
+.game-card{border-color:var(--hub-line);box-shadow:0 5px 0 #d7e6f0;transition:box-shadow .2s,transform .2s}
+.face-art{background:linear-gradient(135deg,#bdeeff,#72c9ed)}
+.second-art{background:linear-gradient(135deg,#dce5ff,#a9bfea)}
+.third-art{background:linear-gradient(135deg,#d3f4f5,#91cfd8)}
+.status{color:#006498}.status i{background:#008fc8}
+.pending{color:#516678}.pending i{background:#879eae}
+.card-content>p:not(.status),footer{color:var(--hub-muted)}
+.play{background:#006da5;color:#fff}
+.play:hover{background:#00547f}
+a:focus-visible{outline:3px solid #008ac5;outline-offset:4px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .game-card.ready:hover{transform:translateY(-3px);box-shadow:0 10px 22px #123e5a22}
+}
+@media(prefers-reduced-motion:reduce){.game-card{transition:none}}
 .hero .eyebrow span,.cta{background:#43c3ed}
 h1 span{color:#75d9f5}
