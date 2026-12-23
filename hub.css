@@ -47,5 +47,8 @@ footer{text-align:center;padding:18px;color:#53675b;font-size:13px}
 .hero{background:radial-gradient(ellipse at 85% 30%,#286b60,transparent 48%),linear-gradient(125deg,#102c26,#164a40)}
 .brand-logo{width:36px;height:36px;object-fit:cover;border-radius:50%;vertical-align:middle}
 .hero-logo{width:min(48%,190px);aspect-ratio:1;object-fit:cover;border-radius:50%;position:relative;filter:drop-shadow(0 12px 18px #09271988)}
+.hero-mascot{width:min(100%,360px);height:auto;position:relative;filter:drop-shadow(0 12px 10px #09271955)}
+@media(prefers-reduced-motion:no-preference){.hero-mascot{animation:mascot-float 3.5s ease-in-out infinite}}
+@keyframes mascot-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 .hero .eyebrow span,.cta{background:#43c3ed}
 h1 span{color:#75d9f5}
