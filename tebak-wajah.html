@@ -130,7 +130,7 @@
           <div class="editor-grid">
             <div>
               <span class="field-label">Foto wajah asli</span>
-              <label class="upload-box photo-upload" for="questionUpload" tabindex="0" role="button" aria-label="Pilih foto wajah untuk soal">
+              <label class="upload-box photo-upload" for="questionUpload" tabindex="0" role="button" aria-label="Pilih foto wajah untuk ronde">
                 <span class="upload-title">＋ Unggah atau seret foto ke sini</span>
                 <small>JPG, PNG, atau WEBP • maksimal 15 MB</small>
                 <span id="questionFileName" class="upload-filename" aria-live="polite">Belum ada foto dipilih</span>
@@ -143,25 +143,25 @@
               </div>
             </div>
             <form id="questionForm" class="question-form">
-              <label for="questionText">Teks pertanyaan</label>
+              <label for="questionText">Petunjuk ronde</label>
               <input id="questionText" placeholder="Contoh: Kacamata bulat ini milik siapa?" required>
               <label for="facePart">Label bagian wajah</label>
               <input id="facePart" placeholder="Contoh: Bagian Mata" required>
-              <label for="correctAnswer">Jawaban benar</label>
+              <label for="correctAnswer">Nama target</label>
               <input id="correctAnswer" placeholder="Nama orang" required>
               <label for="targetDivision">Divisi target</label>
               <input id="targetDivision" placeholder="Contoh: Engineering">
-              <p class="helper">Jawaban disampaikan secara lisan. Host menilai tebakan dan impersonasi.</p>
-              <button class="btn primary full" type="submit" disabled>＋ Simpan Soal</button>
+              <p class="helper">Peserta menjawab secara lisan. Host menilai tebakan dan impersonasi.</p>
+              <button class="btn primary full" type="submit" disabled>Simpan Foto Ronde</button>
               <p id="hostMessage" class="helper" role="status"></p>
             </form>
           </div>
         </section>
         <section class="panel">
-          <div class="section-heading"><h3>📚 Soal Tersimpan <span id="questionCount" class="count-pill">0</span></h3></div>
+          <div class="section-heading"><h3>Foto Ronde Tersimpan <span id="questionCount" class="count-pill">0</span></h3></div>
           <div id="questionList" class="question-list"></div>
           <p id="questionListMessage" class="helper" role="status"></p>
-          <p class="helper">Tiga soal ilustrasi kartun sudah tersedia saat pertama kali membuka game.</p>
+          <p class="helper">Foto contoh tersedia saat pertama kali membuka game.</p>
         </section>
       </div>
     </section>
@@ -219,7 +219,7 @@
 
     <section id="gameScreen" class="screen">
       <div class="game-header card">
-        <div class="game-meta"><span id="questionNumber">SOAL 1/3</span><span id="playerAvatar"></span><strong id="playerNameDisplay">Pemain</strong><span>⭐ <b id="scoreDisplay">0</b></span><button id="exitGame" class="exit-btn" type="button" aria-label="Keluar">×</button></div>
+        <div class="game-meta"><span id="questionNumber">RONDE 1/3</span><span id="playerAvatar"></span><strong id="playerNameDisplay">Pemain</strong><span>⭐ <b id="scoreDisplay">0</b></span><button id="exitGame" class="exit-btn" type="button" aria-label="Keluar">×</button></div>
       </div>
       <button id="toggleGameLeaderboard" class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="gameLeaderboard">🏆 Peringkat</button>
       <div class="question-card card">
