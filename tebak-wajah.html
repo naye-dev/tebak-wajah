@@ -16,7 +16,7 @@
 
     <header class="topbar">
       <a class="brand" href="./"><img class="brand-logo" src="frogs-logo.png" alt=""> Frogs Play</a>
-      <a class="btn ghost" href="./">← Beranda</a>
+      <a class="btn ghost" href="./">Beranda</a>
       <div class="topbar-controls">
         <button class="theme-toggle sound-toggle" id="themeToggle" type="button" aria-label="Aktifkan tema malam" aria-pressed="false"><span class="toggle-icon">🌙</span> <span class="toggle-label">Malam</span></button>
         <button class="sound-toggle" id="soundToggle" type="button" aria-label="Matikan suara"><span class="toggle-icon">🔊</span> <span class="toggle-label">Suara ON</span></button>
@@ -34,7 +34,7 @@
           <label for="playerInput">Nama Pemain</label>
           <input id="playerInput" autocomplete="nickname" placeholder="Masukkan nama kamu" maxlength="24" required>
           <p id="joinError" class="error-message" role="alert"></p>
-          <button class="btn primary full" type="submit">Pilih Karakter <span>→</span></button>
+          <button class="btn primary full" type="submit">Pilih Karakter</button>
         </form>
         <button id="openHost" class="btn secondary full" type="button">⚙️ Mode Host (Kelola Soal & Meme)</button>
         <p class="tiny-note">Kode room demo: <strong>MOCHI1</strong></p>
@@ -46,7 +46,7 @@
       <div class="card character-select-card">
         <div class="section-heading">
           <div><div class="eyebrow">IDENTITAS PEMAIN</div><h2>Pilih Karakter Meme</h2></div>
-          <button id="characterBack" class="btn ghost" type="button">← Kembali</button>
+          <button id="characterBack" class="btn ghost" type="button">Kembali</button>
         </div>
         <p class="subtext character-select-subtext">Pilih karakter untuk mewakilimu. Arahkan kursor atau geser mendatar pada model untuk melihatnya dari samping.</p>
         <div id="characterGrid" class="character-grid"></div>
@@ -59,7 +59,7 @@
       <div class="card host-card">
         <div class="section-heading">
           <div><div class="eyebrow">PANEL PENGELOLA</div><h2>Mode Host 🛠️</h2></div>
-          <button class="btn ghost" id="hostBack" type="button">← Home</button>
+          <button class="btn ghost" id="hostBack" type="button">Beranda</button>
         </div>
         <div class="host-grid">
           <section class="panel">
@@ -271,7 +271,7 @@
         </div>
         <div class="reveal-score">+<strong id="earnedScore">0</strong> poin</div>
         <div id="revealLeaderboard" class="live-leaderboard" aria-label="Peringkat sementara"></div>
-        <button id="nextQuestion" class="btn primary full" type="button">Soal Berikutnya →</button>
+        <button id="nextQuestion" class="btn primary full" type="button">Soal Berikutnya</button>
       </div>
     </section>
 
@@ -285,7 +285,7 @@
           <div><strong id="wrongCount">0</strong><span>Salah</span></div>
           <div><strong id="accuracy">0%</strong><span>Akurasi</span></div>
         </div>
-        <button id="playAgain" class="btn primary full" type="button">Main Lagi ↻</button>
+        <button id="playAgain" class="btn primary full" type="button">Main Lagi</button>
         <button id="backHome" class="btn secondary full" type="button">Kembali ke Home</button>
       </div>
     </section>
