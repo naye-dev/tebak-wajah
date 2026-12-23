@@ -18,7 +18,7 @@ h1 span{display:block;color:#b9ef72;font-size:.55em;letter-spacing:-.045em;margi
 .intro{max-width:440px;color:#e0ebdb;line-height:1.6;font-size:17px}
 .cta,.play{display:inline-flex;gap:16px;align-items:center;font-weight:750;text-decoration:none;border-radius:12px}
 .cta{background:#b9ef72;color:#173829;padding:13px 20px}
-.mascot{position:relative;display:grid;place-items:center;min-height:270px}
+.mascot{position:relative;display:grid;place-items:center;min-height:310px}
 .frog{font-size:clamp(105px,17vw,215px);position:relative;filter:drop-shadow(0 20px 12px #09271988);transform:rotate(-9deg)}
 .orbit{position:absolute;border:1px solid #c2ee8766;border-radius:50%;width:85%;height:65%;transform:rotate(-22deg)}
 .orbit-two{transform:rotate(24deg);width:95%;height:80%}
@@ -40,14 +40,14 @@ h3{font-size:25px;letter-spacing:-.04em;margin-bottom:6px}
 .play{background:#194b36;color:#fff;padding:11px 15px;margin-top:auto;justify-content:space-between}
 a:hover{filter:brightness(1.08)}a:focus-visible{outline:3px solid #74b845;outline-offset:4px}
 footer{text-align:center;padding:18px;color:#53675b;font-size:13px}
-@media(max-width:700px){.hub,.hub-header{padding-left:16px;padding-right:16px}.hero{grid-template-columns:1fr;padding:28px}.mascot{min-height:170px}.hero-mascot{max-width:330px}.frog{font-size:115px}.game-grid{grid-template-columns:1fr}.art{height:105px}.event-tag{font-size:9px}}
+@media(max-width:700px){.hub,.hub-header{padding-left:16px;padding-right:16px}.hero{grid-template-columns:1fr;padding:28px}.mascot{min-height:190px}.hero-mascot{max-width:370px}.frog{font-size:115px}.game-grid{grid-template-columns:1fr}.art{height:105px}.event-tag{font-size:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .logo .brand-symbol{display:inline-grid;place-items:center;width:34px;height:34px;background:#194b36;color:#c6f1d9;border-radius:9px;font-size:23px;font-weight:900}
 .tech-mark{width:min(82%,310px);position:relative;filter:drop-shadow(0 12px 12px #09271988);transform:rotate(-8deg)}
 .hero{background:radial-gradient(ellipse at 85% 30%,#286b60,transparent 48%),linear-gradient(125deg,#102c26,#164a40)}
 .brand-logo{width:36px;height:36px;object-fit:cover;border-radius:50%;vertical-align:middle}
 .hero-logo{width:min(48%,190px);aspect-ratio:1;object-fit:cover;border-radius:50%;position:relative;filter:drop-shadow(0 12px 18px #09271988)}
-.hero-mascot{width:min(100%,430px);height:auto;position:relative;filter:drop-shadow(0 12px 10px #09271955)}
+.hero-mascot{width:min(100%,500px);height:auto;position:relative;filter:drop-shadow(0 12px 10px #09271955)}
 @media(prefers-reduced-motion:no-preference){.hero-mascot{animation:mascot-float 3.5s ease-in-out infinite}}
 @keyframes mascot-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 
@@ -114,8 +114,8 @@ a:focus-visible{outline:3px solid #008ac5;outline-offset:4px}
   bottom:0;
   left:50%;
   transform:translateX(-50%);
-  height:calc(100% + 75px);
-  width:min(100%, 350px);
+  height:calc(100% + 115px);
+  width:min(100%, 390px);
   object-fit:contain;
   object-position:center bottom;
   pointer-events:none;
