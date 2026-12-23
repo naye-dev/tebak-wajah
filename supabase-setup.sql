@@ -240,7 +240,7 @@ begin
   end if;
   if not exists (
     select 1 from public.quiz_rooms
-    where room_code = v_code and status = 'waiting'
+    where room_code = v_code and status in ('waiting','playing')
   ) then
     raise exception 'Room tidak ditemukan atau permainan sudah dimulai.';
   end if;
@@ -317,19 +317,8 @@ begin
     v_question := v_room.questions -> v_room.question_index;
     if v_is_host then
       v_client_question := v_question - 'wrong';
-      if v_room.status <> 'revealed' then
-        v_client_question := v_client_question - 'answer';
-      end if;
     elsif v_room.status = 'playing' then
-      select coalesce(jsonb_agg(option.value order by
-        md5(coalesce(p_client_id, '') || ':' || v_room.question_index::text || ':' || option.ordinality::text)
-      ), '[]'::jsonb)
-      into v_choices
-      from jsonb_array_elements_text(
-        jsonb_build_array(v_question ->> 'answer') || coalesce(v_question -> 'wrong', '[]'::jsonb)
-      ) with ordinality as option(value, ordinality);
-      v_client_question := (v_question - 'answer' - 'wrong' - 'fullImage') ||
-        jsonb_build_object('choices', v_choices);
+      v_client_question := v_question - 'answer' - 'wrong' - 'fullImage';
     elsif v_room.status = 'revealed' then
       v_client_question := v_question - 'wrong' - 'answer' - 'fullImage';
     else
@@ -718,8 +707,14 @@ security definer
 set search_path = public, pg_temp
 as $$
 begin
-  delete from public.quiz_players
-  where room_code = upper(trim(p_room_code)) and player_id = p_player_id;
+  if exists(select 1 from public.quiz_rooms where room_code=upper(trim(p_room_code)) and status='waiting') then
+    delete from public.quiz_players
+    where room_code = upper(trim(p_room_code)) and player_id = p_player_id;
+  else
+    -- Keep scores and queue entries during a round.
+    update public.quiz_players set last_seen=now()-interval '1 minute'
+    where room_code=upper(trim(p_room_code)) and player_id=p_player_id;
+  end if;
   return jsonb_build_object('left', true);
 end;
 $$;
@@ -758,3 +753,4 @@ grant execute on function public.leave_quiz_room(text, text) to anon, authentica
 
 -- Refresh the Supabase PostgREST RPC schema cache after applying this script.
 notify pgrst, 'reload schema';
+

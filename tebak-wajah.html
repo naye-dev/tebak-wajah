@@ -27,7 +27,7 @@
       <div class="hero-card card">
         <div class="eyebrow">🎯 GAME KUIS • TEBAK SIAPA</div>
         <h1>Kenali wajahnya,<br><span>tebak orangnya!</span></h1>
-        <p class="subtext">Lihat potongan wajah, pilih jawaban paling tepat, dan kumpulkan skor tertinggi.</p>
+        <p class="subtext">Lihat petunjuk, acungkan jari untuk menebak secara lisan, lalu tirukan gaya target dengan ramah.</p>
         <form id="joinForm" class="join-form">
           <label for="roomInput">Kode Room</label>
           <input id="roomInput" autocomplete="off" value="MOCHI1" maxlength="12" required>
@@ -139,12 +139,13 @@
               <input id="facePart" placeholder="Contoh: Bagian Mata" required>
               <label for="correctAnswer">Jawaban benar</label>
               <input id="correctAnswer" placeholder="Nama orang" required>
-              <label>Pengecoh (3 jawaban)</label>
-              <input id="wrong1" placeholder="Pengecoh 1" required>
-              <input id="wrong2" placeholder="Pengecoh 2" required>
-              <input id="wrong3" placeholder="Pengecoh 3" required>
-              <label for="questionTimer">Timer</label>
-              <select id="questionTimer"><option>10</option><option>12</option><option selected>15</option><option>20</option></select>
+              <label for="targetDivision">Divisi target</label>
+              <input id="targetDivision" placeholder="Contoh: Engineering">
+              <p class="helper">Jawaban disampaikan secara lisan. Host menilai tebakan dan impersonasi.</p>
+              <input id="wrong1" type="hidden">
+              <input id="wrong2" type="hidden">
+              <input id="wrong3" type="hidden">
+              <select id="questionTimer" hidden><option selected>15</option></select>
               <button class="btn primary full" type="submit" disabled>＋ Simpan Soal</button>
               <p id="hostMessage" class="helper" role="status"></p>
             </form>
@@ -189,6 +190,15 @@
           </section>
         </div>
         <div id="hostLobbyControls" class="lobby-host-controls" hidden>
+          <label for="roundMode">Sistem penilaian</label>
+          <select id="roundMode"><option value="hybrid">Hybrid · tebakan dan bintang</option><option value="binary">Cepat-tepat</option><option value="boss">Nilai atasan</option></select>
+          <label><input id="roundCooldown" type="checkbox" checked> Pemenang istirahat satu ronde</label>
+          <label><input id="roundRebuzz" type="checkbox"> Izinkan acung ulang setelah antrean habis</label>
+          <label><input id="roundAuto" type="checkbox"> Buka buzzer otomatis</label>
+          <label for="roundDuration">Durasi misi (detik)</label>
+          <input id="roundDuration" type="number" min="5" max="120" value="15">
+          <label for="tieQuestion">Nomor foto untuk tie-breaker (opsional)</label>
+          <input id="tieQuestion" type="number" min="1" placeholder="Foto terakhir">
           <p>Bagikan kode room. Peserta akan muncul di daftar ini.</p>
           <label for="lobbyShareLink">Tautan peserta</label>
           <div class="inline-fields">
@@ -214,7 +224,7 @@
             <p id="projectorProgress" class="helper"></p>
             <div class="projector-controls">
               <button id="projectorBack" class="btn ghost" type="button">Kembali ke Lobby</button>
-              <button id="revealSharedAnswer" class="btn secondary" type="button">Reveal Jawaban</button>
+              <button id="revealSharedAnswer" class="btn secondary" type="button">Akhiri Soal dan Tampilkan Jawaban</button>
               <button id="nextSharedQuestion" class="btn primary" type="button" hidden>Soal Berikutnya</button>
               <button id="closeSharedRoom" class="btn ghost" type="button">Akhiri Room</button>
             </div>
@@ -224,6 +234,18 @@
             <div id="projectorLeaderboard" class="projector-leaderboard"></div>
           </aside>
         </div>
+        <section id="handHostPanel" class="hand-panel" hidden>
+          <h3>Antrean peserta</h3>
+          <details><summary>Jawaban khusus Host</summary><strong id="handAnswer"></strong></details>
+          <div id="handQueue"></div>
+          <div id="handJudging" hidden>
+            <p id="handSelected"></p>
+            <label for="performanceScore">Nilai impersonasi (0–100)</label>
+            <input id="performanceScore" type="number" min="0" max="100" value="0">
+            <button id="judgeCorrect" class="btn primary" type="button">Benar</button>
+            <button id="judgeWrong" class="btn secondary" type="button">Salah</button>
+          </div>
+        </section>
         <p id="projectorStatus" class="helper" role="status"></p>
       </div>
     </section>
@@ -252,6 +274,7 @@
         <p id="participantImageNotice" class="helper" hidden>Lihat layar proyektor untuk gambar soal.</p>
       </div>
       <div id="answerGrid" class="answer-grid"></div>
+      <p id="handPlayerStatus" class="helper" role="status"></p>
       <div id="gameLeaderboard" class="live-leaderboard" aria-label="Peringkat sementara"></div>
       <p id="playerGameStatus" class="helper" role="status"></p>
     </section>
@@ -289,10 +312,16 @@
         <button id="backHome" class="btn secondary full" type="button">Kembali ke Home</button>
       </div>
     </section>
-    <footer>TEBAK WAJAH <span>•</span> Main santai, jangan sampai salah orang 😄</footer>
+    <section id="challengeScreen" class="screen">
+      <p id="roundConnection" class="helper" role="status">Menghubungkan...</p>
+      <div class="card challenge-card" id="challengeContent"></div>
+    </section>
+    <footer>TEBAK WAJAH <span>•</span> Frogs Play</footer>
   </main>
   <script src="supabase-config.js"></script>
   <script src="avatars3d.js"></script>
+  <script src="round-ui.js"></script>
+  <script src="round-realtime.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

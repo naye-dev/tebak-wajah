@@ -14,6 +14,9 @@
   let timerId = null, timeLeft = 0, totalTime = 15, timerEnd = 0, answered = false;
   let audioContext = null, memeAudioPlayer = null, memeAudioId = "", muted = false, manualTheme = false;
   let reactionFrame=0, reactionKey="";
+  let localPerformance=0;
+  let roundAssetKey="", roundImage="", roundPhaseKey="";
+  let roundMeme=null;
   const CHARACTER_KEY="tebakWajahMemeCharacter_v1";
   const CHARACTERS=[
     {id:"titut",name:"Titut",img:"karakter/titut.png"},
@@ -137,6 +140,7 @@
     return result;
   }
   function showScreen(name,memeOutcome=null){
+    if(!remote.role&&name!=="game")document.body.classList.remove("oral-mode");
     const target=$(name+"Screen");
     if(!target){console.error("Layar tidak ditemukan:",name);return;}
     if(name!=="reveal"){stopMemeAudio();stopCharacterReaction();}
@@ -586,6 +590,10 @@
   }
   function setRemoteStatus(message){
     remote.error=message;
+    if(document.querySelector("#challengeScreen.active")){
+      if($("roundError"))$("roundError").textContent=message;
+      return;
+    }
     const target=document.querySelector("#lobbyScreen.active")?$("lobbyStatus"):
       document.querySelector("#projectorScreen.active")?$("projectorStatus"):
       document.querySelector("#answerWaitScreen.active")?$("answerWaitStatus"):
@@ -651,7 +659,100 @@
     else if(snapshot.status==="waiting"&&isHost)$("lobbyStatus").textContent="Bagikan kode "+remote.roomCode+" kepada peserta.";
     else $("lobbyStatus").textContent="";
   }
+  async function handAction(action,extra={}){
+    return supabaseRpc("quiz_hand_action",{
+      p_room_code:remote.roomCode,p_action:action,
+      p_player_id:remote.role==="player"?remote.playerId:null,
+      p_host_token:remote.role==="host"?remote.hostToken:null,...extra
+    });
+  }
+  async function runHandAction(action,extra={}){
+    try{
+      await handAction(action,extra);
+      await refreshRemote();
+    }catch(err){setRemoteStatus(err.message);}
+  }
+  let handQueueKey="", selectedHand=null;
+  function renderHandHost(snapshot){
+    const panel=$("handHostPanel");
+    panel.hidden=snapshot.status!=="playing";
+    if(panel.hidden)return;
+    $("handAnswer").textContent=snapshot.question.answer||"";
+    const queue=snapshot.handQueue||[];
+    const selected=queue.find(h=>h.state==="selected");
+    if(selectedHand!==selected?.id){
+      selectedHand=selected?.id;
+      $("performanceScore").value="0";
+    }
+    $("handJudging").hidden=!selected;
+    $("handSelected").textContent=selected?"Sedang menebak: "+selected.name:"";
+    const key=JSON.stringify(queue);
+    if(key===handQueueKey)return;
+    handQueueKey=key;
+    const list=$("handQueue");
+    list.replaceChildren();
+    if(!queue.length){
+      const p=document.createElement("p");p.textContent="Menunggu peserta mengacungkan jari.";list.append(p);
+    }
+    queue.forEach((hand,i)=>{
+      const row=document.createElement("div");row.className="hand-row";
+      const name=document.createElement("span");
+      name.textContent=(i+1)+". "+hand.name+" · "+({queued:"Antrean",selected:"Sedang tampil",judged:"Dinilai"}[hand.state]);
+      row.append(name);
+      if(hand.state==="queued"){
+        const pick=document.createElement("button");pick.type="button";pick.className="btn secondary";
+        pick.textContent="Panggil";pick.disabled=Boolean(selected);
+        pick.onclick=()=>runHandAction("select",{p_hand_id:hand.id});
+        row.append(pick);
+      }
+      list.append(row);
+    });
+  }
+  function renderHandPlayer(snapshot){
+    ensureScreen("game");
+    const key=remote.roomCode+":"+snapshot.question_index;
+    if(remote.lastQuestion!==key){
+      remote.lastQuestion=key;
+      renderStickers("question");
+      $("questionNumber").textContent="SOAL "+(snapshot.question_index+1)+" / "+snapshot.question_count;
+      $("playerNameDisplay").textContent=snapshot.you?snapshot.you.name:player;
+      $("playerAvatar").replaceChildren(createCharacterAvatar(snapshot.you&&snapshot.you.character_id));
+      $("facePartDisplay").textContent=snapshot.question.part||"";
+      $("questionDisplay").textContent="Lihat potongan foto di layar Host";
+      $("croppedFace").parentElement.hidden=true;
+      $("participantImageNotice").hidden=false;
+      $("participantImageNotice").textContent="Tebak secara lisan saat dipanggil Host.";
+      const grid=$("answerGrid");grid.replaceChildren();
+      const button=document.createElement("button");
+      button.type="button";button.className="btn primary full";button.id="raiseHand";
+      button.textContent="Acungkan Jari";
+      button.onclick=async()=>{
+        button.disabled=true;
+        try{await handAction("raise");await refreshRemote();}
+        catch(err){$("handPlayerStatus").textContent=err.message;button.disabled=false;}
+      };
+      grid.append(button);
+    }
+    const own=(snapshot.handQueue||[]).find(h=>h.is_you);
+    const button=$("raiseHand");
+    if(button){
+      button.disabled=Boolean(own);
+      button.textContent=own?"Jari sudah diacungkan":"Acungkan Jari";
+    }
+    $("handPlayerStatus").textContent=own?
+      ({queued:"Kamu masuk antrean.",selected:"Giliranmu! Jawab secara lisan dan bersiap menirukan gaya.",judged:"Nilai sudah dicatat Host."}[own.state]):
+      "Tekan tombol untuk meminta giliran.";
+    $("scoreDisplay").textContent=snapshot.you?snapshot.you.score:0;
+    renderLiveLeaderboard("gameLeaderboard",snapshot.participants,null,snapshot.you&&snapshot.you.name||player);
+  }
+  $("judgeCorrect").onclick=()=>{
+    const input=$("performanceScore"), value=Number(input.value);
+    if(!input.reportValidity()||!Number.isInteger(value)||value<0||value>100)return;
+    runHandAction("judge",{p_hand_id:selectedHand,p_correct:true,p_performance:value});
+  };
+  $("judgeWrong").onclick=()=>runHandAction("judge",{p_hand_id:selectedHand,p_correct:false,p_performance:0});
   function renderProjector(snapshot){
+    document.body.classList.add("oral-mode");
     ensureScreen("projector");
     const question=snapshot.question;
     $("projectorRoomCode").textContent="ROOM "+remote.roomCode;
@@ -666,8 +767,8 @@
     }
     $("projectorAnswer").hidden=snapshot.status!=="revealed";
     $("projectorAnswer").textContent=snapshot.status==="revealed"&&question?"Jawaban benar: "+question.answer:"";
-    $("projectorProgress").textContent=snapshot.participants.length+" peserta • "+
-      snapshot.participants.filter(p=>p.answered).length+" sudah menjawab";
+    $("projectorProgress").textContent=snapshot.participants.length+" peserta";
+    renderHandHost(snapshot);
     $("revealSharedAnswer").hidden=snapshot.status!=="playing";
     $("nextSharedQuestion").hidden=snapshot.status!=="revealed";
     if(snapshot.status==="playing"||snapshot.status==="revealed"||snapshot.status==="finished"){
@@ -686,6 +787,7 @@
     updateRemoteTimer();
   }
   function renderPlayer(snapshot){
+    document.body.classList.add("oral-mode");
     if(snapshot.status==="waiting"||snapshot.status==="closed"){
       renderLobby(snapshot);
       if(snapshot.status==="closed")$("lobbyHeading").textContent="Room sudah ditutup";
@@ -693,6 +795,8 @@
     }
     const question=snapshot.question;
     if(snapshot.status==="playing"){
+      renderHandPlayer(snapshot);
+      return;
       const hasAnswered=Boolean(snapshot.own_answer)||remote.submittedIndex===snapshot.question_index;
       if(hasAnswered){
         ensureScreen("answerWait");
@@ -735,7 +839,7 @@
     if(snapshot.status==="revealed"){
       const own=snapshot.own_answer;
       const isCorrect=Boolean(own&&own.correct);
-      const outcome=own&&!own.choice?"timeout":isCorrect?"correct":"wrong";
+      const outcome=!own?"timeout":isCorrect?"correct":"wrong";
       ensureScreen("reveal",outcome);
       const revealKey=remote.roomCode+":"+snapshot.question_index;
       if(remote.revealKey!==revealKey){
@@ -750,9 +854,9 @@
         $("playerMemeFallback").hidden=Boolean(meme);
         $("playerMemeFallbackText").textContent="Host belum mengunggah meme untuk "+(outcome==="correct"?"jawaban benar":outcome==="wrong"?"jawaban salah":"waktu habis")+".";
       }
-      $("resultStatus").textContent=own&&!own.choice?"WAKTU HABIS":isCorrect?"BENAR!":"KURANG TEPAT";
+      $("resultStatus").textContent=!own?"TANPA GILIRAN":isCorrect?"BENAR!":"KURANG TEPAT";
       $("resultStatus").classList.toggle("bad",!isCorrect);
-      $("revealTitle").textContent=own&&!own.choice?"Waktu kamu sudah habis!":isCorrect?"Jawaban kamu tepat!":"Belum tepat, tetap semangat!";
+      $("revealTitle").textContent=!own?"Soal selesai.":isCorrect?"Jawaban kamu tepat!":"Belum tepat, tetap semangat!";
       $("earnedScore").textContent=own?own.points:0;
       $("scoreDisplay").textContent=snapshot.you?snapshot.you.score:0;
       renderLiveLeaderboard("revealLeaderboard",snapshot.participants,null,snapshot.you&&snapshot.you.name||player);
@@ -803,17 +907,31 @@
       }
       restoreImages(snapshot,previous);
       if(snapshot.server_now)remote.clockOffset=Date.parse(snapshot.server_now)-Date.now();
-      if(remote.role==="host"&&snapshot.status==="playing"){
-        const expired=snapshot.deadline&&Date.parse(snapshot.deadline)<=Date.parse(snapshot.server_now);
-        const everyoneAnswered=snapshot.participants.length>0&&snapshot.participants.every(p=>p.answered);
-        if(expired||everyoneAnswered){
-          await supabaseRpc("reveal_quiz_question",{p_room_code:remote.roomCode,p_host_token:remote.hostToken});
-          const beforeReveal=snapshot;
-          snapshot=await supabaseRpc("quiz_room_snapshot",{p_room_code:remote.roomCode,p_client_id:null,p_host_token:remote.hostToken,
-            p_cached_question_index:beforeReveal.question_index,p_cached_status:beforeReveal.status});
-          restoreImages(snapshot,beforeReveal);
-          if(snapshot.server_now)remote.clockOffset=Date.parse(snapshot.server_now)-Date.now();
+      if(snapshot.status==="playing"||snapshot.status==="revealed"||snapshot.status==="finished"){
+        const round=await roundRpc("state",{},roundAssetKey);
+        if(round.phase==="LOBBY")throw new Error("Room memakai versi lama. Buat lobby baru.");
+        if(round.image){roundImage=round.image;roundAssetKey=round.imageKey;}
+        else if(round.imageKey!==roundAssetKey)roundImage="";
+        const wrongCount=round.queue.filter(h=>h.status==="wrong").length;
+        const effectKey=round.round+":"+round.phase+":"+wrongCount;
+        if(effectKey!==roundPhaseKey){
+          roundPhaseKey=effectKey;
+          const outcome=round.phase==="IMPERSONATE"?"correct":wrongCount&&["GUESSING","BUZZ_OPEN"].includes(round.phase)?"wrong":null;
+          roundMeme=outcome&&memeScenes().reveal?pickOutcomeMeme(outcome):null;
+          if(roundMeme){
+            playMemeAudio(roundMeme);
+          }
         }
+        ensureScreen("challenge");
+        window.FrogsRoundUI.render(round,{
+          image:roundImage,avatar:id=>createCharacterAvatar(id,true),act:async(action,args={})=>{
+            try{await roundRpc(action,args);window.FrogsRealtime.notify();await refreshRemote();}
+            catch(err){$("roundError").textContent=err.message;}
+          },leave:leaveRemoteRoom,
+          meme:roundMeme
+        });
+        remote.snapshot=snapshot;
+        return;
       }
       remote.snapshot=snapshot;
       remote.error="";
@@ -821,18 +939,37 @@
     }catch(err){setRemoteStatus(err.message);}
     finally{remote.busy=false;}
   }
+  function roundRpc(action,args={},assetKey=null){
+    return supabaseRpc("frogs_round_action",{
+      p_room_code:remote.roomCode,p_action:action,
+      p_player_id:remote.role==="player"?remote.playerId:null,
+      p_host_token:remote.role==="host"?remote.hostToken:null,
+      p_args:args,p_asset_key:assetKey||null
+    });
+  }
   function startRemotePolling(){
     stopRemotePolling();
-    remote.pollId=setInterval(refreshRemote,1000);
+    window.FrogsRealtime.start({
+      url:SUPABASE_CONFIG.url,key:SUPABASE_CONFIG.anonKey,room:remote.roomCode,
+      refresh:()=>refreshRemote(),
+      status:connected=>{
+        const el=$("roundConnection");
+        if(el)el.textContent=connected?"Terhubung":"Menyambung ulang · sinkronisasi berkala aktif";
+      }
+    });
+    remote.pollId=setInterval(refreshRemote,2000);
     remote.timerId=setInterval(updateRemoteTimer,100);
     refreshRemote();
   }
   function stopRemotePolling(){
+    window.FrogsRealtime.stop();
     if(remote.pollId!==null)clearInterval(remote.pollId);
     if(remote.timerId!==null)clearInterval(remote.timerId);
     remote.pollId=null;remote.timerId=null;remote.busy=false;
   }
   function updateRemoteTimer(){
+    // Oral rounds are controlled by the Host without a countdown.
+    if(remote.role)return;
     const snapshot=remote.snapshot;
     if(!snapshot||snapshot.status!=="playing"||!snapshot.deadline)return;
     const question=snapshot.question;
@@ -920,8 +1057,9 @@
   async function joinRemoteRoom(code,name,characterId){
     const idKey="tebakWajahPlayer:"+code;
     let id="";
-    try{id=sessionStorage.getItem(idKey)||"";}catch(err){}
-    if(!id){id=createId();try{sessionStorage.setItem(idKey,id);}catch(err){}}
+    try{id=sessionStorage.getItem(idKey)||localStorage.getItem(idKey)||"";}catch(err){}
+    if(!id)id=createId();
+    try{sessionStorage.setItem(idKey,id);localStorage.setItem(idKey,id);}catch(err){}
     try{
       await supabaseRpc("join_quiz_room",{p_room_code:code,p_player_id:id,p_player_name:name,p_character_id:characterId});
     }catch(joinError){
@@ -940,17 +1078,25 @@
     if(!Array.isArray(sharedMemes))throw new Error("Data meme room tidak valid.");
     remote.role="player";remote.roomCode=code;remote.playerId=id;remote.hostToken="";
     remote.memes=sharedMemes;remote.lastQuestion=-1;remote.revealKey="";remote.submittedIndex=-1;remote.minimized=false;remote.chatKey="";remote.reactionKey="";remote.error="";
+    try{localStorage.setItem("frogsActivePlayer",JSON.stringify({code,name,characterId}));}catch(err){}
     showScreen("lobby");startRemotePolling();
   }
   async function leaveRemoteRoom(){
     const role=remote.role,code=remote.roomCode,token=remote.hostToken,id=remote.playerId;
     stopRemotePolling();
+    window.FrogsRoundUI.stop();
+    roundAssetKey="";roundImage="";roundPhaseKey="";
     let exitError="";
     try{
       if(role==="host")await supabaseRpc("close_quiz_room",{p_room_code:code,p_host_token:token});
       else if(role==="player")await supabaseRpc("leave_quiz_room",{p_room_code:code,p_player_id:id});
     }catch(err){exitError=err.message;console.warn("Room tidak dapat ditutup atau ditinggalkan di server.",err);}
     if(role==="host")try{sessionStorage.removeItem("tebakWajahHost:"+code);sessionStorage.removeItem("tebakWajahActiveHost");}catch(err){}
+    if(role==="player")try{
+      localStorage.removeItem("frogsActivePlayer");
+      localStorage.removeItem("tebakWajahPlayer:"+code);
+      sessionStorage.removeItem("tebakWajahPlayer:"+code);
+    }catch(err){}
     remote.role="";remote.roomCode="";remote.playerId="";remote.hostToken="";remote.memes=null;
     remote.snapshot=null;remote.lastQuestion=-1;remote.revealKey="";remote.submittedIndex=-1;remote.minimized=false;remote.chatKey="";remote.reactionKey="";remote.error="";
     showScreen("home");
@@ -960,11 +1106,17 @@
     const buttons=[$("startSharedGame"),$("revealSharedAnswer"),$("nextSharedQuestion"),$("closeSharedRoom")];
     buttons.forEach(button=>button.disabled=true);
     try{
-      if(name==="start")await supabaseRpc("start_quiz_room",{p_room_code:remote.roomCode,p_host_token:remote.hostToken});
-      else if(name==="reveal")await supabaseRpc("reveal_quiz_question",{p_room_code:remote.roomCode,p_host_token:remote.hostToken});
-      else if(name==="next")await supabaseRpc("advance_quiz_question",{p_room_code:remote.roomCode,p_host_token:remote.hostToken});
+      if(name==="start"){
+        if(!$("roundDuration").reportValidity()||!$("tieQuestion").reportValidity())return;
+        await roundRpc("start",{mode:$("roundMode").value,cooldown:$("roundCooldown").checked,
+          rebuzz:$("roundRebuzz").checked,
+          auto:$("roundAuto").checked,duration:Number($("roundDuration").value),
+          ...($("tieQuestion").value?{tieIndex:Number($("tieQuestion").value)-1}:{})});
+      }
+      else if(name==="reveal")await handAction("finish");
+      else if(name==="next")await roundRpc("next");
       else await leaveRemoteRoom();
-      if(remote.role)await refreshRemote();
+      if(remote.role){window.FrogsRealtime.notify();await refreshRemote();}
     }catch(err){setRemoteStatus(err.message);}
     finally{buttons.forEach(button=>button.disabled=false);}
   }
@@ -997,12 +1149,36 @@
   function showQuestion(){
     clearTimer();if(currentIndex>=state.questions.length){showResults();return;}
     showScreen("game");
-    answered=false;const q=state.questions[currentIndex];const answers=shuffle([q.answer,...q.wrong]);
+    document.body.classList.add("oral-mode");
+    answered=false;const q=state.questions[currentIndex];
     $("questionNumber").textContent=`SOAL ${currentIndex+1}/${state.questions.length}`;$("scoreDisplay").textContent=score;$("facePartDisplay").textContent=q.part;$("questionDisplay").textContent=q.question;$("croppedFace").src=q.croppedImage;
     $("playerAvatar").replaceChildren(createCharacterAvatar(selectedCharacterId));
-    const grid=$("answerGrid");grid.innerHTML="";answers.forEach((answer,i)=>{const b=document.createElement("button");b.className="answer-btn";b.type="button";b.textContent=["A. ","B. ","C. ","D. "][i]+answer;b.onclick=()=>submitAnswer(answer);grid.append(b);});
+    const grid=$("answerGrid");grid.replaceChildren();
+    $("croppedFace").parentElement.hidden=false;
+    $("participantImageNotice").hidden=true;
+    $("handPlayerStatus").textContent="Mode latihan lokal: jawab secara lisan, lalu buka jawaban untuk menilai.";
+    const reveal=document.createElement("button");reveal.type="button";reveal.className="btn primary full";
+    reveal.textContent="Buka Jawaban";
+    reveal.onclick=()=>{
+      grid.replaceChildren();
+      const answer=document.createElement("p");answer.textContent="Jawaban: "+q.answer;grid.append(answer);
+      const scoreInput=document.createElement("input");scoreInput.type="number";scoreInput.min="0";scoreInput.max="100";scoreInput.value="0";
+      scoreInput.setAttribute("aria-label","Nilai impersonasi 0 sampai 100");
+      const label=document.createElement("label");label.textContent="Nilai impersonasi (0–100)";label.append(scoreInput);grid.append(label);
+      for(const correctAnswer of [true,false]){
+        const b=document.createElement("button");b.type="button";b.className="btn secondary";
+        b.textContent=correctAnswer?"Benar":"Salah";
+        b.onclick=()=>{
+          if(correctAnswer&&(!scoreInput.reportValidity()||!Number.isInteger(Number(scoreInput.value))))return;
+          localPerformance=correctAnswer?Number(scoreInput.value):0;
+          submitAnswer(correctAnswer?q.answer:"__incorrect__");
+        };
+        grid.append(b);
+      }
+    };
+    grid.append(reveal);
     renderLiveLeaderboard("gameLeaderboard",[ {id:"local",name:player,score,correct,character_id:selectedCharacterId}],"local",player);
-    renderStickers("question");startTimer(q.timer);
+    renderStickers("question");
   }
   function startTimer(seconds){
     clearTimer();totalTime=Number(seconds);
@@ -1074,7 +1250,7 @@
     };
     reactionFrame=requestAnimationFrame(animate);
   }
-  function submitAnswer(answer){if(answered)return;if(answer!==null&&Date.now()>=timerEnd)answer=null;answered=true;timeLeft=answer===null?0:Math.max(0,(timerEnd-Date.now())/1000);clearTimer();$("answerGrid").querySelectorAll("button").forEach(button=>button.disabled=true);const q=state.questions[currentIndex];const isCorrect=answer===q.answer;let earned=0;if(isCorrect){correct++;streak++;const speed=Math.max(0,Math.round((timeLeft/totalTime)*700));earned=500+speed+Math.max(0,streak-1)*100;score+=earned;sound("correct");}else{wrong++;streak=0;sound("wrong");}
+  function submitAnswer(answer){if(answered)return;answered=true;clearTimer();$("answerGrid").querySelectorAll("button").forEach(button=>button.disabled=true);const q=state.questions[currentIndex];const isCorrect=answer===q.answer;let earned=0;if(isCorrect){correct++;streak++;earned=100+localPerformance;score+=earned;sound("correct");}else{wrong++;streak=0;sound("wrong");}
     $("correctAnswerLine").hidden=false;$("correctAnswerDisplay").textContent=q.answer;$("fullFace").hidden=false;$("fullFace").alt="Foto wajah asli";$("fullFace").src=q.fullImage;$("playerMemeFallback").hidden=true;$("resultStatus").textContent=answer===null?"WAKTU HABIS":isCorrect?"BENAR!":"KURANG TEPAT";$("resultStatus").classList.toggle("bad",!isCorrect);$("revealTitle").textContent=answer===null?"Waktu kamu sudah habis!":isCorrect?"Jawaban kamu tepat!":"Belum tepat, tetap semangat!";$("earnedScore").textContent=earned;$("scoreDisplay").textContent=score;
     renderLiveLeaderboard("revealLeaderboard",[ {id:"local",name:player,score,correct,character_id:selectedCharacterId}],"local",player);
     showAnswerCharacterReaction(isCorrect);
@@ -1095,9 +1271,9 @@
   $("questionForm").addEventListener("submit",e=>{
     e.preventDefault();
     if(!sourceImage||!sourceData){$("hostMessage").textContent="Upload foto wajah terlebih dahulu.";return;}
-    const q={id:createId(),question:$("questionText").value.trim(),part:$("facePart").value.trim().toUpperCase(),answer:$("correctAnswer").value.trim(),wrong:[$("wrong1").value.trim(),$("wrong2").value.trim(),$("wrong3").value.trim()],timer:Number($("questionTimer").value),fullImage:sourceData,croppedImage:previewCanvas.toDataURL("image/jpeg",.78)};
+    const q={id:createId(),question:$("questionText").value.trim(),part:$("facePart").value.trim().toUpperCase(),answer:$("correctAnswer").value.trim(),division:$("targetDivision").value.trim(),wrong:["","",""],timer:15,fullImage:sourceData,croppedImage:previewCanvas.toDataURL("image/jpeg",.78)};
     const choices=[q.answer,...q.wrong].map(a=>a.toLocaleLowerCase());
-    if(choices.some(a=>!a)||new Set(choices).size!==4){$("hostMessage").textContent="Semua jawaban harus diisi dan berbeda.";return;}
+    if(!q.answer){$("hostMessage").textContent="Isi nama target terlebih dahulu.";return;}
     state.questions.push(q);
     if(persist($("hostMessage"))){$("hostMessage").textContent="Soal berhasil disimpan!";$("questionForm").reset();sourceImage=null;sourceData="";questionUpload.value="";questionFileName.textContent="Belum ada foto dipilih";saveQuestionButton.disabled=true;drawCrop();renderQuestionList();sound("correct");}
     else state.questions.pop();
@@ -1171,4 +1347,15 @@
     }
   }
   restoreHostSession();
+  async function restorePlayerSession(){
+    if(!hasSupabaseConfig())return;
+    try{
+      if(sessionStorage.getItem("tebakWajahActiveHost"))return;
+      const saved=JSON.parse(localStorage.getItem("frogsActivePlayer")||"null");
+      if(!saved||!saved.code||!saved.name||requestedRoom&&requestedRoom.toUpperCase()!==saved.code)return;
+      player=saved.name;selectedCharacterId=saved.characterId||selectedCharacterId;
+      await joinRemoteRoom(saved.code,player,selectedCharacterId);
+    }catch(err){console.warn("Sesi peserta belum dapat dipulihkan.",err);}
+  }
+  restorePlayerSession();
 })();
