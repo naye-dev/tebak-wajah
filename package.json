@@ -1,0 +1,8 @@
+{
+  "name": "frogs-play-kick-off-2027",
+  "private": true,
+  "scripts": {
+    "build": "node build-site.cjs",
+    "test": "node --test tests/avatars3d.test.cjs"
+  }
+}

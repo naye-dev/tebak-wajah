@@ -1089,7 +1089,7 @@
     if(!persist($("sharedRoomMessage"))){state.showParticipantQuestionImage=previous;e.target.checked=previous;}
     else $("sharedRoomMessage").textContent="Pengaturan tampilan foto peserta disimpan.";
   };
-  $("hostBack").onclick=()=>{showScreen("home");$("roomInput").value=state.roomCode;};$("brandHome").onclick=e=>{e.preventDefault();if(remote.role){leaveRemoteRoom();return;}clearTimer();showScreen("home");};
+  $("hostBack").onclick=()=>{showScreen("home");$("roomInput").value=state.roomCode;};
   $("randomRoom").onclick=()=>{$("hostRoomInput").value=randomCode();$("roomMessage").textContent="Kode acak dibuat. Klik Simpan Kode untuk mengaktifkannya.";sound("click");};
   $("saveRoom").onclick=()=>{const v=$("hostRoomInput").value.trim().toUpperCase();if(!v){$("roomMessage").textContent="Kode room tidak boleh kosong.";return;}const previous=state.roomCode;state.roomCode=v;if(persist($("roomMessage"))){$("roomInput").value=v;$("roomMessage").textContent="Kode room berhasil disimpan: "+v;sound("correct");}else{state.roomCode=previous;$("hostRoomInput").value=previous;}};
   $("questionForm").addEventListener("submit",e=>{

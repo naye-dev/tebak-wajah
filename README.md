@@ -1,5 +1,13 @@
 # Tebak Wajah Multiplayer
 
+## Frogs Play: Kick Off 2027
+
+Beranda berada di `index.html`. Game Tebak Wajah berada di `tebak-wajah.html`. Dua kartu lain menunggu game berikutnya.
+
+### Cloudflare Workers
+
+Gunakan build command `npm run build`, deploy command `npx wrangler deploy`, dan root directory `/` jika repository berisi file proyek ini di root. Konfigurasi `wrangler.jsonc` melayani folder hasil build `site`. Jalankan `npm run build` setelah mengubah file agar pratinjau lokal memakai versi terbaru.
+
 ## Menyiapkan Supabase
 
 1. Buat project Supabase.

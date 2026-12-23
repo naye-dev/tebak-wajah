@@ -1,0 +1,44 @@
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f3f5eb;color:#19392d;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}
+.hub-header{max-width:1160px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:20px 28px}
+.logo{font-weight:850;font-size:23px;text-decoration:none;letter-spacing:-1px}
+.logo span{font-size:28px;vertical-align:middle}
+.event-tag,.eyebrow,.status{font-size:11px;font-weight:800;letter-spacing:1.6px}
+.event-tag{border:1px solid #adc2a8;border-radius:30px;padding:9px 14px}
+.hub{max-width:1160px;margin:auto;padding:0 28px 44px}
+.hero{background:radial-gradient(ellipse at 85% 30%,#36794c,transparent 48%),linear-gradient(125deg,#102c26,#164a36);color:#fff;border-radius:30px;min-height:350px;padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:1.3fr 1fr;align-items:center;overflow:hidden;position:relative}
+.eyebrow{margin:0 0 12px;color:#467451}
+.hero .eyebrow{color:#c7f18c;display:flex;gap:9px;align-items:center}
+.eyebrow span,.status i{width:8px;height:8px;background:#a8ed6a;border-radius:50%;display:inline-block}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(48px,8vw,100px);line-height:.96;letter-spacing:-.075em;margin-bottom:20px;font-weight:900}
+h1 span{display:block;color:#b9ef72;font-size:.55em;letter-spacing:-.045em;margin-top:12px}
+.intro{max-width:440px;color:#e0ebdb;line-height:1.6;font-size:17px}
+.cta,.play{display:inline-flex;gap:16px;align-items:center;font-weight:750;text-decoration:none;border-radius:12px}
+.cta{background:#b9ef72;color:#173829;padding:13px 20px}
+.mascot{position:relative;display:grid;place-items:center;min-height:225px}
+.frog{font-size:clamp(105px,17vw,215px);position:relative;filter:drop-shadow(0 20px 12px #09271988);transform:rotate(-9deg)}
+.orbit{position:absolute;border:1px solid #c2ee8766;border-radius:50%;width:85%;height:65%;transform:rotate(-22deg)}
+.orbit-two{transform:rotate(24deg);width:95%;height:80%}
+.spark{position:absolute;color:#c7f18c;font-size:30px}.spark-one{top:8%;right:10%}.spark-two{bottom:8%;left:12%}
+.games{padding-top:34px;scroll-margin-top:18px}
+h2{font-size:clamp(30px,4vw,48px);letter-spacing:-.055em;margin-bottom:18px}
+.game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.game-card{background:#fff;border:1px solid #d9e3d4;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 0 #dce5d7}
+.art{height:135px;display:grid;place-items:center;overflow:hidden}
+.art span{font-size:72px;filter:drop-shadow(0 8px 5px #17382944);transform:rotate(-9deg)}
+.face-art{background:linear-gradient(135deg,#b6e88a,#67b983)}
+.second-art{background:linear-gradient(135deg,#d9d3f7,#a8b0df)}
+.third-art{background:linear-gradient(135deg,#f8dd9b,#e6af78)}
+.card-content{padding:20px;display:flex;flex-direction:column;flex:1}
+.status{color:#347244;margin-bottom:8px;letter-spacing:.7px}.status i{background:#54aa61;margin-right:4px}
+.pending{color:#69766e}.pending i{background:#a5afa7}
+h3{font-size:25px;letter-spacing:-.04em;margin-bottom:6px}
+.card-content>p:not(.status){line-height:1.5;color:#53675b;font-size:15px}
+.play{background:#194b36;color:#fff;padding:11px 15px;margin-top:auto;justify-content:space-between}
+a:hover{filter:brightness(1.08)}a:focus-visible{outline:3px solid #74b845;outline-offset:4px}
+footer{text-align:center;padding:18px;color:#53675b;font-size:13px}
+@media(max-width:700px){.hub,.hub-header{padding-left:16px;padding-right:16px}.hero{grid-template-columns:1fr;padding:28px}.mascot{min-height:135px}.frog{font-size:115px}.game-grid{grid-template-columns:1fr}.art{height:105px}.event-tag{font-size:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
