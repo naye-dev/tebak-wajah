@@ -121,7 +121,7 @@ async function readBody(req) {
   for await (const chunk of req) { body+=chunk; if (body.length>8_000_000) throw new Error("Permintaan terlalu besar."); }
   return body ? JSON.parse(body) : {};
 }
-const files = new Set(["index.html","tebak-wajah.html","style.css","round-ui.css","script.js","round-ui.js",
+const files = new Set(["index.html","tebak-wajah.html","style.css","round-ui.css","projector-board.css","host-lobby.css","script.js","round-ui.js",
   "qrcode.js","frogs-logo.png","frogs-mascot.svg","detective-mascot.svg","detective-card.svg","hub.css","hub.js"]);
 const mime = {".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",
   ".css":"text/css; charset=utf-8",".svg":"image/svg+xml",".png":"image/png"};

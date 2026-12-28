@@ -176,7 +176,7 @@
   function shuffle(items){for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
   function sound(type="click"){
     if(muted)return;
-    try{audioContext ||= new (window.AudioContext||window.webkitAudioContext)();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.connect(gain);gain.connect(audioContext.destination);const now=audioContext.currentTime;const notes=type==="correct"?[660,880]:type==="wrong"?[220,165]:[480];osc.frequency.setValueAtTime(notes[0],now);if(notes[1])osc.frequency.setValueAtTime(notes[1],now+.1);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+.2);osc.start(now);osc.stop(now+.22);}catch(e){}
+    try{audioContext ||= new (window.AudioContext||window.webkitAudioContext)();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.connect(gain);gain.connect(audioContext.destination);const now=audioContext.currentTime;const notes=type==="ding"?[740,988]:type==="correct"?[660,880]:type==="wrong"?[220,165]:[480];osc.frequency.setValueAtTime(notes[0],now);if(notes[1])osc.frequency.setValueAtTime(notes[1],now+.1);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+.2);osc.start(now);osc.stop(now+.22);}catch(e){}
   }
   function stopMemeAudio(){
     if(!memeAudioPlayer)return;

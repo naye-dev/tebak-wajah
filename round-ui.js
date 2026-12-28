@@ -3,7 +3,7 @@
   let signature="", timer=null, current=null, offset=0, advancing=false, nextAttempt=0, busy=false;
   let queueKey="";
   let activeKey="",activeUntil=0,decisionLockUntil=0;
-  let resultText="",resultKind="",resultUntil=0,lastWrong=0,lastResultKey="",nextTurn=false;
+  let resultText="",resultKind="",resultUntil=0,lastWrong=0,lastResultKey="",nextTurn=false,playerTurnKey="";
   function updateProjectorStatus(s){
     const banner=document.getElementById("projectorStatus");
     if(!banner||!s.host)return;
@@ -13,13 +13,15 @@
     else if(["PREPARE","ROUND_END"].includes(s.phase)&&s.deadline){
       const seconds=Math.ceil(Math.max(0,s.deadline-(now+offset))/1000);
       text=(s.phase==="PREPARE"?"Siap menebak · ":(s.answer?s.answer+" · ":"")+"Ronde berikutnya · ")+seconds+" detik";kind="countdown";
-    }else if(s.phase==="IMPERSONATE"&&s.queue[s.active]){
-      const name=s.queue[s.active].name;
-      text=now<activeUntil?(nextTurn?"Giliran berikutnya · "+name:name+" mengacungkan jari"):"Giliran "+name;kind="turn";
-    }else if(s.phase==="BUZZ_OPEN")text="Menunggu peserta mengacungkan jari";
+    }
     if(banner.textContent!==text)banner.textContent=text;
-    banner.className="projector-status status-"+kind;
+    banner.className="board-status status-"+kind;
     banner.hidden=!text;
+    const prepare=document.getElementById("boardPrepare");
+    if(prepare&&s.phase==="PREPARE"){
+      const seconds=Math.ceil(Math.max(0,s.deadline-(Date.now()+offset))/1000);
+      prepare.textContent="Siap-siap! "+seconds;
+    }
   }
   function fullscreenElement(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
   function syncFullscreen(){
@@ -57,7 +59,16 @@
     const nextActive=active?roundKey+":"+s.active+":"+active.name:"";
     if(nextActive!==activeKey){
       activeKey=nextActive;activeUntil=active?Date.now()+(nextTurn?4700:3200):0;
+      if(active)api.sound?.("ding");
       if(!active)nextTurn=false;
+    }
+    if(!s.host){
+      const mine=s.phase==="IMPERSONATE"&&s.queue[s.active]?.isYou?roundKey+":"+s.active:"";
+      if(mine&&mine!==playerTurnKey){
+        api.sound?.("ding");
+        try{navigator.vibrate?.([120,60,120]);}catch(_){}
+      }
+      playerTurnKey=mine;
     }
     const key=JSON.stringify([s.phase,s.round,s.total,s.stage,s.queue,s.active,s.winner,
       s.answer,s.division,s.board,s.you,s.deadline,s.tie,s.tieWinner,s.imageKey,Boolean(api.image)]);
@@ -65,11 +76,13 @@
     signature=key;
     root.replaceChildren();
     root.classList.toggle("round-host",Boolean(s.host));
+    root.dataset.phase=s.phase;
     const meta=node("div",undefined,"projector-meta");
-    meta.append(node("span",s.tie?"Ronde penentu":"Ronde "+(s.round+1)+" / "+s.total,"round-chip"));
+    if(s.host)meta.append(node("h1","Tebak Wajah","projector-board-title"));
+    meta.append(node("span",s.tie?"Ronde penentu":"Ronde "+(s.round+1)+" dari "+s.total,"round-chip"));
     const labels={PREPARE:"Siap menebak",BUZZ_OPEN:"Acungkan jari",IMPERSONATE:"Peragaan dan tebakan",
       ROUND_END:"Jawaban terungkap",FINISHED:"Permainan selesai"};
-    meta.append(node("span",labels[s.phase]||s.phase,"round-chip"));
+    if(!s.host)meta.append(node("span",labels[s.phase]||s.phase,"round-chip"));
     if(s.host){
       const full=node("button",fullscreenElement()?"Keluar layar penuh":"Layar penuh","btn projector-fullscreen");
       full.id="projectorFullscreen";full.type="button";
@@ -99,7 +112,7 @@
         if(busy||decision&&Date.now()<decisionLockUntil||confirmText&&!confirm(confirmText))return;
         if(decision)decisionLockUntil=Date.now()+700;
         busy=true;b.disabled=true;error.textContent="";
-        try{await api.act(action);}finally{busy=false;b.disabled=false;}
+        try{await api.act(action,decision||action==="abandon"?{round:s.round,active:s.active}:{});}finally{busy=false;b.disabled=false;}
       };
       if(cls.startsWith("decision-"))b.dataset.decision="true";
       return b;
@@ -112,54 +125,57 @@
       for(const p of s.board)list.append(node("li",p.name+" · "+p.score+" poin","round-list-row"));
       root.append(list);
     }else if(s.host){
-      const layout=node("div",undefined,"projector-layout");
-      const stage=node("section",undefined,"projector-stage");
-      stage.append(node("h2",s.phase==="ROUND_END"?(s.answer||"Foto lengkap"):"Tebak Wajah"));
-      const banner=node("div",undefined,"projector-status");
-      banner.id="projectorStatus";banner.setAttribute("role","status");banner.setAttribute("aria-live","polite");
-      stage.append(banner);
-      const photo=node("div",undefined,"projector-photo-wrap");
-      if(api.image){
+      const board=node("div",undefined,"projector-board");
+      const photo=node("div",undefined,"projector-board-photo");
+      if(s.phase==="PREPARE"){
+        const prepare=node("p","Siap-siap!","board-prepare");prepare.id="boardPrepare";photo.append(prepare);
+      }else if(api.image){
+        photo.style?.setProperty("--photo-url","url("+JSON.stringify(api.image)+")");
         const img=node("img");img.src=api.image;img.alt=s.stage==="full"?"Foto lengkap":"Foto petunjuk";
-        img.className="projector-photo";photo.append(img);
+        photo.append(img);
       }else photo.append(node("p","Memuat foto…"));
-      stage.append(photo);
-      if(api.meme?.data){
-        const meme=node("img",undefined,"projector-meme");meme.src=api.meme.data;meme.alt="Meme ronde";
-        stage.append(meme);
+      board.append(photo);
+      const side=node("aside",undefined,"projector-board-side");
+      side.setAttribute("aria-label","Giliran dan antrean peserta");
+      const banner=node("div",undefined,"board-status");
+      banner.id="projectorStatus";banner.setAttribute("role","status");banner.setAttribute("aria-live","polite");
+      side.append(banner);
+      const active=s.phase==="IMPERSONATE"?s.queue[s.active]:null;
+      if(active){
+        side.append(node("p",s.queue.findIndex(p=>p.status==="wrong")<0?"Tercepat mengacung":"Giliran sekarang","board-eyebrow"));
+        side.append(node("strong",active.name,"board-player-name"));
+        side.append(node("p","Peragakan, lalu sebut namanya!","board-instruction"));
+      }else if(s.phase==="ROUND_END"){
+        side.append(node("p","Jawaban","board-eyebrow"));
+        side.append(node("strong",s.answer||"Foto dilewati","board-player-name"));
+        if(s.winner)side.append(node("p",s.winner+" · +100 poin","board-instruction"));
+      }else{
+        side.append(node("p",s.phase==="PREPARE"?"Persiapan ronde":"Menunggu acungan","board-eyebrow"));
+        side.append(node("p",s.phase==="PREPARE"?"Foto muncul setelah hitung mundur.":"Peserta dapat menekan Acungkan Jari di HP.","board-instruction"));
       }
-      const controls=node("div",undefined,"projector-controls");
-      if(s.phase==="BUZZ_OPEN"){
-        controls.append(node("p",s.queue.some(p=>p.status==="pending")
-          ?"Menyiapkan giliran peserta…":"Menunggu peserta mengacungkan jari."));
-      }else if(s.phase==="IMPERSONATE"){
-        controls.append(node("p","Minta peserta memperagakan gaya, lalu menebak namanya.","projector-instruction"));
-        controls.append(button("Benar","correct","decision-correct"),button("Salah","wrong","decision-wrong"));
+      const pending=s.queue.filter(p=>p.status==="pending");
+      if(pending.length){
+        side.append(node("h3","Antrean berikutnya","board-queue-title"));
+        const list=node("ol",undefined,"board-queue-list");
+        pending.forEach((p,i)=>list.append(node("li",(i+2)+". "+p.name)));
+        side.append(list);
       }
-      stage.append(controls);layout.append(stage);
-      const side=node("aside",undefined,"projector-queue");
-      side.setAttribute("aria-label","Antrean acungan");
-      side.append(node("h3","Acungan jari"));
-      const list=node("ol",undefined,"round-list");
-      const status={pending:"Menunggu",active:"Sedang tampil",wrong:"Salah",won:"Benar"};
-      for(const p of s.queue){
-        const row=node("li",undefined,"round-list-row"+(p.status==="active"?" round-active":""));
-        row.append(node("strong",p.name),node("small",status[p.status]||p.status));list.append(row);
-      }
-      if(!s.queue.length)side.append(node("p","Belum ada acungan.","round-empty"));
-      side.append(list);layout.append(side);root.append(layout);
-      if(["PREPARE","BUZZ_OPEN","IMPERSONATE"].includes(s.phase)){
-        const extra=node("details",undefined,"projector-extra");
-        extra.append(node("summary","Kontrol tambahan"),
-          button("Lewati ronde","abandon","help-action","Lewati ronde ini dan tampilkan foto lengkap?"));
-        root.append(extra);
-      }
+      board.append(side);
+      const controls=node("div",undefined,"board-actions");
+      const correct=button("✓ Benar","correct","decision-correct");
+      const wrong=button("✕ Salah","wrong","decision-wrong");
+      correct.disabled=wrong.disabled=!active;
+      const skip=button("Lewati foto","abandon","board-skip");
+      skip.disabled=!["PREPARE","BUZZ_OPEN","IMPERSONATE"].includes(s.phase);
+      controls.append(correct,wrong,skip);
+      root.append(board,controls);
     }else{
       const panel=node("section",undefined,"projector-player");
       panel.append(node("h2",labels[s.phase]||"Tebak Wajah"));
       const own=s.you||{}, hand=s.queue.find(p=>p.isYou);
       let status=s.phase==="PREPARE"?"Siapkan diri. Lihat foto di proyektor.":"Lihat foto di proyektor.";
-      if(hand)status=({pending:"Acungan tercatat. Tunggu giliran.",active:"Giliranmu. Peragakan gaya, lalu sebutkan namanya.",wrong:"Tebakan belum tepat.",won:"Tebakan benar! +100 poin."})[hand.status]||status;
+      if(hand)status=({pending:"Kamu antrean #"+(s.queue.filter(p=>p.status==="pending").indexOf(hand)+(s.phase==="IMPERSONATE"?2:1))+". "+(s.queue[s.active]?.name||"Peserta lain")+" sedang menjawab.",active:"Giliranmu! Peragakan, lalu sebut namanya.",wrong:"Tebakan belum tepat.",won:"Tebakan benar! +100 poin."})[hand.status]||status;
+      else if(s.phase==="IMPERSONATE"&&s.queue[s.active])status=s.queue[s.active].name+" sedang menjawab.";
       if(!own.eligible)status="Ronde penentu khusus peserta yang seri.";
       if(s.phase==="ROUND_END")status=s.winner?s.winner+" menjawab benar.":"Ronde dilewati.";
       panel.append(node("p",status));
@@ -174,7 +190,7 @@
   }
   function tick(){
     if(!current)return;
-    if(!busy)document.querySelectorAll?.("[data-decision]").forEach(b=>{b.disabled=Date.now()<decisionLockUntil;});
+    if(!busy)document.querySelectorAll?.("[data-decision]").forEach(b=>{b.disabled=current.s.phase!=="IMPERSONATE"||Date.now()<decisionLockUntil;});
     const {s,api}=current;
     updateProjectorStatus(s);
     // Room versi 2 memerlukan aksi call. Jalankan otomatis tanpa klik Host.
@@ -194,7 +210,7 @@
     clearInterval(timer);timer=null;signature="";current=null;advancing=false;nextAttempt=0;
     queueKey="";
     activeKey="";activeUntil=0;decisionLockUntil=0;
-    resultText="";resultKind="";resultUntil=0;lastWrong=0;lastResultKey="";nextTurn=false;
+    resultText="";resultKind="";resultUntil=0;lastWrong=0;lastResultKey="";nextTurn=false;playerTurnKey="";
   }
   window.FrogsRoundUI={render,stop};
 })();

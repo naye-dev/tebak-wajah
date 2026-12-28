@@ -59,6 +59,12 @@ begin
   elsif p_action<>'state' then
     if s is null then raise exception 'Permainan belum dimulai.'; end if;
     phase:=s->>'phase'; idx:=(s->>'round')::integer; queue:=s->'queue';
+    if p_action in ('correct','wrong','abandon') and p_args ? 'round' then
+      if (p_args->>'round')::integer<>idx then raise exception 'Ronde sudah berubah. Muat status terbaru.'; end if;
+      if p_action in ('correct','wrong') and (p_args->>'active')::integer<>(s->>'active')::integer then
+        raise exception 'Giliran sudah berubah. Muat status terbaru.';
+      end if;
+    end if;
     if p_action='buzz' then
       if host_ok or phase not in ('BUZZ_OPEN','IMPERSONATE') then raise exception 'Acungan belum dibuka.'; end if;
       if (s->>'tie')::boolean and not ((s->'eligible') ? p_player_id) then
@@ -113,7 +119,7 @@ begin
             fastest_wins=fastest_wins+case when i=0 then 1 else 0 end,
             last_won_round=idx,streak=streak+1 where room_code=r.room_code and player_id=winner_id;
           s:=s||jsonb_build_object('queue',queue,'phase','ROUND_END','stage','full',
-            'winner',winner_id,'winnerName',item->>'name','deadline',ts+5000);
+            'winner',winner_id,'winnerName',item->>'name','deadline',ts+4000);
         else
           queue:=jsonb_set(queue,array[i::text,'status'],'"wrong"');
           update public.quiz_players set wrong_count=wrong_count+1,streak=0
@@ -128,7 +134,7 @@ begin
         end if;
       elsif p_action='abandon' and phase in ('PREPARE','BUZZ_OPEN','IMPERSONATE') then
         s:=s||jsonb_build_object('phase','ROUND_END','stage','full','winner',null,
-          'winnerName',null,'deadline',ts+5000,'active',-1);
+          'winnerName',null,'deadline',ts+4000,'active',-1);
       else raise exception 'Aksi tidak sesuai tahap permainan.'; end if;
     end if;
     update public.frogs_rounds set state=s where room_code=r.room_code;

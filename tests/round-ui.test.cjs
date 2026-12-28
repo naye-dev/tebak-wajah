@@ -22,14 +22,17 @@ function state(){return {host:true,phase:"PREPARE",round:0,total:3,stage:"tight"
   board:[],serverMs:Date.now(),deadline:Date.now()+5000};}
 function all(el){return [el,...el.children.flatMap(all)];}
 function buttons(root){return all(root).filter(el=>el.tag==="button");}
-test("projector shows only actions for the current phase",async()=>{
+test("projector keeps decisions visible and enables them only for an active turn",async()=>{
   const {ui,root}=setup(),calls=[],api={act:async a=>calls.push(a),leave(){}};
   ui.render(state(),api);
-  assert.equal(buttons(root).some(b=>b.textContent==="Benar"),false);
+  assert.equal(buttons(root).find(b=>b.textContent==="✓ Benar").disabled,true);
+  assert.ok(all(root).some(el=>el.id==="boardPrepare"));
   ui.render({...state(),phase:"BUZZ_OPEN",deadline:null,queue:[{name:"A",status:"pending"}]},api);
   assert.equal(buttons(root).some(b=>b.textContent.includes("Panggil")),false);
   ui.render({...state(),phase:"IMPERSONATE",deadline:null,active:0,queue:[{name:"A",status:"active"}]},api);
-  await buttons(root).find(b=>b.textContent==="Benar").onclick();
+  const correct=buttons(root).find(b=>b.textContent==="✓ Benar");
+  assert.equal(correct.disabled,false);
+  await correct.onclick();
   assert.deepEqual(calls,["correct"]);
   assert.ok(all(root).some(el=>el.id==="projectorStatus"));
   ui.stop();
