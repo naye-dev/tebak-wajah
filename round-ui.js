@@ -46,13 +46,13 @@
     root.classList.toggle("projector-only",projectorOnly && s.host);
     const phaseNames = {
       CLUE_READY:"Siapkan petunjuk",BUZZ_OPEN:"Buzzer terbuka",GUESSING:"Menebak",
-      IMPERSONATE:"Tirukan gaya",SCORING:"Penilaian",ROUND_END:"Ronde selesai",FINISHED:"Hasil akhir"
+      IMPERSONATE:"Peragakan gaya",SCORING:"Penilaian",ROUND_END:"Ronde selesai",FINISHED:"Hasil akhir"
     };
     const guidance = {
       CLUE_READY:s.host?"Periksa potongan foto, lalu buka buzzer.":"Siapkan diri. Host akan membuka petunjuk.",
       BUZZ_OPEN:s.host?"Bagikan layar petunjuk dan tunggu peserta mengacungkan jari.":"Lihat petunjuk. Acungkan jari jika sudah tahu.",
-      GUESSING:s.host?"Dengarkan jawaban peserta sesuai urutan antrean.":"Dengarkan jawaban peserta yang sedang mendapat giliran.",
-      IMPERSONATE:"Pemenang tebakan menirukan gaya target secara langsung.",
+      GUESSING:s.host?"Setelah peserta memperagakan, dengarkan tebakannya dan tentukan hasilnya.":"Peserta yang mendapat giliran menyebutkan nama target.",
+      IMPERSONATE:s.host?"Minta peserta yang mendapat giliran memperagakan gaya target terlebih dahulu.":"Peserta yang mendapat giliran memperagakan gaya target sebelum menebak.",
       SCORING:"Berikan nilai untuk penampilan peserta.",
       ROUND_END:"Lihat hasil ronde sebelum melanjutkan.",
       FINISHED:"Terima kasih sudah bermain bersama."
@@ -107,7 +107,7 @@
         if (max) main.append(node("p",title + ": " + s.board.filter(p=>p[field]===max).map(p=>p.name).join(", ")));
       });
     } else if (s.host) {
-      if (["CLUE_READY","BUZZ_OPEN","GUESSING"].includes(s.phase)) {
+      if (["CLUE_READY","BUZZ_OPEN","IMPERSONATE","GUESSING"].includes(s.phase)) {
         main.append(node("p","PANEL PETUNJUK","round-section-label"),node("h2","Tebak Wajah"));
         const frame = node("div",undefined,"round-image");
         if (api.image) {
@@ -130,7 +130,7 @@
         main.append(frame);
         main.append(node("p","Kontrol petunjuk","round-section-label"));
         const controls=node("div",undefined,"round-actions round-clue-controls");
-        for(const [label,stage] of [["Potongan awal","tight"],["Lebih luas","mid"],["Tirai 3×3","grid"],["Foto penuh","full"]]){
+        for(const [label,stage] of [["Potongan awal","tight"],["Lebih luas","mid"],["Tirai 3×3","grid"]]){
           const button=action(label,"clue",{stage,focus:s.focus});
           button.setAttribute("aria-pressed",String(s.stage===stage));
           controls.append(button);
@@ -145,6 +145,16 @@
           controls.append(action("Buka kotak "+(i+1),"clue",{stage:"grid",tile:i,focus:s.focus}));
         main.append(controls);
         if(s.phase==="CLUE_READY") main.append(action("Buka Buzzer","open",{},"primary"));
+        if(s.phase==="IMPERSONATE"){
+          main.append(node("h3","Peragakan: "+(s.queue[s.active]?.name||"")),
+            node("p",missions[s.prompt]||missions[0]),node("p","Tirukan gaya target dengan sopan, lalu sebutkan nama target."));
+          const clock=node("strong","","round-clock");clock.id="roundClock";main.append(clock);
+          const controls=node("div",undefined,"round-actions");
+          for(const [label,command] of [["Mulai timer","start"],["Jeda","pause"],["Ulang timer","reset"]])
+            controls.append(action(label,"timer",{command}));
+          controls.append(action("Ganti misi","reroll"),action("Selesai memperagakan · lanjut menebak","guess",{},"primary"));
+          main.append(controls);
+        }
         if(s.phase==="GUESSING"){
           main.append(node("h3","Giliran: " + (s.queue[s.active]?.name || "")));
           const judge=node("div",undefined,"round-actions");
@@ -157,19 +167,8 @@
         main.append(node("h2",s.answer || "Hasil ronde"),node("p",s.division||""),
           node("p",s.winner ? "Pemenang tebakan: "+s.winner : "Ronde tanpa pemenang"));
         if(api.image){const img=node("img");img.src=api.image;img.alt="Foto target";img.className="round-full-image";main.append(img);}
-        if(s.phase==="IMPERSONATE"){
-          main.append(node("p","Misi Gaya Ramah","round-chip"),node("h3",s.winner===s.answer?
-            "Tirukan versi paling heboh dari gayamu sendiri!":missions[s.prompt] || missions[0]),
-            node("p","Fokus pada gaya kerja dan sapaan yang sopan."));
-          const clock=node("strong","","round-clock");clock.id="roundClock";main.append(clock);
-          const controls=node("div",undefined,"round-actions");
-          for(const [label,command] of [["Mulai timer","start"],["Jeda","pause"],["Ulang timer","reset"]])
-            controls.append(action(label,"timer",{command}));
-          controls.append(action("Ganti misi","reroll"),action("Selesai tampil","scoring",{},"primary"));
-          main.append(controls);
-        }
         if(s.phase==="SCORING"){
-          main.append(node("h3","Nilai impersonasi"));
+          main.append(node("h3","Nilai penampilan tadi"));
           const controls=node("div",undefined,"round-actions");
           const boss=s.config.mode==="boss";
           for(const p of boss?[50,100,150,200]:[20,40,60,80,100])
@@ -190,18 +189,19 @@
       else if(!own.eligible)status="Khusus peserta yang seri.";
       else if(own.blocked)status="Terkunci setelah jawaban salah.";
       else if(canRebuzz)status="Antrean habis. Kamu boleh mencoba lagi.";
-      else if(hand)status=({active:"Giliranmu! Jawab secara lisan.",pending:"Menunggu giliran.",wrong:"Jawaban salah.",skipped:"Giliran dilewati.",won:"Kamu memenangkan tebakan.",}[hand.status]||"Antrean tercatat.");
+      else if(hand)status=({active:s.phase==="IMPERSONATE"?"Giliranmu! Peragakan gaya target dahulu.":"Giliranmu! Sebutkan nama target.",pending:"Menunggu giliran.",wrong:"Jawaban salah.",skipped:"Giliran dilewati.",won:"Kamu memenangkan tebakan.",}[hand.status]||"Antrean tercatat.");
       else if(["BUZZ_OPEN","GUESSING"].includes(s.phase))status="Buzzer terbuka.";
       main.append(node("p",status,"round-notice"));
       const buzz=action("Acungkan Jari!","buzz",{},"primary full");
       buzz.className+=" round-buzzer";
-      buzz.disabled=Boolean(own.cooldown||!own.eligible||own.blocked||(hand&&!canRebuzz)||!["BUZZ_OPEN","GUESSING"].includes(s.phase));
+      buzz.disabled=Boolean(own.cooldown||!own.eligible||own.blocked||(hand&&!canRebuzz)||!["BUZZ_OPEN","IMPERSONATE","GUESSING"].includes(s.phase));
       main.append(buzz);
       if(hand)main.append(node("p","Posisi antrean #"+(s.queue.indexOf(hand)+1)));
-      if(["IMPERSONATE","SCORING","ROUND_END"].includes(s.phase)){
+      if(["SCORING","ROUND_END"].includes(s.phase)){
         main.append(node("h3","Jawaban: "+(s.answer||"")),node("p","Pemenang: "+(s.winner||"Tidak ada")));
-        if(s.phase==="IMPERSONATE")main.append(node("p",missions[s.prompt]||missions[0]));
+        if(api.image && s.stage==="full"){const img=node("img");img.src=api.image;img.alt="Foto target";img.className="round-full-image";main.append(img);}
       }
+      if(s.phase==="IMPERSONATE")main.append(node("p",missions[s.prompt]||missions[0]));
       main.append(node("p","Skor: "+(own.score||0)));
     }
     function appendRanking() {

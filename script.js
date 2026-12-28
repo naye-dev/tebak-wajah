@@ -608,7 +608,7 @@
         const effectKey=round.round+":"+round.phase+":"+wrongCount;
         if(effectKey!==roundPhaseKey){
           roundPhaseKey=effectKey;
-          const outcome=round.phase==="IMPERSONATE"?"correct":wrongCount&&["GUESSING","BUZZ_OPEN"].includes(round.phase)?"wrong":null;
+          const outcome=round.winner&&["SCORING","ROUND_END"].includes(round.phase)?"correct":wrongCount&&["IMPERSONATE","GUESSING","BUZZ_OPEN"].includes(round.phase)?"wrong":null;
           roundMeme=outcome&&memeScenes().reveal?pickOutcomeMeme(outcome):null;
           if(roundMeme){
             playMemeAudio(roundMeme);
@@ -835,22 +835,25 @@
     const grid=$("answerGrid");grid.replaceChildren();
     $("croppedFace").parentElement.hidden=false;
     $("participantImageNotice").hidden=true;
-    $("handPlayerStatus").textContent="Mode latihan lokal: jawab secara lisan, lalu buka jawaban untuk menilai.";
+    $("handPlayerStatus").textContent="Mode latihan lokal: peragakan gaya target, lalu sebutkan namanya secara lisan.";
     const reveal=document.createElement("button");reveal.type="button";reveal.className="btn primary full";
-    reveal.textContent="Buka Jawaban";
+    reveal.textContent="Selesai memperagakan dan menebak";
     reveal.onclick=()=>{
       grid.replaceChildren();
-      const answer=document.createElement("p");answer.textContent="Jawaban: "+q.answer;grid.append(answer);
-      const scoreInput=document.createElement("input");scoreInput.type="number";scoreInput.min="0";scoreInput.max="100";scoreInput.value="0";
-      scoreInput.setAttribute("aria-label","Nilai impersonasi 0 sampai 100");
-      const label=document.createElement("label");label.textContent="Nilai impersonasi (0–100)";label.append(scoreInput);grid.append(label);
+      const instruction=document.createElement("p");instruction.textContent="Host, tentukan hasil tebakan.";grid.append(instruction);
       for(const correctAnswer of [true,false]){
         const b=document.createElement("button");b.type="button";b.className="btn secondary";
         b.textContent=correctAnswer?"Benar":"Salah";
         b.onclick=()=>{
-          if(correctAnswer&&(!scoreInput.reportValidity()||!Number.isInteger(Number(scoreInput.value))))return;
-          localPerformance=correctAnswer?Number(scoreInput.value):0;
-          submitAnswer(correctAnswer?q.answer:"__incorrect__");
+          if(!correctAnswer){localPerformance=0;submitAnswer("__incorrect__");return;}
+          grid.replaceChildren();
+          const scoreInput=document.createElement("input");scoreInput.type="number";scoreInput.min="0";scoreInput.max="100";scoreInput.value="0";
+          scoreInput.setAttribute("aria-label","Nilai impersonasi 0 sampai 100");
+          const label=document.createElement("label");label.textContent="Nilai penampilan (0–100)";label.append(scoreInput);
+          const save=document.createElement("button");save.type="button";save.className="btn primary";save.textContent="Simpan nilai dan buka foto";
+          save.onclick=()=>{if(!scoreInput.reportValidity()||!Number.isInteger(Number(scoreInput.value)))return;
+            localPerformance=Number(scoreInput.value);submitAnswer(q.answer);};
+          grid.append(label,save);
         };
         grid.append(b);
       }
@@ -860,7 +863,7 @@
     renderStickers("question");
   }
   function submitAnswer(answer){if(answered)return;answered=true;$("answerGrid").querySelectorAll("button").forEach(button=>button.disabled=true);const q=state.questions[currentIndex];const isCorrect=answer===q.answer;let earned=0;if(isCorrect){correct++;streak++;earned=100+localPerformance;score+=earned;sound("correct");}else{wrong++;streak=0;sound("wrong");}
-    $("correctAnswerLine").hidden=false;$("correctAnswerDisplay").textContent=q.answer;$("fullFace").hidden=false;$("fullFace").alt="Foto wajah asli";$("fullFace").src=q.fullImage;$("resultStatus").textContent=isCorrect?"BENAR!":"KURANG TEPAT";$("resultStatus").classList.toggle("bad",!isCorrect);$("revealTitle").textContent=isCorrect?"Jawaban kamu tepat!":"Belum tepat, tetap semangat!";$("earnedScore").textContent=earned;$("scoreDisplay").textContent=score;
+    $("correctAnswerLine").hidden=!isCorrect;$("correctAnswerDisplay").textContent=isCorrect?q.answer:"";$("fullFace").hidden=!isCorrect;$("fullFace").alt="Foto wajah asli";if(isCorrect)$("fullFace").src=q.fullImage;$("resultStatus").textContent=isCorrect?"BENAR!":"KURANG TEPAT";$("resultStatus").classList.toggle("bad",!isCorrect);$("revealTitle").textContent=isCorrect?"Jawaban kamu tepat!":"Belum tepat, tetap semangat!";$("earnedScore").textContent=earned;$("scoreDisplay").textContent=score;
     renderLiveLeaderboard("revealLeaderboard",[ {id:"local",name:player,score,correct}],"local",player);
     showScreen("reveal",isCorrect?"correct":"wrong");
   }

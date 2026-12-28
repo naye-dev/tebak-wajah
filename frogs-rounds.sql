@@ -66,7 +66,7 @@ begin
     phase:=s->>'phase'; idx:=(s->>'round')::integer;
     queue:=s->'queue'; act:=(s->>'active')::integer; cfg:=s->'config';
     if p_action='buzz' then
-      if host_ok or phase not in ('BUZZ_OPEN','GUESSING') then raise exception 'Buzzer terkunci.'; end if;
+      if host_ok or phase not in ('BUZZ_OPEN','IMPERSONATE','GUESSING') then raise exception 'Buzzer terkunci.'; end if;
       if (s->'blocked') ? p_player_id or
         (not (s->>'tie')::boolean and (cfg->>'cooldown')::boolean and me.last_won_round=idx-1) then
         raise exception 'Kamu sedang terkunci untuk ronde ini.'; end if;
@@ -75,7 +75,7 @@ begin
       if exists(select 1 from jsonb_array_elements(queue) e where e->>'pid'=p_player_id
         and not ((cfg->>'rebuzz')::boolean and phase='BUZZ_OPEN' and e->>'status'='wrong')) then
         raise exception 'Kamu sudah masuk antrean.'; end if;
-      if phase='GUESSING' and ts > 0 and me.joined_at >
+      if phase in ('IMPERSONATE','GUESSING') and ts > 0 and me.joined_at >
         to_timestamp(coalesce((queue->0->>'ts')::numeric,ts)/1000.0) then
         raise exception 'Tunggu ronde berikutnya.'; end if;
       -- Row lock serializes arrivals. The array index breaks equal millisecond timestamps.
@@ -83,7 +83,10 @@ begin
         'status',case when phase='BUZZ_OPEN' then 'active' else 'pending' end);
       queue:=queue||jsonb_build_array(item);
       s:=s||jsonb_build_object('queue',queue);
-      if phase='BUZZ_OPEN' then s:=s||jsonb_build_object('phase','GUESSING','active',jsonb_array_length(queue)-1); end if;
+      if phase='BUZZ_OPEN' then
+        s:=s||jsonb_build_object('phase','IMPERSONATE','active',jsonb_array_length(queue)-1,
+          'remaining',(cfg->>'duration')::integer*1000,'deadline',null);
+      end if;
     elsif p_action='react' then
       if host_ok or phase not in ('GUESSING','IMPERSONATE','SCORING') or
         coalesce(p_args->>'emoji','') not in ('👍','❤️','😂','🔥','👏') then
@@ -121,8 +124,8 @@ begin
         if jsonb_array_length(hist)>30 then hist:=hist-0; end if;
         if p_action='open' and phase='CLUE_READY' then
           s:=s||'{"phase":"BUZZ_OPEN"}';
-        elsif p_action='clue' and phase in ('CLUE_READY','BUZZ_OPEN','GUESSING') then
-          s:=s||jsonb_build_object('stage',case when p_args->>'stage' in ('tight','mid','full','grid')
+        elsif p_action='clue' and phase in ('CLUE_READY','BUZZ_OPEN','IMPERSONATE','GUESSING') then
+          s:=s||jsonb_build_object('stage',case when p_args->>'stage' in ('tight','mid','grid')
             then p_args->>'stage' else s->>'stage' end,
             'focus',greatest(0,least(8,coalesce((p_args->>'focus')::integer,4))));
           if p_args ? 'tile' then
@@ -131,6 +134,8 @@ begin
               s:=s||jsonb_build_object('tiles',(s->'tiles')||to_jsonb(i));
             end if;
           end if;
+        elsif p_action='guess' and phase='IMPERSONATE' and act>=0 then
+          s:=s||jsonb_build_object('phase','GUESSING','deadline',null);
         elsif p_action in ('correct','wrong','skip') and phase='GUESSING' and act>=0 then
           item:=queue->act; winner:=item->>'pid';
           if p_action='correct' then
@@ -139,8 +144,8 @@ begin
             update public.quiz_players set score=score+pts,correct_count=correct_count+1,
               fastest_wins=fastest_wins+case when act=0 then 1 else 0 end,
               last_won_round=idx,streak=streak+1 where room_code=r.room_code and player_id=winner;
-            s:=s||jsonb_build_object('queue',queue,'winner',winner,'stage','full','phase','IMPERSONATE',
-              'remaining',(cfg->>'duration')::integer*1000,'deadline',null,'prompt',0);
+            s:=s||jsonb_build_object('queue',queue,'winner',winner,'stage','full',
+              'phase',case when cfg->>'mode'='binary' then 'ROUND_END' else 'SCORING' end,'deadline',null);
           else
             queue:=jsonb_set(queue,array[act::text,'status'],to_jsonb(case when p_action='wrong' then 'wrong'::text else 'skipped'::text end));
             if p_action='wrong' then
@@ -153,14 +158,16 @@ begin
               if queue->i->>'status'='pending' then n:=i; exit; end if;
             end loop;
             if n>=0 then queue:=jsonb_set(queue,array[n::text,'status'],'"active"'); end if;
-            s:=s||jsonb_build_object('queue',queue,'active',n,'phase',case when n<0 then 'BUZZ_OPEN' else 'GUESSING' end);
+            s:=s||jsonb_build_object('queue',queue,'active',n,'phase',case when n<0 then 'BUZZ_OPEN' else 'IMPERSONATE' end,
+              'remaining',(cfg->>'duration')::integer*1000,'deadline',null,'prompt',0);
             if n<0 and (cfg->>'rebuzz')::boolean then
               s:=s||jsonb_build_object('blocked','[]'::jsonb);
             end if;
           end if;
-        elsif p_action='reset' and phase in ('BUZZ_OPEN','GUESSING') then
-          s:=s||'{"queue":[],"blocked":[],"active":-1,"phase":"BUZZ_OPEN"}';
-        elsif p_action='abandon' and phase in ('CLUE_READY','BUZZ_OPEN','GUESSING') and not (s->>'tie')::boolean then
+        elsif p_action='reset' and phase in ('BUZZ_OPEN','IMPERSONATE','GUESSING') then
+          s:=s||jsonb_build_object('queue','[]'::jsonb,'blocked','[]'::jsonb,'active',-1,
+            'phase','BUZZ_OPEN','deadline',null,'remaining',(cfg->>'duration')::integer*1000);
+        elsif p_action='abandon' and phase in ('CLUE_READY','BUZZ_OPEN','IMPERSONATE','GUESSING') and not (s->>'tie')::boolean then
           s:=s||'{"phase":"ROUND_END","stage":"full","winner":null,"active":-1,"deadline":null}';
         elsif p_action='timer' and phase='IMPERSONATE' then
           k:=p_args->>'command';
@@ -175,9 +182,6 @@ begin
           else raise exception 'Perintah timer tidak valid.'; end if;
         elsif p_action='reroll' and phase='IMPERSONATE' then
           s:=s||jsonb_build_object('prompt',((s->>'prompt')::integer+1+floor(random()*5)::integer)%6);
-        elsif p_action='scoring' and phase='IMPERSONATE' then
-          s:=s||jsonb_build_object('phase',case when cfg->>'mode'='binary' then 'ROUND_END' else 'SCORING' end,
-            'deadline',null);
         elsif p_action='award' and phase='SCORING' then
           winner:=s->>'winner'; perf:=(p_args->>'points')::integer;
           if winner is null or perf is null or
@@ -240,10 +244,10 @@ begin
   return jsonb_build_object('phase',phase,'round',idx,'total',jsonb_array_length(r.questions),
     'config',cfg,'stage',s->>'stage','focus',s->'focus','tiles',s->'tiles',
     'queue',public_queue,'active',s->'active','prompt',s->'prompt','winner',winner,
-    'answer',case when host_ok or phase in ('IMPERSONATE','SCORING','ROUND_END','FINISHED') then q->>'answer' else null end,
-    'division',case when phase in ('IMPERSONATE','SCORING','ROUND_END','FINISHED') then q->>'division' else null end,
+    'answer',case when host_ok or phase in ('SCORING','ROUND_END','FINISHED') then q->>'answer' else null end,
+    'division',case when phase in ('SCORING','ROUND_END','FINISHED') then q->>'division' else null end,
     'question',q->>'question','imageKey',image_key,
-    'image',case when host_ok and coalesce(p_asset_key,'')<>image_key then asset else null end,
+    'image',case when (host_ok or s->>'stage'='full') and coalesce(p_asset_key,'')<>image_key then asset else null end,
     'remaining',s->'remaining','deadline',s->'deadline','serverMs',ts,
     'tie',s->'tie','canUndo',jsonb_array_length(hist)>0,
     'tieWinner',case when phase='FINISHED' then (select player_name from public.quiz_players
