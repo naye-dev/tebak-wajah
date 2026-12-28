@@ -6,7 +6,7 @@ body:has(#challengeScreen.active .round-host) .app-shell {
 body:has(#challengeScreen.active .round-host) .topbar,
 body:has(#challengeScreen.active .round-host) .app-shell > footer,
 body:has(#challengeScreen.active .round-host) #roundConnection { display: none; }
-.challenge-card.round-host {
+#challengeScreen .challenge-card.round-host {
   --board-bg: #102d47;
   --board-panel: #194866;
   --board-line: #49c8fa;
@@ -28,7 +28,7 @@ body:has(#challengeScreen.active .round-host) #roundConnection { display: none; 
   font-weight: 750; letter-spacing: -.035em; line-height: 1.1;
 }
 .challenge-card.round-host .projector-meta .round-chip {
-  padding: 0; background: transparent; color: #eef7ff;
+  padding: 0; border: 0; background: transparent; color: #eef7ff;
   font-size: clamp(15px, 1.6vw, 24px); font-weight: 700;
 }
 .challenge-card.round-host .projector-fullscreen {
@@ -116,7 +116,7 @@ body:has(#challengeScreen.active .round-host) #roundConnection { display: none; 
 }
 .challenge-card.round-host[data-phase="FINISHED"] .round-list { overflow: auto; align-content: start; }
 .challenge-card.round-host:is(:fullscreen, :-webkit-full-screen) .round-exit-area { display: block; }
-.challenge-card.round-host:is(:fullscreen, :-webkit-full-screen) {
+#challengeScreen .challenge-card.round-host:is(:fullscreen, :-webkit-full-screen) {
   position: relative; padding: clamp(16px, 3.2vh, 38px) clamp(20px, 3.5vw, 64px);
   background: var(--board-bg);
 }
@@ -124,7 +124,7 @@ body:has(#challengeScreen.active .round-host) #roundConnection { display: none; 
   position: static; inset: auto; display: grid; pointer-events: auto;
 }
 @media (max-width: 760px), (max-height: 460px) {
-  .challenge-card.round-host { height: auto; min-height: 100dvh; overflow: visible; }
+  #challengeScreen .challenge-card.round-host { height: auto; min-height: 100dvh; overflow: visible; }
   .challenge-card.round-host .projector-board { grid-template-columns: 1fr; }
   .projector-board-photo { min-height: 36vh !important; }
   .challenge-card.round-host .board-actions { grid-template-columns: 1fr 1fr; }
