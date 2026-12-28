@@ -732,3 +732,101 @@ body { overflow-x: clip; }
 @media (max-width: 600px) {
   .challenge-card .round-turn-actions .btn { flex: 1 1 auto; }
 }
+
+/* Host actions and round progress */
+.round-steps {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 8px;
+  overflow-x: auto;
+}
+.round-steps li {
+  flex: 1 0 auto;
+  padding: 8px 10px;
+  border: 1px solid var(--board-line);
+  border-radius: 8px;
+  color: var(--board-muted);
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+}
+.round-steps .is-current { background: #0877ae; border-color: #4cd1ff; color: #fff; }
+.round-steps .is-done { border-color: #46839d; color: #9dddf5; }
+.challenge-card .round-turn-actions { align-items: stretch; gap: 10px; }
+.challenge-card .round-turn-actions .btn.primary {
+  min-height: 50px;
+  padding: 12px 22px;
+  background: #087dbb;
+  border-color: #48caff;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 750;
+}
+.challenge-card .round-turn-actions .decision-correct,
+.challenge-card .round-turn-actions .decision-wrong {
+  flex: 1 1 120px;
+  min-height: 48px;
+  font-size: 17px;
+  font-weight: 750;
+}
+.decision-correct::before { content: "✓ "; }
+.decision-wrong::before { content: "✕ "; }
+.challenge-card .round-turn-actions .decision-neutral,
+.challenge-card .round-turn-actions .help-action,
+.challenge-card .round-turn-actions .score-choice {
+  background: transparent;
+  border: 1px solid #64859a;
+  color: #e3f1fa;
+}
+.challenge-card .round-clue-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.challenge-card .round-clue-controls .btn {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 14px;
+  background: transparent;
+  border: 1px solid #59768b;
+  color: var(--board-ink, #e3f1fa);
+}
+.challenge-card .round-clue-controls .btn[aria-pressed="true"] {
+  background: #17394d;
+  border: 2px solid #42ccff;
+  color: #fff;
+}
+.round-clue-controls .round-direction { flex: 1 0 100%; }
+.challenge-card .round-host-options .risk-action,
+.challenge-card .round-exit-area .btn {
+  background: transparent;
+  color: #ffb3bb;
+  border-color: #a65a65;
+}
+.round-feedback {
+  position: fixed;
+  z-index: 100;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 6px 22px #0004;
+  animation: round-feedback-in 180ms ease-out;
+  pointer-events: none;
+}
+.round-feedback.correct { background: #176c48; border: 1px solid #61d69c; }
+.round-feedback.wrong { background: #952d3b; border: 1px solid #ff8793; }
+.round-feedback.click { background: #24485c; border: 1px solid #64859a; }
+@keyframes round-feedback-in {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .round-feedback { animation: none; }
+}
+@media (max-width: 600px) {
+  .round-steps li { padding: 7px 8px; font-size: 13px; }
+  .challenge-card .round-turn-actions .btn.primary { flex: 1 1 100%; }
+}

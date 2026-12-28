@@ -15,9 +15,9 @@ function setup(){
   const root=new Element("div"), body=new Element("body");
   const document={body,createElement:t=>new Element(t),getElementById:id=>id==="challengeContent"?root:null,
     querySelectorAll:()=>[]};
-  const context={window:{},document,Date,Math,setInterval:()=>1,clearInterval(){},setTimeout(){},confirm:()=>true};
+  const context={window:{},document,Date,Math,setInterval:()=>1,clearInterval(){},setTimeout(){},clearTimeout(){},confirm:()=>true};
   vm.runInNewContext(source,context);
-  return {ui:context.window.FrogsRoundUI,root};
+  return {ui:context.window.FrogsRoundUI,root,body};
 }
 function base(){return {phase:"CLUE_READY",round:0,total:3,host:true,stage:"tight",focus:4,tiles:[4],
   queue:[],active:-1,prompt:0,board:[],config:{mode:"hybrid"},serverMs:Date.now(),remaining:15000};}
@@ -55,6 +55,29 @@ test("host decisions and undo stay together in the turn panel",()=>{
   assert.ok(controls.some(b=>b.textContent==="Salah"&&b.className.includes("decision-wrong")));
   assert.ok(controls.some(b=>b.textContent==="Lewati"&&b.className.includes("decision-neutral")));
   assert.ok(controls.some(b=>b.textContent==="Undo aksi terakhir"));
+  ui.stop();
+});
+test("host sees progress and photo controls only before performance",()=>{
+  const {ui,root}=setup(),api={act(){},leave(){}};
+  function find(el,cls){return [...(el.className===cls?[el]:[]),...el.children.flatMap(c=>find(c,cls))];}
+  ui.render({...base(),phase:"CLUE_READY"},api);
+  assert.equal(find(root,"round-steps")[0].children.length,5);
+  assert.equal(find(root,"round-clue-panel").length,1);
+  ui.render({...base(),phase:"GUESSING",active:0,queue:[{name:"Raka"}]},api);
+  assert.equal(find(root,"round-clue-panel").length,0);
+  ui.stop();
+});
+test("decisions give feedback only after a successful action",async()=>{
+  const {ui,root,body}=setup(), sounds=[];
+  const state={...base(),phase:"GUESSING",active:0,queue:[{name:"Raka"}]};
+  ui.render(state,{act:async()=>false,sound:s=>sounds.push(s),leave(){}});
+  await buttons(root).find(b=>b.textContent==="Benar").onclick();
+  assert.equal(body.children.length,0);
+  assert.deepEqual(sounds,[]);
+  ui.render({...state,canUndo:true},{act:async()=>true,sound:s=>sounds.push(s),leave(){}});
+  await buttons(root).find(b=>b.textContent==="Benar").onclick();
+  assert.deepEqual(sounds,["correct"]);
+  assert.match(body.children[0].textContent,/100 poin/);
   ui.stop();
 });
 test("performance instructions use the selected style and ignore legacy face clues",()=>{

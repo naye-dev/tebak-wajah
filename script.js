@@ -663,9 +663,9 @@
     ensureScreen("challenge");
     window.FrogsRoundUI.render(round,{
       image:roundImage,act:async(action,args={})=>{
-        try{await roundRpc(action,args);window.FrogsRealtime.notify();await refreshRemote();}
-        catch(err){if($("roundError"))$("roundError").textContent=err.message;}
-      },leave:leaveRemoteRoom,meme:roundMeme
+        try{await roundRpc(action,args);window.FrogsRealtime.notify();await refreshRemote();return true;}
+        catch(err){if($("roundError"))$("roundError").textContent=err.message;return false;}
+      },sound,leave:leaveRemoteRoom,meme:roundMeme
     });
   }
   async function refreshRemote(){
