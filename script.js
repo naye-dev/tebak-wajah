@@ -487,7 +487,8 @@
     $("hostLobbyHero").hidden=!isHost||snapshot.status!=="waiting";
     $("lobbyStartBar").hidden=!isHost||snapshot.status!=="waiting";
     $("lobbyRoomCode").textContent=remote.roomCode;
-    $("lobbyHeading").textContent=snapshot.status==="waiting"?(isHost?(snapshot.participants.length?"Lobby siap dimulai":"Menunggu peserta bergabung..."):"Menunggu Host memulai..."):"Permainan sedang berjalan";
+    $("lobbyHeading").textContent=snapshot.status==="waiting"?(isHost?"Lobby permainan":"Menunggu Host memulai..."):"Permainan sedang berjalan";
+    chatPanel.hidden=isHost&&!snapshot.messages.length;
     $("participantCount").textContent=snapshot.participants.length;
     const list=$("participantList");list.innerHTML="";
     if(!snapshot.participants.length){const empty=document.createElement("p");empty.className="helper";empty.textContent="Belum ada peserta. Bagikan kode room untuk mengundang pemain.";list.append(empty);}
@@ -541,7 +542,7 @@
     }
     if(remote.error)$("lobbyStatus").textContent=remote.error;
     else if(snapshot.status==="closed")$("lobbyStatus").textContent="Room ini telah ditutup oleh Host.";
-    else if(snapshot.status==="waiting"&&isHost)$("lobbyStatus").textContent="Bagikan kode "+remote.roomCode+" kepada peserta.";
+    else if(snapshot.status==="waiting"&&isHost){/* Pertahankan umpan balik salin sampai interaksi berikutnya. */}
     else $("lobbyStatus").textContent="";
   }
   let lobbyQrUrl=null;

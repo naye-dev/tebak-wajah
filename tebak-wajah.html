@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="host-lobby.css">
   <link rel="stylesheet" href="round-ui.css">
 </head>
 <body>
@@ -179,12 +180,13 @@
     <section id="lobbyScreen" class="screen">
       <div class="card lobby-card">
         <div class="section-heading">
-          <div><div class="eyebrow lobby-heading-code">LOBBY • ROOM <strong id="lobbyRoomCode"></strong></div><h2 id="lobbyHeading">Menunggu Host memulai...</h2></div>
+          <div><div class="eyebrow lobby-heading-code">LOBBY • ROOM <strong id="lobbyRoomCode"></strong></div><h2 id="lobbyHeading">Menunggu Host memulai...</h2><p class="host-lobby-subtitle">Undang peserta dan mulai permainan saat semuanya siap.</p></div>
           <button id="leaveRoom" class="btn ghost" type="button">Keluar Room</button>
         </div>
         <section id="hostLobbyHero" class="host-lobby-hero" hidden>
           <div class="host-lobby-invite">
-            <p class="eyebrow">KODE ROOM</p>
+            <p class="eyebrow">UNDANG PESERTA</p>
+            <span class="host-code-label">Kode room</span>
             <strong id="hostLobbyCode" class="host-lobby-code"></strong>
             <p>Peserta dapat memasukkan kode atau memindai QR untuk bergabung.</p>
             <div class="host-room-actions">
@@ -200,7 +202,7 @@
         </section>
         <div class="lobby-grid">
           <section class="panel">
-            <h3>👥 Peserta <span id="participantCount" class="count-pill">0</span></h3>
+            <h3>Peserta <span id="participantCount" class="count-pill">0</span></h3>
             <div id="participantList" class="participant-list"></div>
           </section>
           <details id="lobbyChatPanel" class="panel lobby-chat-panel" open>
