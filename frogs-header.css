@@ -7,15 +7,15 @@
   height: 88px;
   margin: 0 auto;
   padding: 0 16px;
-  color: #fff;
-  background: #0e2a47;
+  color: inherit;
+  background: transparent;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 .frogs-header .frogs-header-brand {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: #fff;
+  color: inherit;
   text-decoration: none;
   font-size: 23px;
   font-weight: 750;
@@ -36,10 +36,10 @@
   gap: 6px;
   min-height: 44px;
   padding: 8px 14px;
-  border: 1px solid #57768d;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
   border-radius: 10px;
-  background: #193b55;
-  color: #fff;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
   font: 600 15px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
   text-decoration: none;
   white-space: nowrap;

@@ -29,7 +29,7 @@
     sound.setAttribute("aria-label",muted?"Nyalakan suara":"Matikan suara");
   }
   if(standalone){
-    setTheme(read("tebakWajahTheme_v1")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+    setTheme(read("tebakWajahTheme_v1")||"light");
     theme.onclick=()=>{
       const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
       setTheme(next);save("tebakWajahTheme_v1",next);
