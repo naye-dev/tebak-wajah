@@ -690,3 +690,45 @@ body { overflow-x: clip; }
   .lobby-start-bar { flex-wrap: wrap; }
   .lobby-start-bar .btn { width: 100%; }
 }
+
+/* Host round controls */
+.challenge-card.round-host .round-host-turn {
+  border: 1px solid #44748b;
+  border-radius: 16px;
+  background: #15394e;
+  padding: clamp(14px, 2vw, 22px);
+  margin-bottom: 18px;
+}
+.challenge-card .round-host-turn h2 { margin: 0 0 8px; font-size: clamp(23px, 2.5vw, 34px); }
+.challenge-card .round-host-turn p { margin: 0 0 10px; }
+.challenge-card .round-host-turn .round-clock { width: fit-content; margin: 8px 0 12px; }
+.challenge-card .round-turn-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.challenge-card .round-turn-actions .btn { min-height: 44px; }
+.challenge-card .round-turn-actions .btn.decision-correct {
+  background: #1c8055; border-color: #52c894; color: #fff;
+}
+.challenge-card .round-turn-actions .btn.decision-wrong {
+  background: #b43243; border-color: #fa7983; color: #fff;
+}
+.challenge-card .round-turn-actions .btn.decision-neutral {
+  background: #29465a; border-color: #567589; color: #e3f1fa;
+}
+.challenge-card .round-host-turn .round-secret { margin: 14px 0 0; padding-top: 10px; }
+.challenge-card.round-host .round-image { max-width: 420px; aspect-ratio: 16/10; margin: 10px 0 14px; }
+.round-direction { display: grid; gap: 5px; font-size: 13px; color: var(--board-muted); }
+.round-host-options { margin-top: 14px; }
+.round-host-options summary { cursor: pointer; color: var(--board-muted); }
+.round-host-options .btn { margin: 8px 6px 0 0; }
+.round-exit-area { display: flex; justify-content: flex-end; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--board-line); }
+.challenge-card .round-exit-area .btn { color: #ffb3bb; border-color: #85505b; }
+.challenge-card .round-top .round-sync { margin-left: 0; }
+.challenge-card .round-top .round-sync + .btn { margin-left: 0; }
+.challenge-card.projector-only .round-host-turn,
+.challenge-card.projector-only .round-clue-panel,
+.challenge-card.projector-only .round-host-options,
+.challenge-card.projector-only .round-exit-area,
+.challenge-card.projector-only .round-sync { display: none; }
+.challenge-card.projector-only.round-host .round-image { max-width: none; }
+@media (max-width: 600px) {
+  .challenge-card .round-turn-actions .btn { flex: 1 1 auto; }
+}

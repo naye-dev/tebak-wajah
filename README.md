@@ -71,7 +71,7 @@ http://127.0.0.1:4174/ di komputer yang menjalankan perintah tersebut.
 Dashboard menyediakan room Host, 20 peserta simulasi, hasil pemeriksaan otomatis,
 serta tombol untuk mengirim acungan satu per satu atau sekaligus.
 
-Setelah membuka room Host, mulai permainan dan buka buzzer. Kembali ke dashboard
+Setelah membuka room Host, mulai permainan dan buka Acungan Jari. Kembali ke dashboard
 untuk mengirim acungan, lalu nilai peserta di layar Host. Reset simulasi tersedia
 di dashboard. Data QA berada di PostgreSQL lokal dalam memori dan hilang ketika
 proses dihentikan. Mode ini tidak menghubungi Supabase live dan tidak diterbitkan

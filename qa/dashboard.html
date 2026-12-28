@@ -36,7 +36,7 @@
   </section>
   <section class="panel">
     <h2>Kontrol simulasi</h2>
-    <p class="muted">Mulai permainan di layar Host, lalu buka buzzer. Gunakan tombol di bawah untuk mengirim acungan peserta simulasi.</p>
+    <p class="muted">Mulai permainan di layar Host, lalu buka Acungan Jari. Gunakan tombol di bawah untuk mengirim acungan peserta simulasi.</p>
     <div class="actions">
       <button id="buzz" class="primary">Acungkan 1 peserta</button>
       <button id="buzzAll">Acungkan semua</button>
@@ -55,7 +55,7 @@
 <script>
   const $=id=>document.getElementById(id);
   let busy=false;
-  const phases={LOBBY:"Lobby",CLUE_READY:"Menyiapkan petunjuk",BUZZ_OPEN:"Buzzer terbuka",
+  const phases={LOBBY:"Lobby",CLUE_READY:"Menyiapkan foto",BUZZ_OPEN:"Acungan Jari dibuka",
     IMPERSONATE:"Memperagakan",GUESSING:"Menebak",SCORING:"Penilaian",ROUND_END:"Ronde selesai",FINISHED:"Hasil akhir"};
   function list(id,items,make,empty){
     const el=$(id);el.replaceChildren();

@@ -44,6 +44,19 @@ test("performance precedes guessing and scoring",async()=>{
   assert.ok(buttons(root).some(b=>b.textContent.includes("bintang")));
   ui.stop();
 });
+test("host decisions and undo stay together in the turn panel",()=>{
+  const {ui,root}=setup();
+  ui.render({...base(),phase:"GUESSING",active:0,canUndo:true,
+    queue:[{name:"Raka",status:"active",deltaMs:0}]},{act(){},leave(){}});
+  function find(el,cls){return [...(el.className===cls?[el]:[]),...el.children.flatMap(c=>find(c,cls))];}
+  const panel=find(root,"round-host-turn")[0];
+  const controls=buttons(panel);
+  assert.ok(controls.some(b=>b.textContent==="Benar"&&b.className.includes("decision-correct")));
+  assert.ok(controls.some(b=>b.textContent==="Salah"&&b.className.includes("decision-wrong")));
+  assert.ok(controls.some(b=>b.textContent==="Lewati"&&b.className.includes("decision-neutral")));
+  assert.ok(controls.some(b=>b.textContent==="Undo aksi terakhir"));
+  ui.stop();
+});
 test("performance instructions use the selected style and ignore legacy face clues",()=>{
   const {ui,root}=setup(), api={act(){},leave(){}};
   const text=el=>[el.textContent||"",...el.children.map(text)].join(" ");
@@ -57,11 +70,11 @@ test("performance instructions use the selected style and ignore legacy face clu
 test("participant buzzer sends a server action and locks in cooldown",async()=>{
   const {ui,root}=setup(), calls=[], api={act:async a=>calls.push(a),leave(){}};
   ui.render({...base(),host:false,phase:"BUZZ_OPEN",you:{eligible:true}},api);
-  let buzz=buttons(root).find(b=>b.textContent==="Acungkan Jari!");
+  let buzz=buttons(root).find(b=>b.textContent==="Acungkan Jari");
   await buzz.onclick();
   assert.deepEqual(calls,["buzz"]);
   ui.render({...base(),host:false,phase:"BUZZ_OPEN",you:{eligible:true,cooldown:true}},api);
-  buzz=buttons(root).find(b=>b.textContent==="Acungkan Jari!");
+  buzz=buttons(root).find(b=>b.textContent==="Acungkan Jari");
   assert.equal(buzz.disabled,true);
   ui.stop();
 });
