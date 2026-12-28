@@ -604,3 +604,25 @@ body { overflow-x: clip; }
   .preview-picture svg, .preview-picture::after, .entry-art.is-engaged .entry-mascot { animation: none; }
   .preview-picture::after { display: none; }
 }
+
+/* Host workflow */
+#hostScreen .host-card { padding: clamp(18px, 3vw, 34px); }
+#hostScreen .panel { margin: 0 0 18px; padding: clamp(16px, 2.5vw, 26px); }
+#hostScreen .panel h3 { font-size: clamp(20px, 2vw, 25px); margin: 0 0 16px; }
+#hostScreen .helper, #hostScreen .mini-label, #hostScreen .saved-question small,
+#hostScreen .upload-box small, #hostScreen .upload-filename { font-size: 14px; line-height: 1.5; }
+#hostScreen .question-form label, #hostScreen .field-label, #hostScreen .saved-question strong { font-size: 16px; }
+#hostScreen .saved-question { flex-wrap: wrap; padding: 12px; }
+#hostScreen .saved-question > div:not(.question-actions) { min-width: 130px; }
+.question-actions, .host-room-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.saved-question .question-actions { flex: 0 1 auto; }
+.question-actions .btn, .host-room-actions .btn { padding: 9px 12px; font-size: 14px; }
+.question-actions .danger-action { background: #fce3e5; color: #982e3d; }
+.host-room-actions { margin-top: 12px; }
+.host-lobby-action { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--play-border); }
+.host-lobby-action h3 { margin-bottom: 6px !important; }
+#createSharedRoom { min-height: 52px; padding: 12px 24px; font-size: 18px; font-weight: 750; }
+.host-memes summary { cursor: pointer; font-size: 18px; font-weight: 700; }
+.host-memes[open] summary { margin-bottom: 16px; }
+#hostScreen canvas { background: var(--surface-soft); border-color: var(--play-border); }
+:root[data-theme="dark"] #hostScreen canvas { background: #172b3c; }

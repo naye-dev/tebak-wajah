@@ -18,6 +18,7 @@
   let roundMeme=null;
   const remote = {role:"",roomCode:"",playerId:"",hostToken:"",memes:null,snapshot:null,pollId:null,busy:false,chatKey:"",reactionKey:"",error:""};
   let sourceImage = null, sourceData = "", crop = {x:90,y:55,w:180,h:180}, dragging = false, resizing = false, dragOffset = {x:0,y:0}, uploadVersion = 0;
+  let editingQuestionId=null, editingCropChanged=false;
   const cropCanvas = $("cropCanvas"), cropCtx = cropCanvas.getContext("2d");
   const previewCanvas = $("previewCanvas"), previewCtx = previewCanvas.getContext("2d");
 
@@ -49,6 +50,7 @@
     const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
     manualTheme=true;
     applyTheme(next);
+    drawCrop();
     try{localStorage.setItem(THEME_KEY,next);}
     catch(err){console.warn("Preferensi tema tidak dapat disimpan.",err);}
   }
@@ -82,7 +84,7 @@
           question:saved.memeScenes&&typeof saved.memeScenes.question==="boolean"?saved.memeScenes.question:defaults.memeScenes.question,
           reveal:saved.memeScenes&&typeof saved.memeScenes.reveal==="boolean"?saved.memeScenes.reveal:defaults.memeScenes.reveal
         },
-        questions:questions.length?questions:makeDefaultQuestions()
+        questions:Array.isArray(saved.questions)?questions:makeDefaultQuestions()
       };
     } catch(e) {
       console.warn("Data tersimpan tidak dapat dibaca; memakai data awal.",e);
@@ -361,8 +363,39 @@
       item.append(img,tag,actions,del);box.append(item);
     });
   }
+  function updateHostReady(){
+    const count=state.questions.length;
+    $("readyRoundCount").textContent=count+" ronde siap dimainkan"+(count?"":". Tambahkan minimal satu foto.");
+    $("createSharedRoom").disabled=count===0;
+  }
+  function resetQuestionEditor(){
+    editingQuestionId=null;editingCropChanged=false;uploadVersion++;
+    $("questionForm").reset();sourceImage=null;sourceData="";questionUpload.value="";
+    questionFileName.textContent="Belum ada foto dipilih";
+    saveQuestionButton.textContent="Simpan Foto Ronde";saveQuestionButton.disabled=true;
+    $("cancelQuestionEdit").hidden=true;drawCrop();
+  }
+  function beginQuestionEdit(q){
+    resetQuestionEditor();editingQuestionId=q.id;
+    $("questionText").value=q.question;$("facePart").value=q.part;
+    $("correctAnswer").value=q.answer;$("targetDivision").value=q.division||"";
+    $("cancelQuestionEdit").hidden=false;saveQuestionButton.textContent="Simpan Perubahan";
+    $("hostMessage").textContent="Mengedit foto ronde. Geser crop atau pilih foto pengganti.";
+    const image=new Image(), version=++uploadVersion;
+    image.onload=()=>{
+      if(version!==uploadVersion)return;
+      sourceImage=image;sourceData=q.fullImage;
+      const b=imageLayout(),c=q.crop;
+      crop=c?{x:b.x+c.x*b.w,y:b.y+c.y*b.h,w:c.w*b.w,h:c.h*b.h}:
+        {x:b.x+(b.w-Math.min(180,b.w))/2,y:b.y+(b.h-Math.min(180,b.h))/2,w:Math.min(180,b.w),h:Math.min(180,b.h)};
+      drawCrop();questionFileName.textContent="Foto ronde tersimpan";saveQuestionButton.disabled=false;
+    };
+    image.onerror=()=>{$("hostMessage").textContent="Foto tersimpan tidak dapat dibaca.";};
+    image.src=q.fullImage;$("questionForm").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
   function renderQuestionList(){
     $("questionCount").textContent=state.questions.length;
+    updateHostReady();
     const box=$("questionList");
     box.replaceChildren();
     state.questions.forEach((q,i)=>{
@@ -372,16 +405,29 @@
       const strong=document.createElement("strong");strong.textContent=q.question;
       const small=document.createElement("small");small.textContent=q.part+" · "+q.answer;
       info.append(strong,small);
-      const del=document.createElement("button");del.type="button";del.textContent="Hapus";
-      del.onclick=()=>{
+      const actions=document.createElement("div");actions.className="question-actions";
+      const action=(label,handler,disabled=false)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.disabled=disabled;b.onclick=handler;actions.append(b);return b;};
+      const move=to=>{
+        const previous=[...state.questions];
+        state.questions.splice(i,1);state.questions.splice(to,0,q);
+        if(persist($("questionListMessage")))$("questionListMessage").textContent="Urutan ronde diperbarui.";
+        else state.questions=previous;
+        renderQuestionList();
+      };
+      action("Edit",()=>beginQuestionEdit(q));
+      action("Naik",()=>move(i-1),i===0);
+      action("Turun",()=>move(i+1),i===state.questions.length-1);
+      const del=action("Hapus",()=>{
         const message=$("questionListMessage");
-        if(state.questions.length<=1){message.textContent="Minimal harus ada satu foto ronde.";return;}
+        if(!window.confirm("Hapus foto ronde "+(i+1)+"?"))return;
         const removed=state.questions.splice(i,1)[0];
         if(persist(message))message.textContent="Foto ronde berhasil dihapus.";
         else state.questions.splice(i,0,removed);
+        if(editingQuestionId===q.id&& !state.questions.includes(q))resetQuestionEditor();
         renderQuestionList();
-      };
-      row.append(img,info,del);box.append(row);
+      });
+      del.classList.add("danger-action");
+      row.append(img,info,actions);box.append(row);
     });
   }
   function imageLayout(){
@@ -400,20 +446,22 @@
     crop.y=Math.max(bounds.y,Math.min(bounds.y+bounds.h-crop.h,crop.y));
   }
   function drawCrop(){
-    cropCtx.clearRect(0,0,cropCanvas.width,cropCanvas.height);cropCtx.fillStyle="#e9edf5";cropCtx.fillRect(0,0,cropCanvas.width,cropCanvas.height);
+    const dark=document.documentElement.dataset.theme==="dark", canvasBg=dark?"#172b3c":"#e9edf5", canvasText=dark?"#aac6d8":"#657487";
+    cropCtx.clearRect(0,0,cropCanvas.width,cropCanvas.height);cropCtx.fillStyle=canvasBg;cropCtx.fillRect(0,0,cropCanvas.width,cropCanvas.height);
     if(sourceImage){fitCrop();const bounds=imageLayout();cropCtx.drawImage(sourceImage,bounds.x,bounds.y,bounds.w,bounds.h);cropCtx.fillStyle="rgba(18,25,45,.42)";cropCtx.fillRect(0,0,cropCanvas.width,cropCanvas.height);cropCtx.clearRect(crop.x,crop.y,crop.w,crop.h);cropCtx.drawImage(sourceImage,(crop.x-bounds.x)/bounds.scale,(crop.y-bounds.y)/bounds.scale,crop.w/bounds.scale,crop.h/bounds.scale,crop.x,crop.y,crop.w,crop.h);cropCtx.strokeStyle="#fff";cropCtx.lineWidth=3;cropCtx.setLineDash([7,4]);cropCtx.strokeRect(crop.x,crop.y,crop.w,crop.h);cropCtx.setLineDash([]);cropCtx.fillStyle="#536dfe";cropCtx.fillRect(crop.x+crop.w-10,crop.y+crop.h-10,15,15);drawPreview(bounds);}
-    else{cropCtx.fillStyle="#9299aa";cropCtx.font="16px Fredoka";cropCtx.textAlign="center";cropCtx.fillText("Upload foto untuk mulai crop",210,150);previewCtx.fillStyle="#e9edf5";previewCtx.fillRect(0,0,220,220);previewCtx.fillStyle="#9299aa";previewCtx.font="14px Fredoka";previewCtx.textAlign="center";previewCtx.fillText("Pratinjau",110,104);previewCtx.fillText("muncul di sini",110,126);}
+    else{cropCtx.fillStyle=canvasText;cropCtx.font="16px sans-serif";cropCtx.textAlign="center";cropCtx.fillText("Unggah foto untuk mulai crop",210,150);previewCtx.fillStyle=canvasBg;previewCtx.fillRect(0,0,220,220);previewCtx.fillStyle=canvasText;previewCtx.font="14px sans-serif";previewCtx.textAlign="center";previewCtx.fillText("Pratinjau",110,104);previewCtx.fillText("muncul di sini",110,126);}
   }
   function drawPreview(bounds){previewCtx.clearRect(0,0,220,220);if(!sourceImage)return;const sx=(crop.x-bounds.x)/bounds.scale,sy=(crop.y-bounds.y)/bounds.scale,sw=crop.w/bounds.scale,sh=crop.h/bounds.scale;previewCtx.drawImage(sourceImage,sx,sy,sw,sh,0,0,220,220);}
   function canvasPoint(e){const r=cropCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)*cropCanvas.width/r.width,y:(e.clientY-r.top)*cropCanvas.height/r.height};}
   cropCanvas.addEventListener("pointerdown",e=>{if(!sourceImage)return;const p=canvasPoint(e);resizing=p.x>=crop.x+crop.w-24&&p.y>=crop.y+crop.h-24&&p.x<=crop.x+crop.w+8&&p.y<=crop.y+crop.h+8;dragging=!resizing&&p.x>=crop.x&&p.x<=crop.x+crop.w&&p.y>=crop.y&&p.y<=crop.y+crop.h;if(!dragging&&!resizing)return;dragOffset={x:p.x-crop.x,y:p.y-crop.y};cropCanvas.setPointerCapture(e.pointerId);});
-  cropCanvas.addEventListener("pointermove",e=>{if(!sourceImage||(!dragging&&!resizing))return;const p=canvasPoint(e),bounds=imageLayout();if(resizing){crop.w=Math.max(Math.min(60,bounds.w),Math.min(bounds.x+bounds.w-crop.x,p.x-crop.x));crop.h=Math.max(Math.min(60,bounds.h),Math.min(bounds.y+bounds.h-crop.y,p.y-crop.y));}else{crop.x=Math.max(bounds.x,Math.min(bounds.x+bounds.w-crop.w,p.x-dragOffset.x));crop.y=Math.max(bounds.y,Math.min(bounds.y+bounds.h-crop.h,p.y-dragOffset.y));}drawCrop();});
+  cropCanvas.addEventListener("pointermove",e=>{if(!sourceImage||(!dragging&&!resizing))return;editingCropChanged=true;const p=canvasPoint(e),bounds=imageLayout();if(resizing){crop.w=Math.max(Math.min(60,bounds.w),Math.min(bounds.x+bounds.w-crop.x,p.x-crop.x));crop.h=Math.max(Math.min(60,bounds.h),Math.min(bounds.y+bounds.h-crop.y,p.y-crop.y));}else{crop.x=Math.max(bounds.x,Math.min(bounds.x+bounds.w-crop.w,p.x-dragOffset.x));crop.y=Math.max(bounds.y,Math.min(bounds.y+bounds.h-crop.h,p.y-dragOffset.y));}drawCrop();});
   ["pointerup","pointercancel"].forEach(ev=>cropCanvas.addEventListener(ev,()=>{dragging=false;resizing=false;}));
   const questionUpload=$("questionUpload"),questionFileName=$("questionFileName");
   const questionUploadLabel=questionUpload.previousElementSibling;
   const saveQuestionButton=$("questionForm").querySelector('[type="submit"]');
   async function loadQuestionFile(f){
     if(!f)return;
+    editingCropChanged=true;
     const version=++uploadVersion;
     sourceImage=null;sourceData="";drawCrop();
     saveQuestionButton.disabled=true;
@@ -657,7 +705,7 @@
       }
       $("sharedRoomMessage").textContent=message;
     }
-    finally{button.disabled=false;}
+    finally{updateHostReady();}
   }
   async function joinRemoteRoom(code,name){
     const idKey="tebakWajahPlayer:"+code;
@@ -819,18 +867,36 @@
   function showResults(){$("resultPlayer").textContent=player;$("finalScore").textContent=score;$("correctCount").textContent=correct;$("wrongCount").textContent=wrong;$("performanceTotal").textContent=Math.max(0,score-correct*100);showScreen("result");}
   $("nextQuestion").onclick=()=>{currentIndex++;showQuestion();};$("exitGame").onclick=()=>{if(remote.role){leaveRemoteRoom();return;}showScreen("home");$("roomInput").value=state.roomCode;};$("playAgain").onclick=()=>startGame();$("backHome").onclick=()=>{if(remote.role){leaveRemoteRoom();return;}showScreen("home");$("roomInput").value=state.roomCode;};
   $("openHost").onclick=()=>{ $("hostRoomInput").value=state.roomCode;renderMemes();renderQuestionList();$("memeHome").checked=state.memeScenes.home;$("memeQuestion").checked=state.memeScenes.question;$("memeReveal").checked=state.memeScenes.reveal;showScreen("host");};
-  $("hostBack").onclick=()=>{showScreen("home");$("roomInput").value=state.roomCode;};
   $("randomRoom").onclick=()=>{$("hostRoomInput").value=randomCode();$("roomMessage").textContent="Kode acak dibuat. Klik Simpan Kode untuk mengaktifkannya.";sound("click");};
+  async function copyHostRoom(kind){
+    const code=$("hostRoomInput").value.trim().toUpperCase(),message=$("roomMessage");
+    if(!/^[A-Z0-9]{4,12}$/.test(code)){message.textContent="Kode room harus 4–12 huruf atau angka.";return;}
+    const url=new URL(window.location.href);url.search="";url.hash="";url.searchParams.set("room",code);
+    if(kind==="link"&&url.protocol==="file:"){message.textContent="Buka situs melalui alamat web untuk menyalin link.";return;}
+    const value=kind==="code"?code:url.href;
+    try{await navigator.clipboard.writeText(value);}
+    catch(err){
+      const field=document.createElement("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";document.body.append(field);field.select();
+      let copied=false;try{copied=document.execCommand("copy");}catch(copyError){}field.remove();
+      if(!copied){message.textContent="Tidak dapat menyalin otomatis. "+value;return;}
+    }
+    message.textContent=kind==="code"?"Kode room disalin.":"Link room disalin.";
+  }
+  $("copyHostCode").onclick=()=>copyHostRoom("code");
+  $("copyHostLink").onclick=()=>copyHostRoom("link");
   $("saveRoom").onclick=()=>{const v=$("hostRoomInput").value.trim().toUpperCase();if(!v){$("roomMessage").textContent="Kode room tidak boleh kosong.";return;}const previous=state.roomCode;state.roomCode=v;if(persist($("roomMessage"))){$("roomInput").value=v;$("roomMessage").textContent="Kode room berhasil disimpan: "+v;sound("correct");}else{state.roomCode=previous;$("hostRoomInput").value=previous;}};
   $("questionForm").addEventListener("submit",e=>{
     e.preventDefault();
     if(!sourceImage||!sourceData){$("hostMessage").textContent="Upload foto wajah terlebih dahulu.";return;}
-    const q={id:createId(),question:$("questionText").value.trim(),part:$("facePart").value.trim().toUpperCase(),answer:$("correctAnswer").value.trim(),division:$("targetDivision").value.trim(),fullImage:sourceData,croppedImage:previewCanvas.toDataURL("image/jpeg",.78)};
+    const bounds=imageLayout(), normalized={x:(crop.x-bounds.x)/bounds.w,y:(crop.y-bounds.y)/bounds.h,w:crop.w/bounds.w,h:crop.h/bounds.h};
+    const index=state.questions.findIndex(item=>item.id===editingQuestionId), previous=index>=0?state.questions[index]:null;
+    const q={id:previous?previous.id:createId(),question:$("questionText").value.trim(),part:$("facePart").value.trim().toUpperCase(),answer:$("correctAnswer").value.trim(),division:$("targetDivision").value.trim(),fullImage:sourceData,crop:previous&&!editingCropChanged?previous.crop:normalized,croppedImage:previous&&!editingCropChanged?previous.croppedImage:previewCanvas.toDataURL("image/jpeg",.78)};
     if(!q.answer){$("hostMessage").textContent="Isi nama target terlebih dahulu.";return;}
-    state.questions.push(q);
-    if(persist($("hostMessage"))){$("hostMessage").textContent="Foto ronde berhasil disimpan.";$("questionForm").reset();sourceImage=null;sourceData="";questionUpload.value="";questionFileName.textContent="Belum ada foto dipilih";saveQuestionButton.disabled=true;drawCrop();renderQuestionList();sound("correct");}
-    else state.questions.pop();
+    if(previous)state.questions[index]=q;else state.questions.push(q);
+    if(persist($("hostMessage"))){$("hostMessage").textContent=previous?"Perubahan foto ronde disimpan.":"Foto ronde berhasil disimpan.";resetQuestionEditor();renderQuestionList();sound("correct");}
+    else if(previous)state.questions[index]=previous;else state.questions.pop();
   });
+  $("cancelQuestionEdit").onclick=()=>{resetQuestionEditor();$("hostMessage").textContent="Edit dibatalkan.";};
   $("createSharedRoom").onclick=createSharedRoom;
   $("startSharedGame").onclick=()=>hostAction("start");
   $("leaveRoom").onclick=leaveRemoteRoom;

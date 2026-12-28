@@ -76,59 +76,9 @@
       <div class="card host-card">
         <div class="section-heading">
           <div><div class="eyebrow">PANEL PENGELOLA</div><h2>Mode Host 🛠️</h2></div>
-          <button class="btn ghost" id="hostBack" type="button">Beranda</button>
         </div>
-        <div class="host-grid">
-          <section class="panel">
-            <h3>🔐 Pengaturan Room</h3>
-            <label for="hostRoomInput">Kode Room aktif</label>
-            <div class="inline-fields">
-              <input id="hostRoomInput" maxlength="12">
-              <button id="randomRoom" class="btn secondary" type="button">🎲 Acak Kode</button>
-            </div>
-            <p class="helper">Pemain harus memasukkan kode ini untuk bergabung.</p>
-            <button id="saveRoom" class="btn primary" type="button">Simpan Kode</button>
-            <p id="roomMessage" class="helper" role="status"></p>
-          </section>
-
-          <section class="panel">
-            <h3>🖼️ Koleksi Meme</h3>
-            <label class="upload-box" for="memeUpload" tabindex="0" role="button">＋ Unggah banyak gambar meme <small>PNG, JPG, WEBP</small></label>
-            <input id="memeUpload" class="visually-hidden" type="file" accept="image/*" multiple aria-hidden="true" tabindex="-1" hidden>
-            <label class="meme-category-label" for="memeCategory">Kategori meme yang diunggah</label>
-            <select id="memeCategory">
-              <option value="all">Umum — tampil acak</option>
-              <option value="correct">Jawaban benar</option>
-              <option value="wrong">Jawaban salah</option>
-            </select>
-            <p class="helper">Meme benar atau salah tampil saat hasil tebakan. Suara opsional maksimal 8 detik dan 250 KB.</p>
-            <div class="meme-settings">
-              <label><input type="checkbox" id="memeHome" checked> Sebelum Mulai (Home)</label>
-              <label><input type="checkbox" id="memeQuestion" checked> Saat Latihan Lokal</label>
-              <label><input type="checkbox" id="memeReveal" checked> Saat Hasil Tebakan</label>
-            </div>
-            <div id="memeList" class="meme-list"><p class="helper">Belum ada meme. Unggah gambar untuk mulai.</p></div>
-            <p id="memeMessage" class="helper" role="status"></p>
-          </section>
-        </div>
-
-        <section class="panel multiplayer-panel">
-          <h3>🌐 Room bersama</h3>
-          <p class="helper">Buat lobby dengan foto tersimpan. Bagikan kode atau tautan kepada peserta.</p>
-          <button id="createSharedRoom" class="btn primary" type="button">Buat Lobby Multiplayer</button>
-          <p id="sharedRoomMessage" class="helper" role="status"></p>
-          <div id="sharedRoomInfo" class="shared-room-info" hidden>
-            <strong>Kode room: <span id="sharedRoomCode"></span></strong>
-            <label for="sharedRoomLink">Tautan untuk peserta</label>
-            <div class="inline-fields">
-              <input id="sharedRoomLink" readonly>
-              <button id="copyRoomLink" class="btn secondary" type="button">Salin Tautan</button>
-            </div>
-          </div>
-        </section>
-
         <section class="panel question-editor">
-          <h3>Foto Ronde Baru</h3>
+          <h3>1. Siapkan Foto Ronde</h3>
           <div class="editor-grid">
             <div>
               <span class="field-label">Foto wajah asli</span>
@@ -155,16 +105,65 @@
               <input id="targetDivision" placeholder="Contoh: Engineering">
               <p class="helper">Peserta menjawab secara lisan. Host menilai tebakan dan impersonasi.</p>
               <button class="btn primary full" type="submit" disabled>Simpan Foto Ronde</button>
+              <button class="btn ghost" id="cancelQuestionEdit" type="button" hidden>Batal Edit</button>
               <p id="hostMessage" class="helper" role="status"></p>
             </form>
           </div>
         </section>
-        <section class="panel">
-          <div class="section-heading"><h3>Foto Ronde Tersimpan <span id="questionCount" class="count-pill">0</span></h3></div>
+        <section class="panel saved-rounds">
+          <div class="section-heading"><h3>Urutan Foto Ronde <span id="questionCount" class="count-pill">0</span></h3></div>
           <div id="questionList" class="question-list"></div>
           <p id="questionListMessage" class="helper" role="status"></p>
-          <p class="helper">Foto contoh tersedia saat pertama kali membuka game.</p>
         </section>
+        <section class="panel multiplayer-panel host-room-panel">
+          <h3>2. Atur Kode Room</h3>
+          <label for="hostRoomInput">Kode Room aktif</label>
+          <div class="inline-fields">
+            <input id="hostRoomInput" maxlength="12">
+            <button id="randomRoom" class="btn secondary" type="button">Acak Kode</button>
+          </div>
+          <div class="host-room-actions">
+            <button id="saveRoom" class="btn secondary" type="button">Simpan Kode</button>
+            <button id="copyHostCode" class="btn secondary" type="button">Salin Kode</button>
+            <button id="copyHostLink" class="btn secondary" type="button">Salin Link</button>
+          </div>
+          <p id="roomMessage" class="helper" role="status"></p>
+          <div class="host-lobby-action">
+            <h3>3. Buat Lobby</h3>
+            <p id="readyRoundCount" class="helper" aria-live="polite"></p>
+            <button id="createSharedRoom" class="btn primary" type="button">Buat Lobby Multiplayer</button>
+            <p id="sharedRoomMessage" class="helper" role="status"></p>
+          </div>
+          <div id="sharedRoomInfo" class="shared-room-info" hidden>
+            <strong>Kode room: <span id="sharedRoomCode"></span></strong>
+            <label for="sharedRoomLink">Tautan untuk peserta</label>
+            <div class="inline-fields">
+              <input id="sharedRoomLink" readonly>
+              <button id="copyRoomLink" class="btn secondary" type="button">Salin Tautan</button>
+            </div>
+          </div>
+        </section>
+        <details class="panel host-memes">
+          <summary>Koleksi Meme (opsional)</summary>
+          <section>
+            <label class="upload-box" for="memeUpload" tabindex="0" role="button">＋ Unggah banyak gambar meme <small>PNG, JPG, WEBP</small></label>
+            <input id="memeUpload" class="visually-hidden" type="file" accept="image/*" multiple aria-hidden="true" tabindex="-1" hidden>
+            <label class="meme-category-label" for="memeCategory">Kategori meme yang diunggah</label>
+            <select id="memeCategory">
+              <option value="all">Umum — tampil acak</option>
+              <option value="correct">Jawaban benar</option>
+              <option value="wrong">Jawaban salah</option>
+            </select>
+            <p class="helper">Meme benar atau salah tampil saat hasil tebakan. Suara opsional maksimal 8 detik dan 250 KB.</p>
+            <div class="meme-settings">
+              <label><input type="checkbox" id="memeHome" checked> Sebelum Mulai (Home)</label>
+              <label><input type="checkbox" id="memeQuestion" checked> Saat Latihan Lokal</label>
+              <label><input type="checkbox" id="memeReveal" checked> Saat Hasil Tebakan</label>
+            </div>
+            <div id="memeList" class="meme-list"><p class="helper">Belum ada meme. Unggah gambar untuk mulai.</p></div>
+            <p id="memeMessage" class="helper" role="status"></p>
+          </section>
+        </details>
       </div>
     </section>
 
