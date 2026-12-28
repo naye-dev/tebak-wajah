@@ -7,7 +7,7 @@ body:has(#challengeScreen.active .round-host),
 body:has(#challengeScreen.active .round-host) {
   background: #0e2a47;
   color: #fff;
-  height: 100dvh;
+  height: calc(100dvh - 88px);
   min-height: 0;
   overflow: hidden;
 }
@@ -19,14 +19,6 @@ body:has(#challengeScreen.active .round-host) .app-shell {
   height: 100dvh;
   min-height: 0;
   padding: 0;
-}
-body:has(#challengeScreen.active .round-host) .topbar {
-  flex: 0 0 auto;
-  width: min(94vw, 1700px);
-  margin: 0;
-  padding: 12px 16px;
-  box-sizing: border-box;
-  align-self: center;
 }
 body:has(#challengeScreen.active .round-host) .app-shell > footer,
 body:has(#challengeScreen.active .round-host) #roundConnection {

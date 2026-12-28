@@ -157,11 +157,7 @@ body { overflow-x: clip; }
   .sticker-slot { display: none; }
 }
 .app-shell { width: min(1160px, calc(100% - 48px)); }
-.topbar { height: auto; min-height: 52px; margin-bottom: 24px; gap: 12px; }
-.brand { font-weight: 750; letter-spacing: -.045em; }
-.topbar > .btn { margin-right: auto; }
-.topbar-controls { gap: 8px; }
-.sound-toggle, .topbar > .btn {
+.sound-toggle {
   border: 1px solid var(--play-border);
   background: var(--surface);
   color: var(--ink);
@@ -302,7 +298,6 @@ body { overflow-x: clip; }
 }
 @media (min-width: 761px) and (max-height: 820px) {
   .app-shell:has(#homeScreen.active) { padding-top: 12px; padding-bottom: 8px; }
-  .app-shell:has(#homeScreen.active) .topbar { min-height: 44px; margin-bottom: 12px; }
   .app-shell:has(#homeScreen.active) footer { margin: 12px 0 0; padding: 8px 0; }
   #homeScreen .entry-stage { padding: 24px clamp(24px, 3vw, 42px); }
   #homeScreen .entry-stage h1 { font-size: clamp(48px, 6vw, 72px); margin: 12px 0; }
@@ -314,7 +309,6 @@ body { overflow-x: clip; }
 }
 @media (max-width: 760px) {
   .app-shell { width: min(100% - 24px, 600px); }
-  .topbar { margin-bottom: 12px; flex-wrap: wrap; }
   #homeScreen .hero-card { grid-template-columns: 1fr; border-radius: 18px; }
   .entry-stage { padding: 22px; }
   .entry-stage h1 { font-size: 46px; margin: 12px 0 8px; }

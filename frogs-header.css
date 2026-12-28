@@ -1,0 +1,65 @@
+.frogs-header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(94vw, 1700px);
+  height: 88px;
+  margin: 0 auto;
+  padding: 0 16px;
+  color: #fff;
+  background: #0e2a47;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.frogs-header .frogs-header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+.frogs-header .frogs-header-brand img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.frogs-header .frogs-header-home,
+.frogs-header .sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #57768d;
+  border-radius: 10px;
+  background: #193b55;
+  color: #fff;
+  font: 600 15px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+}
+.frogs-header .frogs-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.frogs-header .toggle-icon { margin: 0; }
+.frogs-header :focus-visible { outline: 3px solid #8fd8ff; outline-offset: 3px; }
+.frogs-header + .app-shell { min-height: calc(100dvh - 88px); }
+@media (max-width: 600px) {
+  .frogs-header { padding: 0 6px; gap: 6px; }
+  .frogs-header .frogs-header-brand { font-size: 18px; gap: 5px; }
+  .frogs-header .frogs-header-brand img { width: 28px; height: 28px; }
+  .frogs-header .frogs-header-home, .frogs-header .sound-toggle { padding: 6px 8px; font-size: 13px; }
+  .frogs-header .frogs-header-controls { gap: 4px; }
+  .frogs-header .toggle-label { display: none; }
+}

@@ -125,7 +125,7 @@
       full.id="projectorFullscreen";full.type="button";
       full.setAttribute("aria-pressed",String(Boolean(fullscreenElement())));
       full.onclick=async()=>{
-        const target=document.querySelector?.(".app-shell")||document.getElementById("challengeContent");
+        const target=document.documentElement;
         try{
           if(fullscreenElement())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
           else {
