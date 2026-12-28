@@ -853,3 +853,121 @@ body { overflow-x: clip; }
 }
 .challenge-card:fullscreen .projector-photo,
 .challenge-card:-webkit-full-screen .projector-photo { height: clamp(180px, 47vh, 680px); }
+
+/* Fullscreen presentation */
+.challenge-card:fullscreen.round-host,
+.challenge-card:-webkit-full-screen.round-host {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  background: #081b28;
+}
+.challenge-card:fullscreen.round-host .projector-layout,
+.challenge-card:-webkit-full-screen.round-host .projector-layout {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.challenge-card:fullscreen.round-host .projector-stage,
+.challenge-card:-webkit-full-screen.round-host .projector-stage {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #081b28;
+}
+.challenge-card:fullscreen.round-host .projector-photo-wrap,
+.challenge-card:-webkit-full-screen.round-host .projector-photo-wrap {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+.challenge-card:fullscreen.round-host .projector-photo,
+.challenge-card:-webkit-full-screen.round-host .projector-photo {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+  background: #081b28;
+}
+.challenge-card:fullscreen.round-host .projector-meta,
+.challenge-card:-webkit-full-screen.round-host .projector-meta {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  pointer-events: none;
+}
+.challenge-card:fullscreen.round-host .projector-fullscreen,
+.challenge-card:-webkit-full-screen.round-host .projector-fullscreen { pointer-events: auto; }
+.challenge-card:fullscreen.round-host .projector-stage h2,
+.challenge-card:-webkit-full-screen.round-host .projector-stage h2,
+.challenge-card:fullscreen.round-host .projector-turn,
+.challenge-card:-webkit-full-screen.round-host .projector-turn,
+.challenge-card:fullscreen.round-host .projector-countdown,
+.challenge-card:-webkit-full-screen.round-host .projector-countdown {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 80%;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: #102b3ce8;
+  color: #e9f5fc;
+  text-shadow: 0 1px 3px #0008;
+}
+.challenge-card:fullscreen.round-host .projector-stage h2,
+.challenge-card:-webkit-full-screen.round-host .projector-stage h2 { top: 72px; margin: 0; font-size: clamp(22px, 2.5vw, 38px); }
+.challenge-card:fullscreen.round-host .projector-turn,
+.challenge-card:-webkit-full-screen.round-host .projector-turn { top: 72px; margin: 0; }
+.challenge-card:fullscreen.round-host:has(.projector-turn) .projector-stage h2,
+.challenge-card:-webkit-full-screen.round-host:has(.projector-turn) .projector-stage h2 { display: none; }
+.challenge-card:fullscreen.round-host .projector-turn:has(.projector-turn-popup:not([hidden])) > span,
+.challenge-card:fullscreen.round-host .projector-turn:has(.projector-turn-popup:not([hidden])) > strong,
+.challenge-card:-webkit-full-screen.round-host .projector-turn:has(.projector-turn-popup:not([hidden])) > span,
+.challenge-card:-webkit-full-screen.round-host .projector-turn:has(.projector-turn-popup:not([hidden])) > strong { visibility: hidden; }
+.challenge-card:fullscreen.round-host .projector-countdown,
+.challenge-card:-webkit-full-screen.round-host .projector-countdown { top: 120px; margin: 0; }
+.challenge-card:fullscreen.round-host .projector-controls,
+.challenge-card:-webkit-full-screen.round-host .projector-controls {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: clamp(16px, 3vh, 36px);
+  transform: translateX(-50%);
+  width: min(620px, 88vw);
+  padding: 12px;
+  border-radius: 16px;
+  background: #102b3ce8;
+}
+.challenge-card:fullscreen.round-host .projector-controls .decision-correct,
+.challenge-card:fullscreen.round-host .projector-controls .decision-wrong,
+.challenge-card:-webkit-full-screen.round-host .projector-controls .decision-correct,
+.challenge-card:-webkit-full-screen.round-host .projector-controls .decision-wrong {
+  min-height: 64px;
+  font-size: clamp(22px, 2.2vw, 32px);
+  font-weight: 800;
+}
+.challenge-card:fullscreen.round-host .projector-queue,
+.challenge-card:-webkit-full-screen.round-host .projector-queue {
+  position: absolute;
+  z-index: 2;
+  right: 20px;
+  top: 76px;
+  width: min(230px, 22vw);
+  background: #153448e8;
+}
+.challenge-card:fullscreen.round-host .projector-extra,
+.challenge-card:fullscreen.round-host .round-exit-area,
+.challenge-card:-webkit-full-screen.round-host .projector-extra,
+.challenge-card:-webkit-full-screen.round-host .round-exit-area { display: none; }
+@media (max-width: 720px) {
+  .challenge-card:fullscreen.round-host .projector-queue,
+  .challenge-card:-webkit-full-screen.round-host .projector-queue { display: none; }
+}
