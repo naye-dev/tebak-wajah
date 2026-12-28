@@ -7,7 +7,7 @@ body:has(#challengeScreen.active .round-host),
 body:has(#challengeScreen.active .round-host) {
   background: #0e2a47;
   color: #fff;
-  height: calc(100dvh - 88px);
+  height: 100dvh;
   min-height: 0;
   overflow: hidden;
 }
@@ -16,7 +16,7 @@ body:has(#challengeScreen.active .round-host) .app-shell {
   flex-direction: column;
   width: 100%;
   max-width: none;
-  height: 100dvh;
+  height: calc(100dvh - 88px);
   min-height: 0;
   padding: 0;
 }
