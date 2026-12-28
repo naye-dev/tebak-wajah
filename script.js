@@ -21,13 +21,11 @@
   const defaults = { roomCode: "MOCHI1", memes: [], memeScenes: {home:true, question:true, reveal:true}, questions: [] };
   let state = loadState();
   let pendingMemeAudioUploads = 0;
-  let player = "", currentIndex = 0, score = 0, correct = 0, wrong = 0, streak = 0;
-  let answered = false;
+  let player = "";
   let audioContext = null, memeAudioPlayer = null, memeAudioId = "", muted = false, manualTheme = false;
-  let localPerformance=0;
   let roundAssetKey="", roundImage="", roundPhaseKey="";
   let roundMeme=null;
-  let startingGame=false, leavingRoom=false, lobbySettingsRoom="", remoteEpoch=0, refreshQueued=false;
+  let startingGame=false, leavingRoom=false, remoteEpoch=0, refreshQueued=false;
   const remote = {role:"",roomCode:"",playerId:"",hostToken:"",memes:null,snapshot:null,pollId:null,busy:false,chatKey:"",reactionKey:"",error:""};
   let sourceImage = null, sourceData = "", crop = {x:90,y:55,w:180,h:180}, dragging = false, resizing = false, dragOffset = {x:0,y:0}, uploadVersion = 0;
   let editingQuestionId=null, editingCropChanged=false;
@@ -144,65 +142,13 @@
     return result;
   }
   function showScreen(name,memeOutcome=null){
-    if(!remote.role&&name!=="game")document.body.classList.remove("oral-mode");
     const target=$(name+"Screen");
     if(!target){console.error("Layar tidak ditemukan:",name);return;}
-    if(name!=="reveal"){stopMemeAudio();}
+    stopMemeAudio();
     document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
     target.classList.add("active");
-    const revealMemes=renderStickers(name,memeOutcome);
-    if(name==="reveal"&&remote.role!=="player"&&revealMemes.length)playMemeAudio(revealMemes[0]);
+    renderStickers(name,memeOutcome);
     window.scrollTo(0,0);
-  }
-  function renderLiveLeaderboard(containerId, participants, ownId, ownName){
-    const container=$(containerId);
-    if(!container)return;
-    container.innerHTML="";
-    const list=Array.isArray(participants)?participants.filter(p=>p&&typeof p.name==="string").map(p=>({
-      id:p.id||p.player_id||"",
-      name:p.name,
-      score:Number(p.score)||0,
-      correct:Number(p.correct)||0,
-    })):[];
-    if(!list.length)return;
-    list.sort((a,b)=>b.score-a.score||b.correct-a.correct||a.name.localeCompare(b.name,"id"));
-
-    const title=document.createElement("p");
-    title.className="live-leaderboard-title";
-    title.textContent="Peringkat sementara";
-    container.append(title);
-
-    const ownIndex=list.findIndex(participant=>
-      ownId&&participant.id===ownId||!ownId&&ownName&&participant.name===ownName
-    );
-    const topList=list.slice(0,5);
-    const appendRow=(participant,index)=>{
-      const row=document.createElement("div");
-      row.className="live-leaderboard-row";
-      const isYou=ownId&&participant.id===ownId||!ownId&&ownName&&participant.name===ownName;
-      if(isYou)row.classList.add("is-you");
-
-      const rank=document.createElement("span");
-      rank.className="live-leaderboard-rank";
-      rank.textContent=String(index+1);
-      const name=document.createElement("span");
-      name.className="live-leaderboard-name";
-      name.textContent=participant.name+(isYou?" (Anda)":"");
-      const score=document.createElement("span");
-      score.className="live-leaderboard-score";
-      score.textContent=participant.score+" poin";
-
-      row.append(rank,name,score);
-      container.append(row);
-    };
-    topList.forEach((participant,index)=>appendRow(participant,index));
-
-    if(ownIndex>=5){
-      const divider=document.createElement("div");
-      divider.className="live-leaderboard-own-divider";
-      container.append(divider);
-      appendRow(list[ownIndex],ownIndex);
-    }
   }
   function makeDefaultQuestions(){
     return [
@@ -527,9 +473,7 @@
       if($("roundError"))$("roundError").textContent=message;
       return;
     }
-    const target=document.querySelector("#lobbyScreen.active")?$("lobbyStatus"):
-      document.querySelector("#gameScreen.active")?$("playerGameStatus"):$("lobbyStatus");
-    target.textContent=message;
+    $("lobbyStatus").textContent=message;
   }
   function renderLobby(snapshot){
     ensureScreen("lobby");
@@ -579,10 +523,7 @@
         remote.reactionKey=key;
       }
     }
-    $("hostLobbyControls").hidden=!isHost||snapshot.status!=="waiting";
     if(isHost){
-      restoreLobbySettings(remote.roomCode);
-      $("tieQuestion").max=String(snapshot.question_count||1);
       const link=new URL(window.location.href);
       link.search="";link.hash="";
       link.searchParams.set("room",remote.roomCode);
@@ -603,26 +544,6 @@
     else if(snapshot.status==="waiting"&&isHost)$("lobbyStatus").textContent="Bagikan kode "+remote.roomCode+" kepada peserta.";
     else $("lobbyStatus").textContent="";
   }
-  const lobbySettingIds=["roundMode","roundCooldown","roundRebuzz","roundAuto","roundDuration","tieQuestion"];
-  function restoreLobbySettings(code){
-    if(lobbySettingsRoom===code)return;
-    lobbySettingsRoom=code;
-    let saved=null;
-    try{saved=JSON.parse(sessionStorage.getItem("frogsLobbySettings:"+code)||"null");}catch(err){}
-    const defaults={roundMode:"hybrid",roundCooldown:true,roundRebuzz:false,roundAuto:false,roundDuration:"15",tieQuestion:""};
-    for(const id of lobbySettingIds){
-      const el=$(id),value=saved&&Object.prototype.hasOwnProperty.call(saved,id)?saved[id]:defaults[id];
-      if(el.type==="checkbox")el.checked=Boolean(value);
-      else el.value=String(value);
-    }
-  }
-  function saveLobbySettings(){
-    if(remote.role!=="host"||!remote.roomCode)return;
-    const values={};
-    for(const id of lobbySettingIds){const el=$(id);values[id]=el.type==="checkbox"?el.checked:el.value;}
-    try{sessionStorage.setItem("frogsLobbySettings:"+remote.roomCode,JSON.stringify(values));}catch(err){}
-  }
-  lobbySettingIds.forEach(id=>$(id).addEventListener("change",saveLobbySettings));
   let lobbyQrUrl=null;
   function renderLobbyQr(url){
     if(url===lobbyQrUrl)return;
@@ -656,7 +577,7 @@
     const effectKey=round.round+":"+round.phase+":"+wrongCount;
     if(effectKey!==roundPhaseKey){
       roundPhaseKey=effectKey;
-      const outcome=round.winner&&["SCORING","ROUND_END"].includes(round.phase)?"correct":wrongCount&&["IMPERSONATE","GUESSING","BUZZ_OPEN"].includes(round.phase)?"wrong":null;
+      const outcome=round.winner&&round.phase==="ROUND_END"?"correct":wrongCount&&round.phase==="BUZZ_OPEN"?"wrong":null;
       roundMeme=outcome&&memeScenes().reveal?pickOutcomeMeme(outcome):null;
       if(roundMeme)playMemeAudio(roundMeme);
     }
@@ -853,16 +774,9 @@
     startingGame=true;buttons.forEach(button=>{button.disabled=true;button.textContent="Memulai…";});
     try{
       if(name==="start"){
-        saveLobbySettings();
-        if(!$("roundDuration").validity.valid||!$("tieQuestion").validity.valid){
-          $("hostLobbyControls").open=true;
-          if(!$("roundDuration").reportValidity())return;
-          $("tieQuestion").reportValidity();return;
-        }
-        await roundRpc("start",{mode:$("roundMode").value,cooldown:$("roundCooldown").checked,
-          rebuzz:$("roundRebuzz").checked,
-          auto:$("roundAuto").checked,duration:Number($("roundDuration").value),
-          ...($("tieQuestion").value?{tieIndex:Number($("tieQuestion").value)-1}:{})});
+        const readiness=await roundRpc("state");
+        if(readiness.version!==2)throw new Error("Jalankan pembaruan frogs-rounds.sql di Supabase, lalu buat room baru.");
+        await roundRpc("start");
       }
 
       if(remote.role){window.FrogsRealtime.notify();await refreshRemote();}
@@ -908,12 +822,7 @@
         await joinRemoteRoom(code,player);
         return;
       }
-      if(code!==state.roomCode.toUpperCase()){
-        $("joinError").textContent="Kode room tidak cocok. Periksa kode dari Host.";
-        sound("wrong");return;
-      }
-      if(!state.questions.length){$("joinError").textContent="Belum ada foto ronde yang tersedia.";return;}
-      startGame();
+      $("joinError").textContent="Multiplayer memerlukan koneksi Supabase. Hubungi Host.";
     }catch(err){
       const message=err.message||"";
       $("joinError").textContent=/room.*(not found|does not exist|invalid)|kode.*(salah|tidak ditemukan|tidak cocok)/i.test(message)
@@ -926,50 +835,6 @@
       updateJoinButton();
     }
   });
-  function startGame(){currentIndex=0;score=0;correct=0;wrong=0;streak=0;$("nextQuestion").hidden=false;$("nextQuestion").disabled=false;$("playAgain").hidden=false;$("backHome").textContent="Kembali ke Home";$("playerNameDisplay").textContent=player;showQuestion();}
-  function showQuestion(){
-    if(currentIndex>=state.questions.length){showResults();return;}
-    showScreen("game");
-    document.body.classList.add("oral-mode");
-    answered=false;const q=state.questions[currentIndex];
-    $("questionNumber").textContent=`RONDE ${currentIndex+1}/${state.questions.length}`;$("scoreDisplay").textContent=score;$("facePartDisplay").textContent="PERAGAAN";$("questionDisplay").textContent=performancePrompts[performanceTypeFor(q.question)];$("croppedFace").src=q.croppedImage;
-    const grid=$("answerGrid");grid.replaceChildren();
-    $("croppedFace").parentElement.hidden=false;
-    $("participantImageNotice").hidden=true;
-    $("handPlayerStatus").textContent="Mode latihan lokal: peragakan gaya target, lalu sebutkan namanya secara lisan.";
-    const reveal=document.createElement("button");reveal.type="button";reveal.className="btn primary full";
-    reveal.textContent="Selesai memperagakan dan menebak";
-    reveal.onclick=()=>{
-      grid.replaceChildren();
-      const instruction=document.createElement("p");instruction.textContent="Host, tentukan hasil tebakan.";grid.append(instruction);
-      for(const correctAnswer of [true,false]){
-        const b=document.createElement("button");b.type="button";b.className="btn secondary";
-        b.textContent=correctAnswer?"Benar":"Salah";
-        b.onclick=()=>{
-          if(!correctAnswer){localPerformance=0;submitAnswer("__incorrect__");return;}
-          grid.replaceChildren();
-          const scoreInput=document.createElement("input");scoreInput.type="number";scoreInput.min="0";scoreInput.max="100";scoreInput.value="0";
-          scoreInput.setAttribute("aria-label","Nilai impersonasi 0 sampai 100");
-          const label=document.createElement("label");label.textContent="Nilai penampilan (0–100)";label.append(scoreInput);
-          const save=document.createElement("button");save.type="button";save.className="btn primary";save.textContent="Simpan nilai dan buka foto";
-          save.onclick=()=>{if(!scoreInput.reportValidity()||!Number.isInteger(Number(scoreInput.value)))return;
-            localPerformance=Number(scoreInput.value);submitAnswer(q.answer);};
-          grid.append(label,save);
-        };
-        grid.append(b);
-      }
-    };
-    grid.append(reveal);
-    renderLiveLeaderboard("gameLeaderboard",[ {id:"local",name:player,score,correct}],"local",player);
-    renderStickers("question");
-  }
-  function submitAnswer(answer){if(answered)return;answered=true;$("answerGrid").querySelectorAll("button").forEach(button=>button.disabled=true);const q=state.questions[currentIndex];const isCorrect=answer===q.answer;let earned=0;if(isCorrect){correct++;streak++;earned=100+localPerformance;score+=earned;sound("correct");}else{wrong++;streak=0;sound("wrong");}
-    $("correctAnswerLine").hidden=!isCorrect;$("correctAnswerDisplay").textContent=isCorrect?q.answer:"";$("fullFace").hidden=!isCorrect;$("fullFace").alt="Foto wajah asli";if(isCorrect)$("fullFace").src=q.fullImage;$("resultStatus").textContent=isCorrect?"BENAR!":"KURANG TEPAT";$("resultStatus").classList.toggle("bad",!isCorrect);$("revealTitle").textContent=isCorrect?"Jawaban kamu tepat!":"Belum tepat, tetap semangat!";$("earnedScore").textContent=earned;$("scoreDisplay").textContent=score;
-    renderLiveLeaderboard("revealLeaderboard",[ {id:"local",name:player,score,correct}],"local",player);
-    showScreen("reveal",isCorrect?"correct":"wrong");
-  }
-  function showResults(){$("resultPlayer").textContent=player;$("finalScore").textContent=score;$("correctCount").textContent=correct;$("wrongCount").textContent=wrong;$("performanceTotal").textContent=Math.max(0,score-correct*100);showScreen("result");}
-  $("nextQuestion").onclick=()=>{currentIndex++;showQuestion();};$("exitGame").onclick=()=>{if(remote.role){leaveRemoteRoom();return;}showScreen("home");$("roomInput").value=state.roomCode;};$("playAgain").onclick=()=>startGame();$("backHome").onclick=()=>{if(remote.role){leaveRemoteRoom();return;}showScreen("home");$("roomInput").value=state.roomCode;};
   $("openHost").onclick=()=>{ $("hostRoomInput").value=hasSupabaseConfig()&&state.roomCode==="MOCHI1"?randomCode():state.roomCode;renderMemes();renderQuestionList();$("memeHome").checked=state.memeScenes.home;$("memeQuestion").checked=state.memeScenes.question;$("memeReveal").checked=state.memeScenes.reveal;showScreen("host");};
   $("randomRoom").onclick=()=>{$("hostRoomInput").value=randomCode();$("roomMessage").textContent="Kode acak dibuat. Klik Simpan Kode untuk mengaktifkannya.";sound("click");};
   async function copyHostRoom(kind){
@@ -1035,18 +900,12 @@
   $("copyLobbyLink").onclick=()=>copyRoomLink($("lobbyShareLink"),$("lobbyStatus"));
   $("themeToggle").onclick=toggleTheme;
   $("soundToggle").onclick=()=>{muted=!muted;if(muted)stopMemeAudio();$("soundToggle").querySelector(".toggle-icon").textContent=muted?"🔇":"🔊";$("soundToggle").querySelector(".toggle-label").textContent=muted?"Suara OFF":"Suara ON";$("soundToggle").setAttribute("aria-label",muted?"Nyalakan suara":"Matikan suara");if(!muted)sound("click");};
-  $("toggleGameLeaderboard").onclick=()=>{
-    const board=$("gameLeaderboard");
-    const open=!board.classList.contains("is-open");
-    board.classList.toggle("is-open",open);
-    $("toggleGameLeaderboard").setAttribute("aria-expanded",String(open));
-  };
   initTheme();
   const requestedRoom=new URLSearchParams(window.location.search).get("room");
   $("roomInput").value=requestedRoom?requestedRoom.toUpperCase():(hasSupabaseConfig()?"":state.roomCode);
   $("demoRoomNote").hidden=hasSupabaseConfig();
   if(!hasSupabaseConfig())$("demoRoomNote").querySelector("strong").textContent=state.roomCode;
-  $("backendNotice").textContent=hasSupabaseConfig()?"Masukkan kode room yang dibagikan Host.":"Multiplayer memerlukan konfigurasi Supabase. Latihan lokal tersedia dengan kode di atas.";
+  $("backendNotice").textContent=hasSupabaseConfig()?"Masukkan kode room yang dibagikan Host.":"Multiplayer memerlukan konfigurasi Supabase.";
   if(!hasSupabaseConfig())$("sharedRoomMessage").textContent="Konfigurasikan URL dan anon key Supabase untuk membuat lobby lintas perangkat.";
   renderStickers("home");renderQuestionList();renderMemes();drawCrop();
   async function restoreHostSession(){

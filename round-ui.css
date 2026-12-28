@@ -691,142 +691,52 @@ body { overflow-x: clip; }
   .lobby-start-bar .btn { width: 100%; }
 }
 
-/* Host round controls */
-.challenge-card.round-host .round-host-turn {
-  border: 1px solid #44748b;
+.projector-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.projector-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 25%); gap: 18px; align-items: start; }
+.projector-stage { min-width: 0; text-align: center; position: relative; }
+.projector-meme { position: absolute; right: 10px; top: 58px; width: min(120px, 24%); max-height: 110px; object-fit: contain; border-radius: 8px; }
+.projector-stage h2 { margin: 4px 0 12px; font-size: clamp(26px, 3vw, 42px); }
+.projector-photo {
+  display: block;
+  width: 100%;
+  height: clamp(230px, 48vh, 560px);
+  object-fit: contain;
+  background: #102b3c;
+  border: 1px solid #477087;
   border-radius: 16px;
-  background: #15394e;
-  padding: clamp(14px, 2vw, 22px);
-  margin-bottom: 18px;
 }
-.challenge-card .round-host-turn h2 { margin: 0 0 8px; font-size: clamp(23px, 2.5vw, 34px); }
-.challenge-card .round-host-turn p { margin: 0 0 10px; }
-.challenge-card .round-host-turn .round-clock { width: fit-content; margin: 8px 0 12px; }
-.challenge-card .round-turn-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
-.challenge-card .round-turn-actions .btn { min-height: 44px; }
-.challenge-card .round-turn-actions .btn.decision-correct {
-  background: #1c8055; border-color: #52c894; color: #fff;
-}
-.challenge-card .round-turn-actions .btn.decision-wrong {
-  background: #b43243; border-color: #fa7983; color: #fff;
-}
-.challenge-card .round-turn-actions .btn.decision-neutral {
-  background: #29465a; border-color: #567589; color: #e3f1fa;
-}
-.challenge-card .round-host-turn .round-secret { margin: 14px 0 0; padding-top: 10px; }
-.challenge-card.round-host .round-image { max-width: 420px; aspect-ratio: 16/10; margin: 10px 0 14px; }
-.round-direction { display: grid; gap: 5px; font-size: 13px; color: var(--board-muted); }
-.round-host-options { margin-top: 14px; }
-.round-host-options summary { cursor: pointer; color: var(--board-muted); }
-.round-host-options .btn { margin: 8px 6px 0 0; }
-.round-exit-area { display: flex; justify-content: flex-end; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--board-line); }
-.challenge-card .round-exit-area .btn { color: #ffb3bb; border-color: #85505b; }
-.challenge-card .round-top .round-sync { margin-left: 0; }
-.challenge-card .round-top .round-sync + .btn { margin-left: 0; }
-.challenge-card.projector-only .round-host-turn,
-.challenge-card.projector-only .round-clue-panel,
-.challenge-card.projector-only .round-host-options,
-.challenge-card.projector-only .round-exit-area,
-.challenge-card.projector-only .round-sync { display: none; }
-.challenge-card.projector-only.round-host .round-image { max-width: none; }
-@media (max-width: 600px) {
-  .challenge-card .round-turn-actions .btn { flex: 1 1 auto; }
-}
-
-/* Host actions and round progress */
-.round-steps {
-  display: flex;
-  gap: 6px;
-  list-style: none;
-  padding: 0;
-  margin: 14px 0 8px;
-  overflow-x: auto;
-}
-.round-steps li {
-  flex: 1 0 auto;
-  padding: 8px 10px;
-  border: 1px solid var(--board-line);
-  border-radius: 8px;
-  color: var(--board-muted);
-  font-size: 14px;
-  font-weight: 650;
-  text-align: center;
-}
-.round-steps .is-current { background: #0877ae; border-color: #4cd1ff; color: #fff; }
-.round-steps .is-done { border-color: #46839d; color: #9dddf5; }
-.challenge-card .round-turn-actions { align-items: stretch; gap: 10px; }
-.challenge-card .round-turn-actions .btn.primary {
-  min-height: 50px;
-  padding: 12px 22px;
-  background: #087dbb;
-  border-color: #48caff;
-  color: #fff;
-  font-size: 17px;
+.projector-countdown, .projector-result {
+  font-size: clamp(18px, 2vw, 26px);
   font-weight: 750;
+  color: #78dbff;
+  margin: 12px 0;
 }
-.challenge-card .round-turn-actions .decision-correct,
-.challenge-card .round-turn-actions .decision-wrong {
-  flex: 1 1 120px;
-  min-height: 48px;
-  font-size: 17px;
-  font-weight: 750;
-}
-.decision-correct::before { content: "✓ "; }
-.decision-wrong::before { content: "✕ "; }
-.challenge-card .round-turn-actions .decision-neutral,
-.challenge-card .round-turn-actions .help-action,
-.challenge-card .round-turn-actions .score-choice {
-  background: transparent;
-  border: 1px solid #64859a;
-  color: #e3f1fa;
-}
-.challenge-card .round-clue-controls { display: flex; flex-wrap: wrap; gap: 6px; }
-.challenge-card .round-clue-controls .btn {
-  min-height: 36px;
-  padding: 6px 10px;
-  font-size: 14px;
-  background: transparent;
-  border: 1px solid #59768b;
-  color: var(--board-ink, #e3f1fa);
-}
-.challenge-card .round-clue-controls .btn[aria-pressed="true"] {
-  background: #17394d;
-  border: 2px solid #42ccff;
+.projector-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-top: 12px; }
+.projector-controls p { flex: 1 0 100%; margin: 0; }
+.challenge-card .projector-controls .btn { min-height: 48px; padding: 10px 20px; font-size: 18px; font-weight: 700; }
+.challenge-card .projector-controls .decision-correct { flex: 1 1 120px; background: #16764e; color: white; border-color: #53c994; }
+.challenge-card .projector-controls .decision-wrong { flex: 1 1 120px; background: #a92e3e; color: white; border-color: #f47c89; }
+.projector-queue { border: 1px solid var(--board-line); border-radius: 14px; padding: 14px; background: #153448; }
+.projector-queue h3 { margin: 0 0 10px; font-size: 19px; }
+.projector-queue .round-list { max-height: 46vh; overflow-y: auto; }
+.projector-queue .round-list-row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.projector-queue small { color: #a9c9da; }
+.projector-notice {
+  padding: 9px 10px;
+  border: 1px solid #4bc8f5;
+  border-radius: 9px;
+  background: #155574;
   color: #fff;
-}
-.round-clue-controls .round-direction { flex: 1 0 100%; }
-.challenge-card .round-host-options .risk-action,
-.challenge-card .round-exit-area .btn {
-  background: transparent;
-  color: #ffb3bb;
-  border-color: #a65a65;
-}
-.round-feedback {
-  position: fixed;
-  z-index: 100;
-  bottom: max(22px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 12px 20px;
-  border-radius: 12px;
-  font-size: 16px;
   font-weight: 700;
-  color: #fff;
-  box-shadow: 0 6px 22px #0004;
-  animation: round-feedback-in 180ms ease-out;
-  pointer-events: none;
+  font-size: 15px;
 }
-.round-feedback.correct { background: #176c48; border: 1px solid #61d69c; }
-.round-feedback.wrong { background: #952d3b; border: 1px solid #ff8793; }
-.round-feedback.click { background: #24485c; border: 1px solid #64859a; }
-@keyframes round-feedback-in {
-  from { opacity: 0; transform: translate(-50%, 8px); }
-  to { opacity: 1; transform: translate(-50%, 0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .round-feedback { animation: none; }
-}
-@media (max-width: 600px) {
-  .round-steps li { padding: 7px 8px; font-size: 13px; }
-  .challenge-card .round-turn-actions .btn.primary { flex: 1 1 100%; }
+.projector-extra { margin-top: 18px; color: var(--board-muted); }
+.projector-extra summary { cursor: pointer; }
+.projector-extra .btn { margin-top: 10px; }
+.projector-player { max-width: 480px; margin: auto; text-align: center; }
+.projector-player .btn { min-height: 52px; margin: 10px 0; font-size: 18px; }
+@media (max-width: 720px) {
+  .projector-layout { grid-template-columns: 1fr; }
+  .projector-queue .round-list { max-height: 180px; }
+  .projector-photo { height: clamp(200px, 38vh, 360px); }
 }

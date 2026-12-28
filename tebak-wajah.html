@@ -221,21 +221,6 @@
             <div id="lobbyReactions" class="lobby-reactions" aria-live="polite"></div>
           </details>
         </div>
-        <details id="hostLobbyControls" class="lobby-host-controls" hidden>
-          <summary>Pengaturan permainan</summary>
-          <div class="lobby-settings-fields">
-          <label for="roundMode">Sistem penilaian</label>
-          <select id="roundMode"><option value="hybrid">Hybrid · tebakan dan bintang</option><option value="binary">Cepat-tepat</option><option value="boss">Nilai atasan</option></select>
-          <label class="lobby-check"><input id="roundCooldown" type="checkbox" checked><span>Pemenang istirahat satu ronde<small>Pemenang tidak ikut mengacung pada ronde berikutnya.</small></span></label>
-          <label class="lobby-check"><input id="roundRebuzz" type="checkbox"><span>Izinkan acung ulang<small>Peserta yang salah boleh mencoba lagi setelah antrean habis.</small></span></label>
-          <label class="lobby-check"><input id="roundAuto" type="checkbox"><span>Buka Acungan Jari otomatis<small>Acungan langsung dibuka saat ronde dimulai.</small></span></label>
-          <label for="roundDuration">Durasi misi (detik)</label>
-          <small>Waktu untuk memperagakan gaya sebelum menebak.</small>
-          <input id="roundDuration" type="number" min="5" max="120" value="15" required>
-          <label for="tieQuestion">Nomor foto untuk tie-breaker (opsional)</label>
-          <input id="tieQuestion" type="number" min="1" placeholder="Foto terakhir">
-          </div>
-        </details>
         <div id="lobbyStartBar" class="lobby-start-bar" hidden>
           <p id="lobbyStartHint" class="helper" role="status">Butuh minimal 1 peserta.</p>
           <button id="startSharedGame" class="btn primary" type="button">Mulai Permainan</button>
@@ -244,51 +229,6 @@
       </div>
     </section>
 
-    <section id="gameScreen" class="screen">
-      <div class="game-header card">
-        <div class="game-meta"><span id="questionNumber">RONDE 1/3</span><strong id="playerNameDisplay">Pemain</strong><span>⭐ <b id="scoreDisplay">0</b></span><button id="exitGame" class="exit-btn" type="button" aria-label="Keluar">×</button></div>
-      </div>
-      <button id="toggleGameLeaderboard" class="leaderboard-toggle" type="button" aria-expanded="false" aria-controls="gameLeaderboard">🏆 Peringkat</button>
-      <div class="question-card card">
-        <div class="question-top"><span id="facePartDisplay" class="part-badge">BAGIAN MATA</span></div>
-        <h2 id="questionDisplay">Siapa pemilik potongan wajah ini?</h2>
-        <div class="face-image-wrap"><img id="croppedFace" alt="Potongan wajah untuk ditebak"></div>
-        <p id="participantImageNotice" class="helper" hidden>Lihat potongan foto di layar Host.</p>
-      </div>
-      <div id="answerGrid" class="local-round-actions"></div>
-      <p id="handPlayerStatus" class="helper" role="status"></p>
-      <div id="gameLeaderboard" class="live-leaderboard" aria-label="Peringkat sementara"></div>
-      <p id="playerGameStatus" class="helper" role="status"></p>
-    </section>
-
-    <section id="revealScreen" class="screen">
-      <div class="card reveal-card">
-        <div id="resultStatus" class="result-status">BENAR!</div>
-        <h2 id="revealTitle">Jawaban kamu tepat!</h2>
-        <p id="correctAnswerLine" class="correct-line">Jawaban benar: <strong id="correctAnswerDisplay"></strong></p>
-        <div class="reveal-photo-wrap">
-          <img id="fullFace" alt="Foto wajah asli">
-        </div>
-        <div class="reveal-score">+<strong id="earnedScore">0</strong> poin</div>
-        <div id="revealLeaderboard" class="live-leaderboard" aria-label="Peringkat sementara"></div>
-        <button id="nextQuestion" class="btn primary full" type="button">Ronde Berikutnya</button>
-      </div>
-    </section>
-
-    <section id="resultScreen" class="screen">
-      <div class="card result-card">
-        <div class="eyebrow">🏆 PERMAINAN SELESAI</div>
-        <h1>Kerja bagus,<br><span id="resultPlayer">Pemain</span>!</h1>
-        <div class="final-score"><strong id="finalScore">0</strong><span>POIN</span></div>
-        <div class="stats-grid">
-          <div><strong id="correctCount">0</strong><span>Benar</span></div>
-          <div><strong id="wrongCount">0</strong><span>Salah</span></div>
-          <div><strong id="performanceTotal">0</strong><span>Poin gaya</span></div>
-        </div>
-        <button id="playAgain" class="btn primary full" type="button">Main Lagi</button>
-        <button id="backHome" class="btn secondary full" type="button">Kembali ke Home</button>
-      </div>
-    </section>
     <section id="challengeScreen" class="screen">
       <p id="roundConnection" class="helper" role="status">Menghubungkan...</p>
       <div class="card challenge-card" id="challengeContent"></div>

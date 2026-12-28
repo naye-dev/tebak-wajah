@@ -74,27 +74,33 @@ async function checkFlow() {
   const check = (label, ok) => { checks.push({label, ok:Boolean(ok)}); if (!ok) throw new Error(label); };
   try {
     await seed(code);
-    let s = await round(code,"start",null,true,{mode:"hybrid",auto:true,cooldown:false});
+    let s = await round(code,"start",null,true);
     check("20 peserta berada di board", s.board.length === 20);
+    check("Persiapan lima detik sebelum acungan",s.phase==="PREPARE"&&s.deadline>s.serverMs);
+    const expire=async()=>{
+      await db.query("update public.frogs_rounds set state=jsonb_set(state,'{deadline}',to_jsonb(0::bigint)) where room_code=$1",[code]);
+      return round(code,"advance",null,true);
+    };
+    s=await expire();
     for (const p of players) await round(code,"buzz",p.id);
     s = await round(code,"state",null,true);
     check("20 acungan masuk sesuai antrean", s.queue.length === 20 && s.queue.every((q,i)=>q.name===players[i].name));
     for (let i=0;i<19;i++) {
-      await round(code,"guess",null,true);
+      await round(code,"call",null,true);
       s = await round(code,"wrong",null,true);
-      if (s.active !== i+1 || s.phase !== "IMPERSONATE") throw new Error("Antrean gagal berpindah.");
+      if (s.active !== -1 || s.phase !== "BUZZ_OPEN") throw new Error("Antrean gagal berpindah.");
     }
+    s=await round(code,"call",null,true);
     check("19 jawaban salah berpindah ke peserta berikutnya", s.active === 19);
-    await round(code,"guess",null,true);
     s = await round(code,"correct",null,true);
-    check("Foto lengkap dan penilaian terbuka", s.stage === "full" && s.phase === "SCORING");
-    s = await round(code,"award",null,true,{points:80});
-    check("Skor hybrid 180 poin", s.board[0].score === 180 && s.board[0].name === players[19].name);
-    await round(code,"next",null,true);
+    check("Foto lengkap dan hitung mundur hasil", s.stage === "full" && s.phase === "ROUND_END" && s.deadline>s.serverMs);
+    check("Skor 100 poin", s.board[0].score === 100 && s.board[0].name === players[19].name);
+    s=await expire();
+    check("Ronde berikutnya otomatis",s.phase==="PREPARE"&&s.round===1);
     // Finish the remaining rounds without a winner for this test.
     for (let i=0;i<2;i++) {
       await round(code,"abandon",null,true);
-      s = await round(code,"next",null,true);
+      s = await expire();
     }
     check("Permainan selesai", s.phase === "FINISHED");
     return {passed:true, checks};
