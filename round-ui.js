@@ -5,13 +5,18 @@
   let seenReaction = 0;
   let projectorOnly = false;
   const missions = [
-    "Tirukan gaya briefing atau sapaan kerja sehari-hari.",
+    "Peragakan gaya khas rekan ini, lalu tebak namanya.",
     "Tirukan jargon kerja yang sering diucapkan dengan ramah.",
     "Peragakan cara membuka rapat dengan gaya target.",
     "Tirukan ekspresi saat menerima kabar proyek berhasil.",
     "Peragakan gaya menjelaskan ide kepada tim.",
     "Tirukan versi paling heboh dari sapaan target."
   ];
+  function performanceInstruction(s){
+    if(!s.prompt && typeof s.question==="string" && s.question.startsWith("Peragakan gaya "))
+      return s.question;
+    return missions[s.prompt]||missions[0];
+  }
   function node(tag, text, cls) {
     const el = document.createElement(tag);
     if (text !== undefined) el.textContent = text;
@@ -35,7 +40,7 @@
     deadline = s.deadline;
     remaining = s.remaining;
     const key = JSON.stringify([s.phase,s.round,s.stage,s.focus,s.tiles,s.queue,s.active,
-      s.prompt,s.winner,s.board,s.you,s.canUndo,s.tie,s.tieWinner,s.config,s.imageKey,Boolean(api.image)]);
+      s.prompt,s.question,s.winner,s.board,s.you,s.canUndo,s.tie,s.tieWinner,s.config,s.imageKey,Boolean(api.image)]);
     if (key === signature && root.childElementCount) { tick(); return; }
     signature = key;
     const focused = document.activeElement;
@@ -147,12 +152,12 @@
         if(s.phase==="CLUE_READY") main.append(action("Buka Buzzer","open",{},"primary"));
         if(s.phase==="IMPERSONATE"){
           main.append(node("h3","Peragakan: "+(s.queue[s.active]?.name||"")),
-            node("p",missions[s.prompt]||missions[0]),node("p","Tirukan gaya target dengan sopan, lalu sebutkan nama target."));
+            node("p",performanceInstruction(s)),node("p","Peragakan dengan sopan."));
           const clock=node("strong","","round-clock");clock.id="roundClock";main.append(clock);
           const controls=node("div",undefined,"round-actions");
           for(const [label,command] of [["Mulai timer","start"],["Jeda","pause"],["Ulang timer","reset"]])
             controls.append(action(label,"timer",{command}));
-          controls.append(action("Ganti misi","reroll"),action("Selesai memperagakan · lanjut menebak","guess",{},"primary"));
+          controls.append(action("Ganti arahan","reroll"),action("Selesai memperagakan · lanjut menebak","guess",{},"primary"));
           main.append(controls);
         }
         if(s.phase==="GUESSING"){
@@ -201,7 +206,7 @@
         main.append(node("h3","Jawaban: "+(s.answer||"")),node("p","Pemenang: "+(s.winner||"Tidak ada")));
         if(api.image && s.stage==="full"){const img=node("img");img.src=api.image;img.alt="Foto target";img.className="round-full-image";main.append(img);}
       }
-      if(s.phase==="IMPERSONATE")main.append(node("p",missions[s.prompt]||missions[0]));
+      if(s.phase==="IMPERSONATE")main.append(node("p",performanceInstruction(s)));
       main.append(node("p","Skor: "+(own.score||0)));
     }
     function appendRanking() {

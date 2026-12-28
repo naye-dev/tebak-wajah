@@ -7,6 +7,17 @@
   const MAX_MEME_AUDIO_BYTES = 250 * 1024;
   const MAX_MEME_AUDIO_SECONDS = 8;
   const MAX_SHARED_MEME_BYTES = 5000000;
+  const performancePrompts = {
+    bebas:"Peragakan gaya khas rekan ini, lalu tebak namanya.",
+    sapaan:"Peragakan gaya rekan ini saat menyapa, lalu tebak namanya.",
+    briefing:"Peragakan gaya rekan ini saat membuka briefing, lalu tebak namanya.",
+    ide:"Peragakan gaya rekan ini saat menjelaskan ide, lalu tebak namanya.",
+    ekspresi:"Peragakan gaya rekan ini saat menerima kabar gembira, lalu tebak namanya.",
+    jargon:"Peragakan gaya rekan ini saat mengucapkan ucapan khasnya, lalu tebak namanya."
+  };
+  function performanceTypeFor(question){
+    return Object.keys(performancePrompts).find(key=>performancePrompts[key]===question)||"bebas";
+  }
   const defaults = { roomCode: "MOCHI1", memes: [], memeScenes: {home:true, question:true, reveal:true}, questions: [] };
   let state = loadState();
   let pendingMemeAudioUploads = 0;
@@ -195,9 +206,9 @@
   }
   function makeDefaultQuestions(){
     return [
-      {id:"demo1",question:"Kumis tebal ini milik siapa?",part:"BAGIAN MULUT",answer:"Budi Kumis",fullImage:cartoon("budi"),croppedImage:cartoonCrop("budi")},
-      {id:"demo2",question:"Senyum dengan gingsul ini milik siapa?",part:"BAGIAN GIGI",answer:"Siti Gingsul",fullImage:cartoon("siti"),croppedImage:cartoonCrop("siti")},
-      {id:"demo3",question:"Kacamata bulat ini milik siapa?",part:"BAGIAN MATA",answer:"Ucup Kacamata",fullImage:cartoon("ucup"),croppedImage:cartoonCrop("ucup")}
+      {id:"demo1",question:performancePrompts.bebas,part:"PERAGAAN",answer:"Budi Kumis",fullImage:cartoon("budi"),croppedImage:cartoonCrop("budi")},
+      {id:"demo2",question:performancePrompts.sapaan,part:"PERAGAAN",answer:"Siti Gingsul",fullImage:cartoon("siti"),croppedImage:cartoonCrop("siti")},
+      {id:"demo3",question:performancePrompts.ide,part:"PERAGAAN",answer:"Ucup Kacamata",fullImage:cartoon("ucup"),croppedImage:cartoonCrop("ucup")}
     ];
   }
   function drawCartoon(kind){
@@ -381,7 +392,7 @@
   }
   function beginQuestionEdit(q){
     resetQuestionEditor();editingQuestionId=q.id;
-    $("questionText").value=q.question;$("facePart").value=q.part;
+    $("performanceType").value=performanceTypeFor(q.question);
     $("correctAnswer").value=q.answer;$("targetDivision").value=q.division||"";
     $("cancelQuestionEdit").hidden=false;saveQuestionButton.textContent="Simpan Perubahan";
     $("hostMessage").textContent="Mengedit foto ronde. Geser crop atau pilih foto pengganti.";
@@ -406,8 +417,8 @@
       const row=document.createElement("div");row.className="saved-question";
       const img=document.createElement("img");img.src=q.croppedImage;img.alt="";
       const info=document.createElement("div");
-      const strong=document.createElement("strong");strong.textContent=q.question;
-      const small=document.createElement("small");small.textContent=q.part+" · "+q.answer;
+      const strong=document.createElement("strong");strong.textContent=q.answer;
+      const small=document.createElement("small");small.textContent=performancePrompts[performanceTypeFor(q.question)];
       info.append(strong,small);
       const actions=document.createElement("div");actions.className="question-actions";
       const action=(label,handler,disabled=false)=>{const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.disabled=disabled;b.onclick=handler;actions.append(b);return b;};
@@ -921,7 +932,7 @@
     showScreen("game");
     document.body.classList.add("oral-mode");
     answered=false;const q=state.questions[currentIndex];
-    $("questionNumber").textContent=`SOAL ${currentIndex+1}/${state.questions.length}`;$("scoreDisplay").textContent=score;$("facePartDisplay").textContent=q.part;$("questionDisplay").textContent=q.question;$("croppedFace").src=q.croppedImage;
+    $("questionNumber").textContent=`RONDE ${currentIndex+1}/${state.questions.length}`;$("scoreDisplay").textContent=score;$("facePartDisplay").textContent="PERAGAAN";$("questionDisplay").textContent=performancePrompts[performanceTypeFor(q.question)];$("croppedFace").src=q.croppedImage;
     const grid=$("answerGrid");grid.replaceChildren();
     $("croppedFace").parentElement.hidden=false;
     $("participantImageNotice").hidden=true;
@@ -983,7 +994,7 @@
     if(!sourceImage||!sourceData){$("hostMessage").textContent="Upload foto wajah terlebih dahulu.";return;}
     const bounds=imageLayout(), normalized={x:(crop.x-bounds.x)/bounds.w,y:(crop.y-bounds.y)/bounds.h,w:crop.w/bounds.w,h:crop.h/bounds.h};
     const index=state.questions.findIndex(item=>item.id===editingQuestionId), previous=index>=0?state.questions[index]:null;
-    const q={id:previous?previous.id:createId(),question:$("questionText").value.trim(),part:$("facePart").value.trim().toUpperCase(),answer:$("correctAnswer").value.trim(),division:$("targetDivision").value.trim(),fullImage:sourceData,crop:previous&&!editingCropChanged?previous.crop:normalized,croppedImage:previous&&!editingCropChanged?previous.croppedImage:previewCanvas.toDataURL("image/jpeg",.78)};
+    const q={id:previous?previous.id:createId(),question:performancePrompts[$("performanceType").value]||performancePrompts.bebas,part:"PERAGAAN",answer:$("correctAnswer").value.trim(),division:$("targetDivision").value.trim(),fullImage:sourceData,crop:previous&&!editingCropChanged?previous.crop:normalized,croppedImage:previous&&!editingCropChanged?previous.croppedImage:previewCanvas.toDataURL("image/jpeg",.78)};
     if(!q.answer){$("hostMessage").textContent="Isi nama target terlebih dahulu.";return;}
     if(previous)state.questions[index]=q;else state.questions.push(q);
     if(persist($("hostMessage"))){$("hostMessage").textContent=previous?"Perubahan foto ronde disimpan.":"Foto ronde berhasil disimpan.";resetQuestionEditor();renderQuestionList();sound("correct");}

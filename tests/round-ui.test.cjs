@@ -44,6 +44,16 @@ test("performance precedes guessing and scoring",async()=>{
   assert.ok(buttons(root).some(b=>b.textContent.includes("bintang")));
   ui.stop();
 });
+test("performance instructions use the selected style and ignore legacy face clues",()=>{
+  const {ui,root}=setup(), api={act(){},leave(){}};
+  const text=el=>[el.textContent||"",...el.children.map(text)].join(" ");
+  ui.render({...base(),phase:"IMPERSONATE",question:"Peragakan gaya rekan ini saat menyapa, lalu tebak namanya."},api);
+  assert.match(text(root),/saat menyapa/);
+  ui.render({...base(),phase:"IMPERSONATE",question:"Kacamata bulat ini milik siapa?"},api);
+  assert.doesNotMatch(text(root),/Kacamata bulat/);
+  assert.match(text(root),/Peragakan gaya khas/);
+  ui.stop();
+});
 test("participant buzzer sends a server action and locks in cooldown",async()=>{
   const {ui,root}=setup(), calls=[], api={act:async a=>calls.push(a),leave(){}};
   ui.render({...base(),host:false,phase:"BUZZ_OPEN",you:{eligible:true}},api);

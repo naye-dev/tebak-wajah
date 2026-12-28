@@ -95,14 +95,23 @@
               </div>
             </div>
             <form id="questionForm" class="question-form">
-              <label for="questionText">Petunjuk ronde</label>
-              <input id="questionText" placeholder="Contoh: Kacamata bulat ini milik siapa?" required>
-              <label for="facePart">Label bagian wajah</label>
-              <input id="facePart" placeholder="Contoh: Bagian Mata" required>
-              <label for="correctAnswer">Nama target</label>
-              <input id="correctAnswer" placeholder="Nama orang" required>
-              <label for="targetDivision">Divisi target</label>
-              <input id="targetDivision" placeholder="Contoh: Engineering">
+              <label for="correctAnswer">Nama rekan di foto</label>
+              <input id="correctAnswer" placeholder="Nama yang harus ditebak" maxlength="80" required>
+              <label for="performanceType">Jenis peragaan</label>
+              <select id="performanceType">
+                <option value="bebas">Gaya khas bebas</option>
+                <option value="sapaan">Cara menyapa</option>
+                <option value="briefing">Membuka briefing</option>
+                <option value="ide">Menjelaskan ide</option>
+                <option value="ekspresi">Ekspresi saat senang</option>
+                <option value="jargon">Ucapan khas</option>
+              </select>
+              <p class="helper">Peserta memperagakan gaya rekan yang dikenali dari foto, lalu menebak namanya.</p>
+              <details class="round-extra">
+                <summary>Info tambahan</summary>
+                <label for="targetDivision">Divisi (opsional)</label>
+                <input id="targetDivision" placeholder="Ditampilkan setelah jawaban benar" maxlength="80">
+              </details>
               <p class="helper">Peserta memperagakan gaya target, lalu menebak namanya. Host menilai setelah jawaban benar.</p>
               <button class="btn primary full" type="submit" disabled>Simpan Foto Ronde</button>
               <button class="btn ghost" id="cancelQuestionEdit" type="button" hidden>Batal Edit</button>
