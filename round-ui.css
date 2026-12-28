@@ -740,3 +740,116 @@ body { overflow-x: clip; }
   .projector-queue .round-list { max-height: 180px; }
   .projector-photo { height: clamp(200px, 38vh, 360px); }
 }
+
+/* Projector presentation and Host decisions */
+.projector-meta { align-items: center; gap: 8px; }
+.challenge-card .projector-fullscreen {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid #5f879d;
+  border-radius: 10px;
+  background: #183e55;
+  color: #c9eaff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.projector-layout { gap: clamp(14px, 2vw, 28px); }
+.round-host .projector-stage {
+  background: #102b3c;
+  color: #e9f5fc;
+  border: 1px solid #385c70;
+  border-radius: 18px;
+  padding: clamp(12px, 1.5vw, 22px);
+}
+.projector-stage h2 { font-weight: 800; letter-spacing: -.025em; }
+.projector-turn {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+}
+.projector-turn-label { color: #b0d0e1; font-size: 15px; font-weight: 600; }
+.projector-turn-name { color: #8be3ff; font-size: clamp(25px, 3vw, 42px); font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; }
+.projector-photo-wrap { position: relative; overflow: hidden; border-radius: 16px; }
+.projector-photo { height: clamp(220px, 43vh, 520px); }
+.projector-turn-popup {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max-content;
+  transform: translate(-50%, -50%);
+  max-width: calc(100% - 24px);
+  padding: 9px 16px;
+  border: 1px solid #65d8ff;
+  border-radius: 999px;
+  background: #123f59f2;
+  color: #fff;
+  font-size: clamp(14px, 1.5vw, 20px);
+  font-weight: 750;
+  line-height: 1.3;
+  box-shadow: 0 5px 16px #0004;
+  pointer-events: none;
+}
+.projector-turn-popup[hidden] { display: none; }
+.projector-turn-popup:not([hidden]) { animation: projector-appear 180ms ease-out; }
+@keyframes projector-appear {
+  from { opacity: 0; transform: translate(-50%, calc(-50% - 5px)); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+.projector-instruction { color: #d0e4ef; font-size: clamp(15px, 1.4vw, 19px); font-weight: 550; }
+.challenge-card .projector-controls { gap: 12px; margin-top: 14px; }
+.challenge-card .projector-controls .decision-correct,
+.challenge-card .projector-controls .decision-wrong {
+  flex: 1 1 130px;
+  min-height: 60px;
+  padding: 14px 20px;
+  border: 1px solid;
+  border-radius: 12px;
+  font-size: clamp(19px, 1.8vw, 25px);
+  font-weight: 800;
+  letter-spacing: .01em;
+  line-height: 1.15;
+  transition: background-color .15s, transform .12s, box-shadow .15s;
+}
+.challenge-card .projector-controls .decision-correct { background: #147a51; border-color: #57d49b; color: #fff; }
+.challenge-card .projector-controls .decision-wrong { background: #aa3040; border-color: #ff8592; color: #fff; }
+.challenge-card .projector-controls .decision-correct:hover:not(:disabled) { background: #116841; }
+.challenge-card .projector-controls .decision-wrong:hover:not(:disabled) { background: #902534; }
+.projector-controls .btn:active:not(:disabled) { transform: scale(.98); }
+.projector-controls .btn:focus-visible, .projector-fullscreen:focus-visible { outline: 3px solid #80dcff; outline-offset: 3px; }
+.challenge-card:fullscreen, .challenge-card:-webkit-full-screen {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background: #102b3c;
+  color: #e9f5fc;
+  padding: clamp(16px, 2.5vh, 32px) clamp(20px, 4vw, 72px);
+}
+.challenge-card:fullscreen .projector-photo,
+.challenge-card:-webkit-full-screen .projector-photo { height: clamp(220px, 53vh, 760px); }
+.challenge-card .round-exit-area { justify-content: flex-end; margin-top: 16px; padding-top: 10px; }
+.challenge-card .round-exit-area .btn { color: #ffb6be; background: transparent; border-color: #96545e; }
+@media (max-width: 720px) {
+  .challenge-card .projector-fullscreen { margin-left: 0; }
+  .projector-photo { height: clamp(200px, 36vh, 360px); }
+  .challenge-card .projector-controls .decision-correct,
+  .challenge-card .projector-controls .decision-wrong { min-height: 54px; padding: 10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .projector-turn-popup:not([hidden]) { animation: none; }
+  .challenge-card .projector-controls .btn { transition: none; }
+}
+@media (max-height: 850px) {
+  .challenge-card .projector-photo { height: clamp(160px, calc(100dvh - 490px), 43vh); }
+}
+.challenge-card:fullscreen .projector-photo,
+.challenge-card:-webkit-full-screen .projector-photo { height: clamp(180px, 47vh, 680px); }

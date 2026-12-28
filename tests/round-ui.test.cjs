@@ -5,7 +5,7 @@ const vm=require("node:vm");
 const source=fs.readFileSync(require("node:path").join(__dirname,"../round-ui.js"),"utf8");
 function setup(){
   class Element{
-    constructor(tag){this.tag=tag;this.children=[];this.style={};this.classList={toggle(){}};}
+    constructor(tag){this.tag=tag;this.children=[];this.style={};this.dataset={};this.classList={toggle(){}};}
     append(...els){this.children.push(...els);}
     replaceChildren(...els){this.children=els;}
     setAttribute(){}

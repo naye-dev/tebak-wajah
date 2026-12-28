@@ -2,6 +2,17 @@
   "use strict";
   let signature="", timer=null, current=null, offset=0, advancing=false, nextAttempt=0, busy=false;
   let queueKey="",queueCount=0,noticeUntil=0,noticeName="";
+  let activeKey="",activeUntil=0,decisionLockUntil=0;
+  function fullscreenElement(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
+  function syncFullscreen(){
+    const control=document.getElementById("projectorFullscreen");
+    if(!control)return;
+    const enabled=Boolean(fullscreenElement());
+    control.textContent=enabled?"Keluar layar penuh":"Layar penuh";
+    control.setAttribute("aria-pressed",String(enabled));
+  }
+  document.addEventListener?.("fullscreenchange",syncFullscreen);
+  document.addEventListener?.("webkitfullscreenchange",syncFullscreen);
   function node(tag,text,cls){
     const el=document.createElement(tag);
     if(text!==undefined)el.textContent=text;
@@ -18,6 +29,9 @@
       noticeName=s.queue[s.queue.length-1].name;noticeUntil=Date.now()+3500;
     }
     queueCount=s.queue.length;
+    const active=s.host&&s.phase==="IMPERSONATE"?s.queue[s.active]:null;
+    const nextActive=active?roundKey+":"+s.active+":"+active.name:"";
+    if(nextActive!==activeKey){activeKey=nextActive;activeUntil=active?Date.now()+3200:0;}
     const key=JSON.stringify([s.phase,s.round,s.total,s.stage,s.queue,s.active,s.winner,
       s.answer,s.division,s.board,s.you,s.deadline,s.tie,s.tieWinner,s.imageKey,Boolean(api.image)]);
     if(key===signature&&root.childElementCount){tick();return;}
@@ -29,14 +43,38 @@
     const labels={PREPARE:"Siap menebak",BUZZ_OPEN:"Acungkan jari",IMPERSONATE:"Peragaan dan tebakan",
       ROUND_END:"Jawaban terungkap",FINISHED:"Permainan selesai"};
     meta.append(node("span",labels[s.phase]||s.phase,"round-chip"));
+    if(s.host){
+      const full=node("button",fullscreenElement()?"Keluar layar penuh":"Layar penuh","btn projector-fullscreen");
+      full.id="projectorFullscreen";full.type="button";
+      full.setAttribute("aria-pressed",String(Boolean(fullscreenElement())));
+      full.onclick=async()=>{
+        const target=document.getElementById("challengeContent");
+        try{
+          if(fullscreenElement())await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+          else {
+            const request=target.requestFullscreen||target.webkitRequestFullscreen;
+            if(!request)throw new Error("Layar penuh tidak tersedia di browser ini.");
+            await request.call(target);
+          }
+          syncFullscreen();
+        }catch(e){
+          const message=document.getElementById("roundError");
+          if(message)message.textContent="Layar penuh tidak dapat dibuka di browser ini.";
+        }
+      };
+      meta.append(full);
+    }
     root.append(meta);
     function button(label,action,cls,confirmText){
       const b=node("button",label,"btn "+cls);b.type="button";
       b.onclick=async()=>{
-        if(busy||confirmText&&!confirm(confirmText))return;
+        const decision=action==="correct"||action==="wrong";
+        if(busy||decision&&Date.now()<decisionLockUntil||confirmText&&!confirm(confirmText))return;
+        if(decision)decisionLockUntil=Date.now()+700;
         busy=true;b.disabled=true;error.textContent="";
         try{await api.act(action);}finally{busy=false;b.disabled=false;}
       };
+      if(cls.startsWith("decision-"))b.dataset.decision="true";
       return b;
     }
     const error=node("p","","error-message");error.id="roundError";error.setAttribute("role","alert");
@@ -50,10 +88,20 @@
       const layout=node("div",undefined,"projector-layout");
       const stage=node("section",undefined,"projector-stage");
       stage.append(node("h2",s.phase==="ROUND_END"?(s.answer||"Foto lengkap"):"Tebak Wajah"));
+      if(active){
+        const turn=node("div",undefined,"projector-turn");
+        turn.append(node("span","Giliran peserta","projector-turn-label"),node("strong",active.name,"projector-turn-name"));
+        const popup=node("div",active.name+" mengacungkan jari","projector-turn-popup");
+        popup.id="projectorTurnPopup";popup.setAttribute("role","status");
+        popup.setAttribute("aria-live","polite");popup.hidden=Date.now()>=activeUntil;turn.append(popup);
+        stage.append(turn);
+      }
+      const photo=node("div",undefined,"projector-photo-wrap");
       if(api.image){
         const img=node("img");img.src=api.image;img.alt=s.stage==="full"?"Foto lengkap":"Foto petunjuk";
-        img.className="projector-photo";stage.append(img);
-      }else stage.append(node("p","Memuat foto…"));
+        img.className="projector-photo";photo.append(img);
+      }else photo.append(node("p","Memuat foto…"));
+      stage.append(photo);
       if(api.meme?.data){
         const meme=node("img",undefined,"projector-meme");meme.src=api.meme.data;meme.alt="Meme ronde";
         stage.append(meme);
@@ -67,7 +115,7 @@
         controls.append(node("p",s.queue.some(p=>p.status==="pending")
           ?"Menyiapkan giliran peserta…":"Menunggu peserta mengacungkan jari."));
       }else if(s.phase==="IMPERSONATE"){
-        controls.append(node("p","Giliran "+(s.queue[s.active]?.name||"peserta")+" · minta peragaan dan tebakan secara lisan."));
+        controls.append(node("p","Minta peserta memperagakan gaya, lalu menebak namanya.","projector-instruction"));
         controls.append(button("Benar","correct","decision-correct"),button("Salah","wrong","decision-wrong"));
       }else if(s.phase==="ROUND_END"){
         controls.append(node("p",s.winner?s.winner+" · +100 poin":"Ronde dilewati.","projector-result"));
@@ -76,9 +124,6 @@
       const side=node("aside",undefined,"projector-queue");
       side.setAttribute("aria-label","Antrean acungan");
       side.append(node("h3","Acungan jari"));
-      const notice=node("p",noticeUntil>Date.now()?noticeName+" mengacungkan jari":"", "projector-notice");
-      notice.id="projectorNotice";notice.setAttribute("role","status");notice.setAttribute("aria-live","polite");
-      notice.hidden=noticeUntil<=Date.now();side.append(notice);
       const list=node("ol",undefined,"round-list");
       const status={pending:"Menunggu",active:"Sedang tampil",wrong:"Salah",won:"Benar"};
       for(const p of s.queue){
@@ -115,6 +160,9 @@
     if(!current)return;
     const notice=document.getElementById("projectorNotice");
     if(notice&&Date.now()>=noticeUntil)notice.hidden=true;
+    const popup=document.getElementById("projectorTurnPopup");
+    if(popup&&Date.now()>=activeUntil)popup.hidden=true;
+    if(!busy)document.querySelectorAll?.("[data-decision]").forEach(b=>{b.disabled=Date.now()<decisionLockUntil;});
     const {s,api}=current;
     // Room versi 2 memerlukan aksi call. Jalankan otomatis tanpa klik Host.
     if(s.host&&s.version===2&&s.phase==="BUZZ_OPEN"&&s.queue.some(p=>p.status==="pending")
@@ -134,6 +182,7 @@
   function stop(){
     clearInterval(timer);timer=null;signature="";current=null;advancing=false;nextAttempt=0;
     queueKey="";queueCount=0;noticeUntil=0;noticeName="";
+    activeKey="";activeUntil=0;decisionLockUntil=0;
   }
   window.FrogsRoundUI={render,stop};
 })();
