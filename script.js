@@ -518,8 +518,17 @@
   }
   function renderLobby(snapshot){
     ensureScreen("lobby");
+    const isHost=remote.role==="host";
+    const lobby=$("lobbyScreen"),chatPanel=$("lobbyChatPanel");
+    if(lobby.dataset.role!==remote.role){
+      lobby.dataset.role=remote.role;
+      chatPanel.open=!isHost;
+    }
+    lobby.classList.toggle("is-host-lobby",isHost);
+    $("hostLobbyHero").hidden=!isHost;
+    $("lobbyStartBar").hidden=!isHost||snapshot.status!=="waiting";
     $("lobbyRoomCode").textContent=remote.roomCode;
-    $("lobbyHeading").textContent=snapshot.status==="waiting"?"Menunggu Host memulai...":"Permainan sedang berjalan";
+    $("lobbyHeading").textContent=snapshot.status==="waiting"?(isHost?(snapshot.participants.length?"Lobby siap dimulai":"Menunggu peserta bergabung..."):"Menunggu Host memulai..."):"Permainan sedang berjalan";
     $("participantCount").textContent=snapshot.participants.length;
     const list=$("participantList");list.innerHTML="";
     if(!snapshot.participants.length){const empty=document.createElement("p");empty.className="helper";empty.textContent="Belum ada peserta. Bagikan kode room untuk mengundang pemain.";list.append(empty);}
@@ -555,13 +564,16 @@
         remote.reactionKey=key;
       }
     }
-    const isHost=remote.role==="host";
     $("hostLobbyControls").hidden=!isHost;
     if(isHost){
       const link=new URL(window.location.href);
+      link.search="";link.hash="";
       link.searchParams.set("room",remote.roomCode);
       $("lobbyShareLink").value=link.protocol==="file:"?"":link.href;
+      $("hostLobbyCode").textContent=remote.roomCode;
       $("copyLobbyLink").disabled=link.protocol==="file:";
+      renderLobbyQr($("lobbyShareLink").value);
+      $("lobbyStartHint").textContent=snapshot.participants.length?`${snapshot.participants.length} peserta siap bermain.`:"Butuh minimal 1 peserta.";
     }
     $("chatForm").hidden=isHost;
     document.querySelector(".reaction-row").hidden=isHost;
@@ -573,6 +585,24 @@
     else if(snapshot.status==="closed")$("lobbyStatus").textContent="Room ini telah ditutup oleh Host.";
     else if(snapshot.status==="waiting"&&isHost)$("lobbyStatus").textContent="Bagikan kode "+remote.roomCode+" kepada peserta.";
     else $("lobbyStatus").textContent="";
+  }
+  let lobbyQrUrl=null;
+  function renderLobbyQr(url){
+    if(url===lobbyQrUrl)return;
+    lobbyQrUrl=url;
+    const canvas=$("lobbyQr"),status=$("lobbyQrStatus"),ctx=canvas.getContext("2d");
+    try{
+      if(!url||typeof qrcode!=="function"||!ctx)throw new Error("QR tidak tersedia");
+      const code=qrcode(0,"M");code.addData(url);code.make();
+      const count=code.getModuleCount(),quiet=4,scale=Math.floor(200/(count+quiet*2));
+      if(scale<1)throw new Error("Tautan terlalu panjang");
+      canvas.width=canvas.height=(count+quiet*2)*scale;
+      ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle="#111";
+      for(let r=0;r<count;r++)for(let c=0;c<count;c++)if(code.isDark(r,c))
+        ctx.fillRect((c+quiet)*scale,(r+quiet)*scale,scale,scale);
+      canvas.hidden=false;status.textContent="Pindai untuk bergabung";
+    }catch(err){canvas.hidden=true;status.textContent="Gunakan kode atau tautan room.";}
   }
   function renderRemote(snapshot){
     renderLobby(snapshot);
@@ -902,7 +932,10 @@
   $("cancelQuestionEdit").onclick=()=>{resetQuestionEditor();$("hostMessage").textContent="Edit dibatalkan.";};
   $("createSharedRoom").onclick=createSharedRoom;
   $("startSharedGame").onclick=()=>hostAction("start");
-  $("leaveRoom").onclick=leaveRemoteRoom;
+  $("leaveRoom").onclick=()=>{
+    const message=remote.role==="host"?"Keluar sebagai Host akan menutup room untuk semua peserta. Lanjutkan?":"Keluar dari room ini?";
+    if(window.confirm(message))leaveRemoteRoom();
+  };
   $("chatForm").addEventListener("submit",async e=>{
     e.preventDefault();const input=$("chatInput"),message=input.value.trim();
     if(!message)return;
@@ -915,9 +948,18 @@
   });
   async function copyRoomLink(link, messageTarget){
     if(!link.value)return;
-    try{await navigator.clipboard.writeText(link.value);messageTarget.textContent="Tautan room berhasil disalin.";}
-    catch(err){link.focus();link.select();messageTarget.textContent="Tautan dipilih. Salin dengan Ctrl+C.";}
+    await copyLobbyText(link.value,messageTarget,"Tautan room");
   }
+  async function copyLobbyText(value,target,label){
+    try{await navigator.clipboard.writeText(value);target.textContent=label+" berhasil disalin.";}
+    catch(err){
+      const field=document.createElement("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";
+      document.body.append(field);field.select();let copied=false;
+      try{copied=document.execCommand("copy");}catch(copyError){}field.remove();
+      target.textContent=copied?label+" berhasil disalin.":"Tidak dapat menyalin otomatis. Kode room: "+remote.roomCode;
+    }
+  }
+  $("copyLobbyCode").onclick=()=>copyLobbyText(remote.roomCode,$("lobbyStatus"),"Kode room");
   $("copyRoomLink").onclick=()=>copyRoomLink($("sharedRoomLink"),$("sharedRoomMessage"));
   $("copyLobbyLink").onclick=()=>copyRoomLink($("lobbyShareLink"),$("lobbyStatus"));
   $("themeToggle").onclick=toggleTheme;

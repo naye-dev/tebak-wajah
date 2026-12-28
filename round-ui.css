@@ -626,3 +626,67 @@ body { overflow-x: clip; }
 .host-memes[open] summary { margin-bottom: 16px; }
 #hostScreen canvas { background: var(--surface-soft); border-color: var(--play-border); }
 :root[data-theme="dark"] #hostScreen canvas { background: #172b3c; }
+
+/* Host lobby */
+.host-lobby-hero[hidden], .lobby-start-bar[hidden], .lobby-host-controls[hidden] { display: none; }
+.is-host-lobby .lobby-heading-code { display: none; }
+.host-lobby-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(18px, 4vw, 42px);
+  padding: clamp(18px, 3vw, 32px);
+  margin-bottom: 18px;
+  border: 1px solid var(--play-border);
+  border-radius: 18px;
+  background: var(--surface-soft);
+}
+.host-lobby-invite { text-align: center; }
+.host-lobby-invite .eyebrow { margin: 0 0 6px; }
+.host-lobby-code {
+  display: block;
+  font-size: clamp(32px, 6vw, 68px);
+  line-height: 1.15;
+  letter-spacing: .09em;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.host-lobby-invite p:not(.eyebrow) { color: var(--muted); margin: 8px 0; font-size: 15px; }
+.host-lobby-invite .host-room-actions { justify-content: center; }
+.host-lobby-qr { display: grid; justify-items: center; gap: 6px; color: var(--muted); }
+.host-lobby-qr canvas { display: block; width: clamp(132px, 18vw, 200px); height: auto; background: white; border-radius: 8px; }
+.host-lobby-qr canvas[hidden] { display: none; }
+.lobby-chat-panel summary, .lobby-host-controls summary { cursor: pointer; font-size: 18px; font-weight: 700; }
+.lobby-chat-panel[open] summary { margin-bottom: 12px; }
+.is-host-lobby .lobby-chat-panel:not([open]) { align-self: start; }
+.is-host-lobby .chat-messages { height: 120px; }
+.chat-messages:empty::before { content: "Belum ada pesan peserta."; color: var(--muted); font-size: 14px; }
+.lobby-host-controls { display: block; margin-top: 16px; }
+.lobby-settings-fields { display: grid; gap: 10px; margin-top: 16px; }
+.lobby-settings-fields .lobby-check { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; }
+.lobby-check input[type="checkbox"] { width: 18px; height: 18px; flex: 0 0 18px; margin: 2px 0 0; }
+.lobby-check span, .lobby-settings-fields small { display: block; }
+.lobby-settings-fields small { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.lobby-start-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 14px 16px max(14px, env(safe-area-inset-bottom));
+  border: 1px solid var(--play-border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  box-shadow: 0 -5px 20px #0002;
+}
+.lobby-start-bar .helper { margin: 0; font-size: 15px; }
+.lobby-start-bar .btn { min-height: 48px; padding: 12px 24px; font-size: 17px; }
+@media (max-width: 600px) {
+  .host-lobby-hero { grid-template-columns: 1fr; }
+  .host-lobby-qr canvas { width: 144px; }
+  .lobby-start-bar { flex-wrap: wrap; }
+  .lobby-start-bar .btn { width: 100%; }
+}

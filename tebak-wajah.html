@@ -170,16 +170,32 @@
     <section id="lobbyScreen" class="screen">
       <div class="card lobby-card">
         <div class="section-heading">
-          <div><div class="eyebrow">LOBBY • ROOM <strong id="lobbyRoomCode"></strong></div><h2 id="lobbyHeading">Menunggu Host memulai...</h2></div>
+          <div><div class="eyebrow lobby-heading-code">LOBBY • ROOM <strong id="lobbyRoomCode"></strong></div><h2 id="lobbyHeading">Menunggu Host memulai...</h2></div>
           <button id="leaveRoom" class="btn ghost" type="button">Keluar Room</button>
         </div>
+        <section id="hostLobbyHero" class="host-lobby-hero" hidden>
+          <div class="host-lobby-invite">
+            <p class="eyebrow">KODE ROOM</p>
+            <strong id="hostLobbyCode" class="host-lobby-code"></strong>
+            <p>Peserta dapat memasukkan kode atau memindai QR untuk bergabung.</p>
+            <div class="host-room-actions">
+              <button id="copyLobbyCode" class="btn primary" type="button">Salin Kode</button>
+              <button id="copyLobbyLink" class="btn secondary" type="button">Salin Tautan</button>
+            </div>
+            <input id="lobbyShareLink" type="hidden">
+          </div>
+          <div class="host-lobby-qr">
+            <canvas id="lobbyQr" width="200" height="200" role="img" aria-label="QR tautan peserta"></canvas>
+            <small id="lobbyQrStatus">Pindai untuk bergabung</small>
+          </div>
+        </section>
         <div class="lobby-grid">
           <section class="panel">
             <h3>👥 Peserta <span id="participantCount" class="count-pill">0</span></h3>
             <div id="participantList" class="participant-list"></div>
           </section>
-          <section class="panel">
-            <h3>💬 Obrolan Lobby</h3>
+          <details id="lobbyChatPanel" class="panel lobby-chat-panel" open>
+            <summary>Obrolan Lobby</summary>
             <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
             <form id="chatForm" class="chat-form">
               <label class="visually-hidden" for="chatInput">Pesan chat</label>
@@ -194,24 +210,25 @@
               <button type="button" class="reaction-btn" data-reaction="👏" aria-label="Kirim tepuk tangan">👏</button>
             </div>
             <div id="lobbyReactions" class="lobby-reactions" aria-live="polite"></div>
-          </section>
+          </details>
         </div>
-        <div id="hostLobbyControls" class="lobby-host-controls" hidden>
+        <details id="hostLobbyControls" class="lobby-host-controls" hidden>
+          <summary>Pengaturan permainan</summary>
+          <div class="lobby-settings-fields">
           <label for="roundMode">Sistem penilaian</label>
           <select id="roundMode"><option value="hybrid">Hybrid · tebakan dan bintang</option><option value="binary">Cepat-tepat</option><option value="boss">Nilai atasan</option></select>
-          <label><input id="roundCooldown" type="checkbox" checked> Pemenang istirahat satu ronde</label>
-          <label><input id="roundRebuzz" type="checkbox"> Izinkan acung ulang setelah antrean habis</label>
-          <label><input id="roundAuto" type="checkbox"> Buka buzzer otomatis</label>
+          <label class="lobby-check"><input id="roundCooldown" type="checkbox" checked><span>Pemenang istirahat satu ronde<small>Pemenang tidak ikut mengacung pada ronde berikutnya.</small></span></label>
+          <label class="lobby-check"><input id="roundRebuzz" type="checkbox"><span>Izinkan acung ulang<small>Peserta yang salah boleh mencoba lagi setelah antrean habis.</small></span></label>
+          <label class="lobby-check"><input id="roundAuto" type="checkbox"><span>Buka buzzer otomatis<small>Acungan langsung dibuka saat ronde dimulai.</small></span></label>
           <label for="roundDuration">Durasi misi (detik)</label>
+          <small>Waktu untuk memperagakan gaya sebelum menebak.</small>
           <input id="roundDuration" type="number" min="5" max="120" value="15">
           <label for="tieQuestion">Nomor foto untuk tie-breaker (opsional)</label>
           <input id="tieQuestion" type="number" min="1" placeholder="Foto terakhir">
-          <p>Bagikan kode room. Peserta akan muncul di daftar ini.</p>
-          <label for="lobbyShareLink">Tautan peserta</label>
-          <div class="inline-fields">
-            <input id="lobbyShareLink" readonly>
-            <button id="copyLobbyLink" class="btn secondary" type="button">Salin Tautan</button>
           </div>
+        </details>
+        <div id="lobbyStartBar" class="lobby-start-bar" hidden>
+          <p id="lobbyStartHint" class="helper" role="status">Butuh minimal 1 peserta.</p>
           <button id="startSharedGame" class="btn primary" type="button">Mulai Permainan</button>
         </div>
         <p id="lobbyStatus" class="helper" role="status"></p>
@@ -270,6 +287,7 @@
     <footer>TEBAK WAJAH <span>•</span> Frogs Play</footer>
   </main>
   <script src="supabase-config.js"></script>
+  <script src="qrcode.js"></script>
   <script src="round-ui.js"></script>
   <script src="round-realtime.js"></script>
   <script src="script.js"></script>
