@@ -64,7 +64,8 @@
       }
       const controls=node("div",undefined,"projector-controls");
       if(s.phase==="BUZZ_OPEN"){
-        controls.append(node("p","Menunggu peserta mengacungkan jari."));
+        controls.append(node("p",s.queue.some(p=>p.status==="pending")
+          ?"Menyiapkan giliran peserta…":"Menunggu peserta mengacungkan jari."));
       }else if(s.phase==="IMPERSONATE"){
         controls.append(node("p","Giliran "+(s.queue[s.active]?.name||"peserta")+" · minta peragaan dan tebakan secara lisan."));
         controls.append(button("Benar","correct","decision-correct"),button("Salah","wrong","decision-wrong"));
@@ -115,6 +116,12 @@
     const notice=document.getElementById("projectorNotice");
     if(notice&&Date.now()>=noticeUntil)notice.hidden=true;
     const {s,api}=current;
+    // Room versi 2 memerlukan aksi call. Jalankan otomatis tanpa klik Host.
+    if(s.host&&s.version===2&&s.phase==="BUZZ_OPEN"&&s.queue.some(p=>p.status==="pending")
+      &&!advancing&&Date.now()>=nextAttempt){
+      advancing=true;nextAttempt=Date.now()+2000;
+      Promise.resolve(api.act("call")).catch(()=>{}).finally(()=>{advancing=false;});
+    }
     const clock=document.getElementById("projectorCountdown");
     if(!s.deadline)return;
     const left=Math.max(0,s.deadline-(Date.now()+offset));

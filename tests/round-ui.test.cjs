@@ -52,3 +52,10 @@ test("participant can raise a hand only during the open phase",async()=>{
   assert.equal(hand.disabled,false);await hand.onclick();assert.deepEqual(calls,["buzz"]);
   ui.stop();
 });
+test("legacy rooms assign a pending hand without a Host click",async()=>{
+  const {ui}=setup(),calls=[],api={act:async a=>calls.push(a),leave(){}};
+  ui.render({...state(),version:2,phase:"BUZZ_OPEN",deadline:null,
+    queue:[{name:"A",status:"pending"}]},api);
+  assert.deepEqual(calls,["call"]);
+  ui.stop();
+});
