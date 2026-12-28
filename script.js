@@ -775,7 +775,7 @@
     try{
       if(name==="start"){
         const readiness=await roundRpc("state");
-        if(readiness.version!==2)throw new Error("Jalankan pembaruan frogs-rounds.sql di Supabase, lalu buat room baru.");
+        if(readiness.version!==3)throw new Error("Jalankan pembaruan frogs-rounds.sql di Supabase, lalu buat room baru.");
         await roundRpc("start");
       }
 

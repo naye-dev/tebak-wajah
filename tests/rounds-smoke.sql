@@ -18,10 +18,10 @@ begin
   if result->>'phase'<>'BUZZ_OPEN' then raise exception 'Pembukaan gagal'; end if;
   perform public.frogs_round_action(code,'buzz','one');
   perform public.frogs_round_action(code,'buzz','two');
-  result:=public.frogs_round_action(code,'call',null,token);
+  result:=public.frogs_round_action(code,'state',null,token);
   if result->>'active'<>'0' then raise exception 'Antrean gagal'; end if;
   perform public.frogs_round_action(code,'wrong',null,token);
-  result:=public.frogs_round_action(code,'call',null,token);
+  result:=public.frogs_round_action(code,'state',null,token);
   if result->>'active'<>'1' then raise exception 'Giliran berikutnya gagal'; end if;
   result:=public.frogs_round_action(code,'correct',null,token);
   if result->>'phase'<>'ROUND_END' or result->>'stage'<>'full'

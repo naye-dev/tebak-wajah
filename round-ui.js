@@ -64,11 +64,9 @@
       }
       const controls=node("div",undefined,"projector-controls");
       if(s.phase==="BUZZ_OPEN"){
-        const pending=s.queue.some(p=>p.status==="pending");
-        if(pending)controls.append(button("Panggil peserta berikutnya","call","primary"));
-        else controls.append(node("p","Menunggu peserta mengacungkan jari."));
+        controls.append(node("p","Menunggu peserta mengacungkan jari."));
       }else if(s.phase==="IMPERSONATE"){
-        controls.append(node("p","Giliran "+(s.queue[s.active]?.name||"peserta")+" · minta peragaan, lalu tebakan."));
+        controls.append(node("p","Giliran "+(s.queue[s.active]?.name||"peserta")+" · minta peragaan dan tebakan secara lisan."));
         controls.append(button("Benar","correct","decision-correct"),button("Salah","wrong","decision-wrong"));
       }else if(s.phase==="ROUND_END"){
         controls.append(node("p",s.winner?s.winner+" · +100 poin":"Ronde dilewati.","projector-result"));

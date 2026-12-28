@@ -26,10 +26,10 @@ test("projector shows only actions for the current phase",async()=>{
   ui.render(state(),api);
   assert.equal(buttons(root).some(b=>b.textContent==="Benar"),false);
   ui.render({...state(),phase:"BUZZ_OPEN",deadline:null,queue:[{name:"A",status:"pending"}]},api);
-  await buttons(root).find(b=>b.textContent==="Panggil peserta berikutnya").onclick();
+  assert.equal(buttons(root).some(b=>b.textContent.includes("Panggil")),false);
   ui.render({...state(),phase:"IMPERSONATE",deadline:null,active:0,queue:[{name:"A",status:"active"}]},api);
   await buttons(root).find(b=>b.textContent==="Benar").onclick();
-  assert.deepEqual(calls,["call","correct"]);
+  assert.deepEqual(calls,["correct"]);
   assert.ok(all(root).some(el=>el.textContent==="A mengacungkan jari"));
   ui.stop();
 });

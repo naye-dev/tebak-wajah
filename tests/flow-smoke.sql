@@ -26,7 +26,6 @@ begin
   update public.frogs_rounds set state=jsonb_set(state,'{deadline}','0') where room_code=code;
   perform public.frogs_round_action(code,'advance',null,token);
   perform public.frogs_round_action(code,'buzz','test-player-one');
-  perform public.frogs_round_action(code,'call',null,token);
   perform public.frogs_round_action(code,'correct',null,token);
   update public.frogs_rounds set state=jsonb_set(state,'{deadline}','0') where room_code=code;
   result:=public.frogs_round_action(code,'advance',null,token);

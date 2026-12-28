@@ -85,12 +85,11 @@ async function checkFlow() {
     for (const p of players) await round(code,"buzz",p.id);
     s = await round(code,"state",null,true);
     check("20 acungan masuk sesuai antrean", s.queue.length === 20 && s.queue.every((q,i)=>q.name===players[i].name));
+    check("Peserta pertama otomatis mendapat giliran",s.active===0&&s.phase==="IMPERSONATE");
     for (let i=0;i<19;i++) {
-      await round(code,"call",null,true);
       s = await round(code,"wrong",null,true);
-      if (s.active !== -1 || s.phase !== "BUZZ_OPEN") throw new Error("Antrean gagal berpindah.");
+      if (s.active !== i+1 || s.phase !== "IMPERSONATE") throw new Error("Antrean gagal berpindah.");
     }
-    s=await round(code,"call",null,true);
     check("19 jawaban salah berpindah ke peserta berikutnya", s.active === 19);
     s = await round(code,"correct",null,true);
     check("Foto lengkap dan hitung mundur hasil", s.stage === "full" && s.phase === "ROUND_END" && s.deadline>s.serverMs);

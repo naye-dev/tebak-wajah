@@ -9,10 +9,10 @@ Beranda event berada di `index.html`. Game 01, Tebak Wajah, berada di
 2. Host membuat lobby dan membagikan kode atau tautan kepada peserta.
 3. Host membagikan layar proyektor. Foto petunjuk muncul dengan hitung mundur
    lima detik, lalu peserta dapat menekan Acungkan Jari di perangkat masing-masing.
-4. Host memanggil peserta sesuai antrean untuk memperagakan gaya target.
-   Setelah memperagakan, peserta menebak nama target secara lisan.
+4. Peserta pertama otomatis mendapat giliran. Host meminta peragaan dan tebakan
+   secara lisan, lalu memilih Benar atau Salah.
 5. Nama yang mengacung muncul di sisi foto. Jika salah, Host memanggil peserta
-   berikutnya dalam antrean. Jika benar, foto lengkap muncul dan peserta mendapat
+   berikutnya secara otomatis. Jika benar, foto lengkap muncul dan peserta mendapat
    100 poin. Setelah lima detik ronde berikutnya dimulai otomatis.
 6. Jika skor akhir seri, peserta yang seri mengikuti ronde penentu menggunakan
    foto terakhir. Host dapat melewati ronde melalui Kontrol tambahan.

@@ -67,7 +67,16 @@ begin
         raise exception 'Kamu sudah mendapat giliran ronde ini.'; end if;
       queue:=queue||jsonb_build_array(jsonb_build_object('pid',p_player_id,'name',me.player_name,
         'ts',ts,'status','pending'));
-      s:=s||jsonb_build_object('queue',queue);
+      if phase='BUZZ_OPEN' then
+        next_i:=-1;
+        for i in 0..jsonb_array_length(queue)-1 loop
+          if queue->i->>'status'='pending' then next_i:=i; exit; end if;
+        end loop;
+        queue:=jsonb_set(queue,array[next_i::text,'status'],'"active"');
+        s:=s||jsonb_build_object('queue',queue,'active',next_i,'phase','IMPERSONATE');
+      else
+        s:=s||jsonb_build_object('queue',queue);
+      end if;
     else
       if not host_ok then raise exception 'Aksi khusus Host.'; end if;
       if p_action='advance' then
@@ -96,14 +105,6 @@ begin
             end if;
           end if;
         end if;
-      elsif p_action='call' and phase='BUZZ_OPEN' then
-        next_i:=-1;
-        for i in 0..jsonb_array_length(queue)-1 loop
-          if queue->i->>'status'='pending' then next_i:=i; exit; end if;
-        end loop;
-        if next_i<0 then raise exception 'Belum ada acungan dalam antrean.'; end if;
-        queue:=jsonb_set(queue,array[next_i::text,'status'],'"active"');
-        s:=s||jsonb_build_object('queue',queue,'active',next_i,'phase','IMPERSONATE');
       elsif p_action in ('correct','wrong') and phase='IMPERSONATE' and (s->>'active')::integer>=0 then
         i:=(s->>'active')::integer; item:=queue->i; winner_id:=item->>'pid';
         if p_action='correct' then
@@ -117,7 +118,13 @@ begin
           queue:=jsonb_set(queue,array[i::text,'status'],'"wrong"');
           update public.quiz_players set wrong_count=wrong_count+1,streak=0
             where room_code=r.room_code and player_id=winner_id;
-          s:=s||jsonb_build_object('queue',queue,'active',-1,'phase','BUZZ_OPEN');
+          next_i:=-1;
+          for i in 0..jsonb_array_length(queue)-1 loop
+            if queue->i->>'status'='pending' then next_i:=i; exit; end if;
+          end loop;
+          if next_i>=0 then queue:=jsonb_set(queue,array[next_i::text,'status'],'"active"'); end if;
+          s:=s||jsonb_build_object('queue',queue,'active',next_i,
+            'phase',case when next_i>=0 then 'IMPERSONATE' else 'BUZZ_OPEN' end);
         end if;
       elsif p_action='abandon' and phase in ('PREPARE','BUZZ_OPEN','IMPERSONATE') then
         s:=s||jsonb_build_object('phase','ROUND_END','stage','full','winner',null,
@@ -129,7 +136,7 @@ begin
       status=case when s->>'phase'='FINISHED' then 'finished' else 'playing' end,deadline=null
       where room_code=r.room_code returning status into r.status;
   end if;
-  if s is null then return jsonb_build_object('version',2,'phase','LOBBY','roomStatus',r.status); end if;
+  if s is null then return jsonb_build_object('version',3,'phase','LOBBY','roomStatus',r.status); end if;
   idx:=(s->>'round')::integer; phase:=s->>'phase';
   q:=r.questions->(case when (s->>'tie')::boolean then jsonb_array_length(r.questions)-1
     else least(idx,jsonb_array_length(r.questions)-1) end);
@@ -146,7 +153,7 @@ begin
   end if;
   asset:=case when s->>'stage'='full' then q->>'fullImage' else q->>'croppedImage' end;
   image_key:=idx::text||':'||(s->>'stage');
-  return jsonb_build_object('version',2,'phase',phase,'roomStatus',r.status,'round',idx,'total',jsonb_array_length(r.questions),
+  return jsonb_build_object('version',3,'phase',phase,'roomStatus',r.status,'round',idx,'total',jsonb_array_length(r.questions),
     'stage',s->>'stage','queue',public_queue,'active',s->'active','winner',s->>'winnerName',
     'answer',case when host_ok or phase in ('ROUND_END','FINISHED') then q->>'answer' else null end,
     'division',case when phase in ('ROUND_END','FINISHED') then q->>'division' else null end,
