@@ -4,9 +4,39 @@
   let queueKey="";
   let activeKey="",activeUntil=0,decisionLockUntil=0;
   let resultText="",resultKind="",resultUntil=0,lastWrong=0,lastResultKey="",nextTurn=false,playerTurnKey="";
+  let nameObserver=null, nameElement=null;
+  function fitPanelName(){
+    const el=nameElement;
+    if(!el||!window.getComputedStyle||!el.clientWidth)return;
+    el.style.fontSize="";
+    const style=window.getComputedStyle(el);
+    const context=document.createElement("canvas").getContext?.("2d");
+    if(!context)return;
+    let size=parseFloat(style.fontSize);
+    const words=el.textContent.trim().split(/\s+/);
+    const widest=px=>{
+      context.font=style.fontWeight+" "+px+"px "+style.fontFamily;
+      return Math.max(...words.map(word=>context.measureText(word).width));
+    };
+    while(size>32&&widest(size)>el.clientWidth)size=Math.max(32,size-1);
+    el.style.fontSize=size+"px";
+  }
+  function observePanelName(root){
+    nameObserver?.disconnect();nameObserver=null;
+    nameElement=root.querySelector?.(".board-player-name")||null;
+    if(!nameElement)return;
+    fitPanelName();
+    if(typeof ResizeObserver!=="undefined"){
+      nameObserver=new ResizeObserver(fitPanelName);
+      nameObserver.observe(nameElement.parentElement.parentElement);
+    }
+  }
+  window.addEventListener?.("resize",fitPanelName);
+  document.fonts?.ready.then(fitPanelName);
   function updateProjectorStatus(s){
     const banner=document.getElementById("projectorStatus");
     if(!banner||!s.host)return;
+    if(s.phase==="ROUND_END"&&s.winner){banner.hidden=true;return;}
     const now=Date.now();
     let text="",kind="waiting";
     if(now<resultUntil){text=resultText;kind=resultKind;}
@@ -25,6 +55,7 @@
   }
   function fullscreenElement(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
   function syncFullscreen(){
+    fitPanelName();
     const control=document.getElementById("projectorFullscreen");
     if(!control)return;
     const enabled=Boolean(fullscreenElement());
@@ -154,9 +185,9 @@
         turn.append(node("strong",active.name,"board-player-name"));
         turn.append(node("p","Peragakan, lalu sebut namanya!","board-instruction"));
       }else if(s.phase==="ROUND_END"){
-        turn.append(node("p","Jawaban","board-eyebrow"));
+        turn.append(node("p",s.winner?"Jawaban benar":"Jawaban","board-eyebrow"));
         turn.append(node("strong",s.answer||"Foto dilewati","board-player-name"));
-        if(s.winner)turn.append(node("p",s.winner+" · +100 poin","board-instruction"));
+        if(s.winner)turn.append(node("p",s.winner+" +100 poin","board-instruction"));
       }else{
         turn.append(node("p",s.phase==="PREPARE"?"Persiapan ronde":"Menunggu acungan","board-eyebrow"));
       }
@@ -194,6 +225,7 @@
     const exit=node("button",s.host?"Tutup room":"Keluar room","btn ghost");exit.type="button";
     exit.onclick=()=>{if(confirm(s.host?"Menutup room mengakhiri permainan untuk semua peserta. Lanjutkan?":"Keluar dari room?"))api.leave();};
     const footer=node("div",undefined,"round-exit-area");footer.append(exit);root.append(footer,error);
+    observePanelName(root);
     tick();if(!timer)timer=setInterval(tick,200);
   }
   function tick(){
@@ -215,6 +247,7 @@
     }
   }
   function stop(){
+    nameObserver?.disconnect();nameObserver=null;nameElement=null;
     clearInterval(timer);timer=null;signature="";current=null;advancing=false;nextAttempt=0;
     queueKey="";
     activeKey="";activeUntil=0;decisionLockUntil=0;

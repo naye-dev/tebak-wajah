@@ -3,7 +3,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const vm=require("node:vm");
 const source=fs.readFileSync(require("node:path").join(__dirname,"../round-ui.js"),"utf8");
-function setup(){
+function setup(options={}){
   class Element{
     constructor(tag){this.tag=tag;this.children=[];this.style={};this.dataset={};this.classList={toggle(){}};}
     append(...els){this.children.push(...els);}
@@ -13,15 +13,45 @@ function setup(){
   }
   const root=new Element("div");
   const find=(el,id)=>el.id===id?el:el.children.map(c=>find(c,id)).find(Boolean);
-  const document={createElement:t=>new Element(t),getElementById:id=>id==="challengeContent"?root:find(root,id)||null};
-  const context={window:{},document,Date,Promise,setInterval:()=>1,clearInterval(){},confirm:()=>true};
+  const findClass=(el,cls)=>el.className===cls?el:el.children.map(c=>findClass(c,cls)).find(Boolean);
+  root.querySelector=selector=>findClass(root,selector.slice(1))||null;
+  const document={createElement:t=>t==="canvas"&&options.measure?{getContext:()=>({
+    font:"",measureText(word){return {width:word.length*parseFloat(this.font.split(" ")[1])*.55};}
+  })}:new Element(t),getElementById:id=>id==="challengeContent"?root:find(root,id)||null};
+  const listeners={};
+  const window=options.measure?{getComputedStyle:()=>({fontSize:"72px",fontWeight:"700",fontFamily:"Fredoka"}),
+    addEventListener:(name,fn)=>listeners[name]=fn}:{};
+  const context={window,document,Date,Promise,setInterval:()=>1,clearInterval(){},confirm:()=>true};
   vm.runInNewContext(source,context);
-  return {ui:context.window.FrogsRoundUI,root};
+  return {ui:context.window.FrogsRoundUI,root,listeners};
 }
 function state(){return {host:true,phase:"PREPARE",round:0,total:3,stage:"tight",queue:[],active:-1,
   board:[],serverMs:Date.now(),deadline:Date.now()+5000};}
 function all(el){return [el,...el.children.flatMap(all)];}
 function buttons(root){return all(root).filter(el=>el.tag==="button");}
+test("panel names fit whole words on render and resize",()=>{
+  const {ui,root,listeners}=setup({measure:true});
+  const api={act:async()=>true,leave(){}};
+  for(const name of ["Agus","Ucup Kacamata","Muhammad Firmansyah"]){
+    ui.render({...state(),phase:"IMPERSONATE",deadline:null,active:0,queue:[{name,status:"active"}]},api);
+    const el=all(root).find(e=>e.className==="board-player-name");
+    el.clientWidth=260;listeners.resize();
+    const size=parseFloat(el.style.fontSize);
+    assert.ok(size>=32&&size<=72);
+    assert.ok(Math.max(...name.split(" ").map(w=>w.length*size*.55))<=260);
+  }
+  ui.stop();
+});
+test("correct result shows answer and points once in order",()=>{
+  const {ui,root}=setup();
+  ui.render({...state(),phase:"ROUND_END",deadline:Date.now()+4000,
+    answer:"Ucup Kacamata",winner:"Agus"}, {act:async()=>true,leave(){}});
+  const turn=all(root).find(el=>el.className==="board-turn");
+  assert.deepEqual(turn.children.map(el=>el.textContent),
+    ["Jawaban benar","Ucup Kacamata","Agus +100 poin"]);
+  assert.equal(all(root).find(el=>el.id==="projectorStatus").hidden,true);
+  ui.stop();
+});
 test("host stage uses flexible layout without a fixed scale",()=>{
   const {ui,root}=setup();
   ui.render(state(),{act:async()=>true,leave(){}});
