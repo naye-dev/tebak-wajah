@@ -29,7 +29,7 @@
         <div class="entry-stage">
           <div class="entry-kicker"><span></span> FROGS PLAY · KICK OFF 2027</div>
           <h1>Tebak<br>Wajah<span>.</span></h1>
-          <p class="entry-intro">Kenali rekanmu dari potongan foto, lalu tirukan gayanya di depan tim.</p>
+          <p class="entry-intro">Amati potongan foto, peragakan gaya rekanmu, lalu tebak namanya.</p>
           <div class="entry-art" aria-hidden="true">
             <div class="entry-orbit"></div>
             <img class="entry-mascot" src="detective-mascot.svg" alt="">
@@ -50,7 +50,7 @@
             <span>Cuplikan ronde</span>
           </div>
           <div class="entry-steps" aria-label="Cara bermain">
-            <span><b>01</b> Amati</span><span><b>02</b> Tebak</span><span><b>03</b> Tirukan</span>
+            <span><b>01</b> Amati</span><span><b>02</b> Peragakan</span><span><b>03</b> Tebak</span>
           </div>
         </div>
         <div class="entry-form">
@@ -59,14 +59,14 @@
         <p class="entry-description">Masukkan kode dari host dan nama yang akan tampil di layar.</p>
         <form id="joinForm" class="join-form">
           <label for="roomInput">Kode Room</label>
-          <input id="roomInput" autocomplete="off" autocapitalize="characters" value="MOCHI1" maxlength="12" required>
+          <input id="roomInput" autocomplete="off" autocapitalize="characters" placeholder="Kode dari Host" maxlength="12" required>
           <label for="playerInput">Nama Pemain</label>
           <input id="playerInput" autocomplete="nickname" placeholder="Masukkan nama kamu" maxlength="24" required>
           <p id="joinError" class="error-message" role="alert"></p>
           <button class="btn primary full" id="joinSubmit" type="submit" disabled>Gabung ke Room</button>
         </form>
         <button id="openHost" class="btn secondary full" type="button">Buat Room (Mode Host)</button>
-        <p class="tiny-note">Kode room demo: <strong>MOCHI1</strong></p>
+        <p id="demoRoomNote" class="tiny-note" hidden>Kode latihan lokal: <strong>MOCHI1</strong></p>
         <p id="backendNotice" class="tiny-note">Mode room multiplayer memerlukan konfigurasi Supabase. Tanpa konfigurasi, tombol Mulai Bermain menjalankan demo lokal.</p>
         </div>
       </div>
@@ -222,7 +222,7 @@
           <label class="lobby-check"><input id="roundAuto" type="checkbox"><span>Buka buzzer otomatis<small>Acungan langsung dibuka saat ronde dimulai.</small></span></label>
           <label for="roundDuration">Durasi misi (detik)</label>
           <small>Waktu untuk memperagakan gaya sebelum menebak.</small>
-          <input id="roundDuration" type="number" min="5" max="120" value="15">
+          <input id="roundDuration" type="number" min="5" max="120" value="15" required>
           <label for="tieQuestion">Nomor foto untuk tie-breaker (opsional)</label>
           <input id="tieQuestion" type="number" min="1" placeholder="Foto terakhir">
           </div>

@@ -251,7 +251,7 @@
       main.append(meme);
     }
     const exit=node("button",s.host?"Tutup room":"Keluar room","btn ghost");
-    exit.type="button";exit.onclick=()=>{if(confirm("Keluar dari room ini?"))api.leave();};
+    exit.type="button";exit.onclick=()=>{if(confirm(s.host?"Menutup room akan mengakhiri permainan untuk semua peserta. Lanjutkan?":"Keluar dari room ini?"))api.leave();};
     side.append(exit);root.append(error);
     const rankingList=root.querySelector?.(".round-ranking-list");
     if(rankingList)rankingList.scrollTop=rankingScroll;

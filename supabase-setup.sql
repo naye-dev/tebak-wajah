@@ -239,10 +239,12 @@ begin
     raise exception 'Identitas pemain tidak valid.';
   end if;
   if not exists (
-    select 1 from public.quiz_rooms
-    where room_code = v_code and status in ('waiting','playing')
+    select 1 from public.quiz_rooms r where r.room_code = v_code
+      and (r.status = 'waiting' or (r.status in ('playing','finished') and exists (
+        select 1 from public.quiz_players p where p.room_code = v_code and p.player_id = p_player_id
+      )))
   ) then
-    raise exception 'Room tidak ditemukan atau permainan sudah dimulai.';
+    raise exception 'Room tidak tersedia untuk peserta baru. Tunggu Host membuat lobby.';
   end if;
   if exists (
     select 1 from public.quiz_players
@@ -309,7 +311,8 @@ begin
       raise exception 'Peserta belum bergabung dengan room ini.';
     end if;
     update public.quiz_players set last_seen = now()
-    where room_code = v_room.room_code and player_id = p_client_id;
+    where room_code = v_room.room_code and player_id = p_client_id
+      and last_seen < now() - interval '10 seconds';
   end if;
 
   if v_room.question_index >= 0

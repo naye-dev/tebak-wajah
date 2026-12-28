@@ -37,6 +37,8 @@ konfigurasi Supabase. Multiplayer memerlukan Supabase dan koneksi internet.
 ## Supabase
 
 1. Jalankan `supabase-setup.sql` di SQL Editor, lalu `frogs-rounds.sql`.
+   Untuk proyek yang sudah berjalan, jalankan ulang kedua file dalam urutan
+   yang sama agar aturan lobby dan pembaruan ronde ikut diterapkan.
 2. Isi URL project dan publishable key atau anon key di
    `supabase-config.js`. Jangan gunakan secret key atau service role key
    pada file website.
@@ -65,3 +67,5 @@ dapat diakses oleh pengunjung website.
 `tests/rounds-smoke.sql` menyediakan simulasi database dalam transaksi
 yang diakhiri rollback. Fungsi SQL lama dipertahankan untuk kompatibilitas
 data dan RPC yang masih digunakan saat membuat atau memulihkan room.
+`tests/flow-smoke.sql` menguji antrean, penilaian, seri, dan masuk kembali
+dalam transaksi yang juga diakhiri rollback.

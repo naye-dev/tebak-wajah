@@ -27,7 +27,11 @@ declare
   scores jsonb; board jsonb; public_queue jsonb; own jsonb; asset text; image_key text;
   prompt text; tied jsonb; k text; score_row record; top_score integer;
 begin
-  select * into r from public.quiz_rooms where room_code=upper(trim(p_room_code)) for update;
+  if p_action='state' then
+    select * into r from public.quiz_rooms where room_code=upper(trim(p_room_code));
+  else
+    select * into r from public.quiz_rooms where room_code=upper(trim(p_room_code)) for update;
+  end if;
   if not found then raise exception 'Room tidak ditemukan.'; end if;
   host_ok := p_host_token is not null and r.host_token_hash =
     encode(extensions.digest(convert_to(coalesce(p_host_token,''),'UTF8'),'sha256'),'hex');
@@ -35,14 +39,16 @@ begin
   if not host_ok then
     select * into me from public.quiz_players where room_code=r.room_code and player_id=p_player_id;
     if not found then raise exception 'Peserta belum bergabung.'; end if;
-    update public.quiz_players set last_seen=now() where room_code=r.room_code and player_id=p_player_id;
+    update public.quiz_players set last_seen=now() where room_code=r.room_code and player_id=p_player_id
+      and last_seen<now()-interval '10 seconds';
   end if;
   select * into g from public.frogs_rounds where room_code=r.room_code;
   if found then s:=g.state; hist:=g.history; end if;
   ts:=floor(extract(epoch from clock_timestamp())*1000)::bigint;
   if p_action='start' then
     if not host_ok or r.status<>'waiting' then raise exception 'Aksi Host tidak valid.'; end if;
-    if not exists(select 1 from public.quiz_players where room_code=r.room_code) then
+    if not exists(select 1 from public.quiz_players where room_code=r.room_code
+      and last_seen>now()-interval '30 seconds') then
       raise exception 'Tunggu peserta bergabung.'; end if;
     cfg:=jsonb_build_object(
       'mode',case when p_args->>'mode' in ('hybrid','binary','boss') then p_args->>'mode' else 'hybrid' end,
@@ -60,7 +66,8 @@ begin
     hist:='[]';
     insert into public.frogs_rounds(room_code,state,history) values(r.room_code,s,hist)
       on conflict(room_code) do update set state=excluded.state,history=excluded.history;
-    update public.quiz_rooms set status='playing',question_index=0,deadline=null where room_code=r.room_code;
+    update public.quiz_rooms set status='playing',question_index=0,deadline=null where room_code=r.room_code
+      returning status into r.status;
   elsif p_action<>'state' then
     if s is null then raise exception 'Permainan belum dimulai.'; end if;
     phase:=s->>'phase'; idx:=(s->>'round')::integer;
@@ -215,9 +222,9 @@ begin
     update public.frogs_rounds set state=s,history=hist where room_code=r.room_code;
     update public.quiz_rooms set question_index=least((s->>'round')::integer,jsonb_array_length(questions)-1),
       status=case when s->>'phase'='FINISHED' then 'finished' else 'playing' end,
-      deadline=null where room_code=r.room_code;
+      deadline=null where room_code=r.room_code returning status into r.status;
   end if;
-  if s is null then return jsonb_build_object('phase','LOBBY'); end if;
+  if s is null then return jsonb_build_object('phase','LOBBY','roomStatus',r.status); end if;
   idx:=(s->>'round')::integer; phase:=s->>'phase'; cfg:=s->'config';
   q:=r.questions->(case when (s->>'tie')::boolean then (cfg->>'tieIndex')::integer
     else least(idx,jsonb_array_length(r.questions)-1) end);
@@ -241,7 +248,7 @@ begin
     when host_ok then q->>'croppedImage' else null end;
   -- Only the Host receives the source photo while the clue is concealed.
   image_key:=idx::text||':'||(s->>'stage');
-  return jsonb_build_object('phase',phase,'round',idx,'total',jsonb_array_length(r.questions),
+  return jsonb_build_object('phase',phase,'roomStatus',r.status,'round',idx,'total',jsonb_array_length(r.questions),
     'config',cfg,'stage',s->>'stage','focus',s->'focus','tiles',s->'tiles',
     'queue',public_queue,'active',s->'active','prompt',s->'prompt','winner',winner,
     'answer',case when host_ok or phase in ('SCORING','ROUND_END','FINISHED') then q->>'answer' else null end,
