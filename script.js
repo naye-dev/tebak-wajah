@@ -882,9 +882,12 @@
   $("cancelQuestionEdit").onclick=()=>{resetQuestionEditor();$("hostMessage").textContent="Edit dibatalkan.";};
   $("createSharedRoom").onclick=createSharedRoom;
   $("startSharedGame").onclick=()=>hostAction("start");
-  $("leaveRoom").onclick=()=>{
+  $("leaveRoom").onclick=async()=>{
     const message=remote.role==="host"?"Keluar sebagai Host akan menutup room untuk semua peserta. Lanjutkan?":"Keluar dari room ini?";
-    if(remote.snapshot?.status==="closed"||window.confirm(message))leaveRemoteRoom();
+    if(remote.snapshot?.status==="closed")leaveRemoteRoom();
+    else if(window.frogsConfirm
+      ?await window.frogsConfirm(message,"Keluar room?","Keluar room")
+      :window.confirm(message))leaveRemoteRoom();
   };
   $("chatForm").addEventListener("submit",async e=>{
     e.preventDefault();const input=$("chatInput"),message=input.value.trim();

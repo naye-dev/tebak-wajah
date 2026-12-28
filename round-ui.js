@@ -146,7 +146,7 @@
       const b=node("button",label,"btn "+cls);b.type="button";
       b.onclick=async()=>{
         const decision=action==="correct"||action==="wrong";
-        if(busy||decision&&Date.now()<decisionLockUntil||confirmText&&!confirm(confirmText))return;
+        if(busy||decision&&Date.now()<decisionLockUntil||confirmText&&!(await (window.frogsConfirm?.(confirmText,"Lewati foto","Lewati")??Promise.resolve(confirm(confirmText)))))return;
         if(decision)decisionLockUntil=Date.now()+700;
         busy=true;b.disabled=true;error.textContent="";
         try{await api.act(action,decision||action==="abandon"?{round:s.round,active:s.active}:{});}finally{busy=false;b.disabled=false;}
@@ -223,7 +223,10 @@
       panel.append(buzz,node("p","Skor: "+(own.score||0)+" poin"));root.append(panel);
     }
     const exit=node("button",s.host?"Tutup room":"Keluar room","btn ghost");exit.type="button";
-    exit.onclick=()=>{if(confirm(s.host?"Menutup room mengakhiri permainan untuk semua peserta. Lanjutkan?":"Keluar dari room?"))api.leave();};
+    exit.onclick=async()=>{const host=s.host;const ok=window.frogsConfirm
+      ?await window.frogsConfirm(host?"Keluar sebagai Host akan menutup room untuk semua peserta. Lanjutkan?":"Kamu akan keluar dari room. Lanjutkan?",host?"Tutup room?":"Keluar room?",host?"Tutup room":"Keluar")
+      :confirm(host?"Keluar sebagai Host akan menutup room untuk semua peserta. Lanjutkan?":"Kamu akan keluar dari room. Lanjutkan?");
+      if(ok)api.leave();};
     const footer=node("div",undefined,"round-exit-area");footer.append(exit);root.append(footer,error);
     observePanelName(root);
     tick();if(!timer)timer=setInterval(tick,200);

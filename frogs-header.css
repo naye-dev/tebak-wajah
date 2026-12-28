@@ -1,4 +1,7 @@
 .frogs-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -8,9 +11,27 @@
   margin: 0 auto;
   padding: 0 16px;
   color: inherit;
-  background: transparent;
+  background: var(--surface, var(--hub-bg, #f1f7fc));
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+.hub-header { position: sticky; top: 0; z-index: 50; background: var(--hub-bg, #f1f7fc); }
+.frogs-confirm {
+  width: min(92vw, 460px);
+  padding: 0;
+  border: 1px solid #456b82;
+  border-radius: 22px;
+  background: transparent;
+  color: #f5faff;
+  box-shadow: 0 24px 80px #06152288;
+}
+.frogs-confirm::backdrop { background: #061522a8; backdrop-filter: blur(4px); }
+.frogs-confirm-card { padding: 28px; border-radius: 21px; background: #15344b; }
+.frogs-confirm-mark { display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#204e6a;color:#8fd8ff;font-size:24px;font-weight:800; }
+.frogs-confirm-title { margin:16px 0 8px;font-size:24px;line-height:1.2; }
+.frogs-confirm-message { margin:0;color:#d3e5f1;font-size:16px;line-height:1.55; }
+.frogs-confirm-actions { display:flex;justify-content:flex-end;gap:10px;margin-top:24px; }
+.frogs-confirm-actions button { min-height:44px;padding:10px 16px;border:1px solid #6f96ad;border-radius:11px;background:#1b435d;color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer; }
+.frogs-confirm-actions .frogs-confirm-ok { border-color:#bd5860;background:#a83440; }
 .frogs-header .frogs-header-brand {
   display: inline-flex;
   align-items: center;
