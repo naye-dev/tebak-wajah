@@ -148,6 +148,11 @@
         const decision=action==="correct"||action==="wrong";
         if(busy||decision&&Date.now()<decisionLockUntil||confirmText&&!(await (window.frogsConfirm?.(confirmText,"Lewati foto","Lewati")??Promise.resolve(confirm(confirmText)))))return;
         if(decision)decisionLockUntil=Date.now()+700;
+        if(action==="buzz"){
+          try{navigator.vibrate?.(45);}catch(_){}
+          b.classList.add("is-pressed");
+          setTimeout(()=>b.classList.remove("is-pressed"),180);
+        }
         busy=true;b.disabled=true;error.textContent="";
         try{await api.act(action,decision||action==="abandon"?{round:s.round,active:s.active}:{});}finally{busy=false;b.disabled=false;}
       };
@@ -212,15 +217,21 @@
       const panel=node("section",undefined,"projector-player");
       panel.append(node("h2",labels[s.phase]||"Tebak Wajah"));
       const own=s.you||{}, hand=s.queue.find(p=>p.isYou);
-      let status=s.phase==="PREPARE"?"Siapkan diri. Lihat foto di proyektor.":"Lihat foto di proyektor.";
-      if(hand)status=({pending:"Kamu antrean #"+(s.queue.filter(p=>p.status==="pending").indexOf(hand)+(s.phase==="IMPERSONATE"?2:1))+". "+(s.queue[s.active]?.name||"Peserta lain")+" sedang menjawab.",active:"Giliranmu! Peragakan, lalu sebut namanya.",wrong:"Tebakan belum tepat.",won:"Tebakan benar! +100 poin."})[hand.status]||status;
+      let status=s.phase==="PREPARE"?"Bersiap untuk ronde berikutnya.":"Tekan saat kamu siap menjawab.";
+      if(hand)status=hand.status==="pending"
+        ?"Kamu antrean #"+(s.queue.indexOf(hand)+1)+". "+(s.queue[s.active]?.name||"Peserta lain")+" sedang menjawab."
+        :({active:"Giliranmu! Peragakan, lalu sebut namanya.",wrong:"Tebakan belum tepat.",won:"Tebakan benar! +100 poin."})[hand.status]||status;
       else if(s.phase==="IMPERSONATE"&&s.queue[s.active])status=s.queue[s.active].name+" sedang menjawab.";
       if(!own.eligible)status="Ronde penentu khusus peserta yang seri.";
       if(s.phase==="ROUND_END")status=s.winner?s.winner+" menjawab benar.":"Ronde dilewati.";
       panel.append(node("p",status));
-      const buzz=button("Acungkan Jari","buzz","primary full");
+      const buzz=button("Acungkan Jari","buzz","participant-buzz");
       buzz.disabled=!own.eligible||Boolean(hand)||!["BUZZ_OPEN","IMPERSONATE"].includes(s.phase);
-      panel.append(buzz,node("p","Skor: "+(own.score||0)+" poin"));root.append(panel);
+      if(hand)buzz.classList.add("is-queued");
+      buzz.setAttribute("aria-label",hand?"Kamu antrean nomor "+(s.queue.indexOf(hand)+1):"Acungkan jari");
+      buzz.innerHTML='<svg class="buzz-hand" viewBox="0 0 96 96" aria-hidden="true"><path d="M31 45V21a7 7 0 0 1 14 0v20-27a7 7 0 0 1 14 0v28-22a7 7 0 0 1 14 0v27-13a7 7 0 0 1 14 0v25c0 18-12 31-29 31H45c-9 0-16-4-21-12L10 57a8 8 0 0 1 13-9l8 9Z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg><span class="buzz-label">'+(hand?"Kamu antrean #"+(s.queue.indexOf(hand)+1):"Acungkan Jari")+'</span>';
+      const statusNode=node("p",status,"participant-status");
+      panel.append(buzz,statusNode,node("p","Skor: "+(own.score||0)+" poin"));root.append(panel);
     }
     const exit=node("button",s.host?"Tutup room":"Keluar room","btn ghost");exit.type="button";
     exit.onclick=async()=>{const host=s.host;const ok=window.frogsConfirm
