@@ -1,8 +1,26 @@
 (() => {
   "use strict";
   let signature="", timer=null, current=null, offset=0, advancing=false, nextAttempt=0, busy=false;
-  let queueKey="",queueCount=0,noticeUntil=0,noticeName="";
+  let queueKey="";
   let activeKey="",activeUntil=0,decisionLockUntil=0;
+  let resultText="",resultKind="",resultUntil=0,lastWrong=0,lastResultKey="",nextTurn=false;
+  function updateProjectorStatus(s){
+    const banner=document.getElementById("projectorStatus");
+    if(!banner||!s.host)return;
+    const now=Date.now();
+    let text="",kind="waiting";
+    if(now<resultUntil){text=resultText;kind=resultKind;}
+    else if(["PREPARE","ROUND_END"].includes(s.phase)&&s.deadline){
+      const seconds=Math.ceil(Math.max(0,s.deadline-(now+offset))/1000);
+      text=(s.phase==="PREPARE"?"Siap menebak · ":(s.answer?s.answer+" · ":"")+"Ronde berikutnya · ")+seconds+" detik";kind="countdown";
+    }else if(s.phase==="IMPERSONATE"&&s.queue[s.active]){
+      const name=s.queue[s.active].name;
+      text=now<activeUntil?(nextTurn?"Giliran berikutnya · "+name:name+" mengacungkan jari"):"Giliran "+name;kind="turn";
+    }else if(s.phase==="BUZZ_OPEN")text="Menunggu peserta mengacungkan jari";
+    if(banner.textContent!==text)banner.textContent=text;
+    banner.className="projector-status status-"+kind;
+    banner.hidden=!text;
+  }
   function fullscreenElement(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
   function syncFullscreen(){
     const control=document.getElementById("projectorFullscreen");
@@ -24,14 +42,23 @@
     if(!root)return;
     current={s,api};offset=s.serverMs-Date.now();
     const roundKey=String(s.round)+":"+Boolean(s.tie);
-    if(roundKey!==queueKey){queueKey=roundKey;queueCount=0;noticeUntil=0;}
-    if(s.host&&s.queue.length>queueCount){
-      noticeName=s.queue[s.queue.length-1].name;noticeUntil=Date.now()+3500;
+    if(roundKey!==queueKey){queueKey=roundKey;lastWrong=0;resultUntil=0;nextTurn=false;}
+    const wrongCount=s.queue.filter(p=>p.status==="wrong").length;
+    const resultKey=roundKey+":"+s.phase+":"+(s.winner||"");
+    if(s.host&&wrongCount>lastWrong){
+      resultText="Jawaban salah";resultKind="wrong";resultUntil=Date.now()+1500;
+      nextTurn=true;
     }
-    queueCount=s.queue.length;
+    if(s.host&&s.phase==="ROUND_END"&&s.winner&&lastResultKey!==resultKey){
+      resultText="Jawaban benar · +100 poin";resultKind="correct";resultUntil=Date.now()+1500;
+    }
+    lastWrong=wrongCount;lastResultKey=resultKey;
     const active=s.host&&s.phase==="IMPERSONATE"?s.queue[s.active]:null;
     const nextActive=active?roundKey+":"+s.active+":"+active.name:"";
-    if(nextActive!==activeKey){activeKey=nextActive;activeUntil=active?Date.now()+3200:0;}
+    if(nextActive!==activeKey){
+      activeKey=nextActive;activeUntil=active?Date.now()+(nextTurn?4700:3200):0;
+      if(!active)nextTurn=false;
+    }
     const key=JSON.stringify([s.phase,s.round,s.total,s.stage,s.queue,s.active,s.winner,
       s.answer,s.division,s.board,s.you,s.deadline,s.tie,s.tieWinner,s.imageKey,Boolean(api.image)]);
     if(key===signature&&root.childElementCount){tick();return;}
@@ -88,14 +115,9 @@
       const layout=node("div",undefined,"projector-layout");
       const stage=node("section",undefined,"projector-stage");
       stage.append(node("h2",s.phase==="ROUND_END"?(s.answer||"Foto lengkap"):"Tebak Wajah"));
-      if(active){
-        const turn=node("div",undefined,"projector-turn");
-        turn.append(node("span","Giliran peserta","projector-turn-label"),node("strong",active.name,"projector-turn-name"));
-        const popup=node("div",active.name+" mengacungkan jari","projector-turn-popup");
-        popup.id="projectorTurnPopup";popup.setAttribute("role","status");
-        popup.setAttribute("aria-live","polite");popup.hidden=Date.now()>=activeUntil;turn.append(popup);
-        stage.append(turn);
-      }
+      const banner=node("div",undefined,"projector-status");
+      banner.id="projectorStatus";banner.setAttribute("role","status");banner.setAttribute("aria-live","polite");
+      stage.append(banner);
       const photo=node("div",undefined,"projector-photo-wrap");
       if(api.image){
         const img=node("img");img.src=api.image;img.alt=s.stage==="full"?"Foto lengkap":"Foto petunjuk";
@@ -106,10 +128,6 @@
         const meme=node("img",undefined,"projector-meme");meme.src=api.meme.data;meme.alt="Meme ronde";
         stage.append(meme);
       }
-      if(s.phase==="PREPARE"||s.phase==="ROUND_END"){
-        const timerLabel=node("p",undefined,"projector-countdown");timerLabel.id="projectorCountdown";
-        stage.append(timerLabel);
-      }
       const controls=node("div",undefined,"projector-controls");
       if(s.phase==="BUZZ_OPEN"){
         controls.append(node("p",s.queue.some(p=>p.status==="pending")
@@ -117,8 +135,6 @@
       }else if(s.phase==="IMPERSONATE"){
         controls.append(node("p","Minta peserta memperagakan gaya, lalu menebak namanya.","projector-instruction"));
         controls.append(button("Benar","correct","decision-correct"),button("Salah","wrong","decision-wrong"));
-      }else if(s.phase==="ROUND_END"){
-        controls.append(node("p",s.winner?s.winner+" · +100 poin":"Ronde dilewati.","projector-result"));
       }
       stage.append(controls);layout.append(stage);
       const side=node("aside",undefined,"projector-queue");
@@ -158,22 +174,17 @@
   }
   function tick(){
     if(!current)return;
-    const notice=document.getElementById("projectorNotice");
-    if(notice&&Date.now()>=noticeUntil)notice.hidden=true;
-    const popup=document.getElementById("projectorTurnPopup");
-    if(popup&&Date.now()>=activeUntil)popup.hidden=true;
     if(!busy)document.querySelectorAll?.("[data-decision]").forEach(b=>{b.disabled=Date.now()<decisionLockUntil;});
     const {s,api}=current;
+    updateProjectorStatus(s);
     // Room versi 2 memerlukan aksi call. Jalankan otomatis tanpa klik Host.
     if(s.host&&s.version===2&&s.phase==="BUZZ_OPEN"&&s.queue.some(p=>p.status==="pending")
       &&!advancing&&Date.now()>=nextAttempt){
       advancing=true;nextAttempt=Date.now()+2000;
       Promise.resolve(api.act("call")).catch(()=>{}).finally(()=>{advancing=false;});
     }
-    const clock=document.getElementById("projectorCountdown");
     if(!s.deadline)return;
     const left=Math.max(0,s.deadline-(Date.now()+offset));
-    if(clock)clock.textContent=(s.phase==="PREPARE"?"Siap menebak dalam ":"Ronde berikutnya dalam ")+Math.ceil(left/1000)+" detik";
     if(s.host&&left===0&&["PREPARE","ROUND_END"].includes(s.phase)&&!advancing&&Date.now()>=nextAttempt){
       advancing=true;nextAttempt=Date.now()+2000;
       Promise.resolve(api.act("advance")).catch(()=>{}).finally(()=>{advancing=false;});
@@ -181,8 +192,9 @@
   }
   function stop(){
     clearInterval(timer);timer=null;signature="";current=null;advancing=false;nextAttempt=0;
-    queueKey="";queueCount=0;noticeUntil=0;noticeName="";
+    queueKey="";
     activeKey="";activeUntil=0;decisionLockUntil=0;
+    resultText="";resultKind="";resultUntil=0;lastWrong=0;lastResultKey="";nextTurn=false;
   }
   window.FrogsRoundUI={render,stop};
 })();

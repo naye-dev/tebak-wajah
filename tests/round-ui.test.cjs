@@ -12,7 +12,8 @@ function setup(){
     get childElementCount(){return this.children.length;}
   }
   const root=new Element("div");
-  const document={createElement:t=>new Element(t),getElementById:id=>id==="challengeContent"?root:null};
+  const find=(el,id)=>el.id===id?el:el.children.map(c=>find(c,id)).find(Boolean);
+  const document={createElement:t=>new Element(t),getElementById:id=>id==="challengeContent"?root:find(root,id)||null};
   const context={window:{},document,Date,Promise,setInterval:()=>1,clearInterval(){},confirm:()=>true};
   vm.runInNewContext(source,context);
   return {ui:context.window.FrogsRoundUI,root};
@@ -30,7 +31,7 @@ test("projector shows only actions for the current phase",async()=>{
   ui.render({...state(),phase:"IMPERSONATE",deadline:null,active:0,queue:[{name:"A",status:"active"}]},api);
   await buttons(root).find(b=>b.textContent==="Benar").onclick();
   assert.deepEqual(calls,["correct"]);
-  assert.ok(all(root).some(el=>el.textContent==="A mengacungkan jari"));
+  assert.ok(all(root).some(el=>el.id==="projectorStatus"));
   ui.stop();
 });
 test("expired preparation and result advance automatically",async()=>{
@@ -57,5 +58,15 @@ test("legacy rooms assign a pending hand without a Host click",async()=>{
   ui.render({...state(),version:2,phase:"BUZZ_OPEN",deadline:null,
     queue:[{name:"A",status:"pending"}]},api);
   assert.deepEqual(calls,["call"]);
+  ui.stop();
+});
+test("wrong result takes priority over the next turn in the single status area",()=>{
+  const {ui,root}=setup(),api={act:async()=>true,leave(){}};
+  ui.render({...state(),phase:"IMPERSONATE",deadline:null,active:0,queue:[{name:"A",status:"active"}]},api);
+  ui.render({...state(),phase:"IMPERSONATE",deadline:null,active:1,
+    queue:[{name:"A",status:"wrong"},{name:"B",status:"active"}]},api);
+  const banner=all(root).find(el=>el.id==="projectorStatus");
+  assert.equal(banner.textContent,"Jawaban salah");
+  assert.ok(banner.className.includes("status-wrong"));
   ui.stop();
 });

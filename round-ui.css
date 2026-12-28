@@ -971,3 +971,52 @@ body { overflow-x: clip; }
   .challenge-card:fullscreen.round-host .projector-queue,
   .challenge-card:-webkit-full-screen.round-host .projector-queue { display: none; }
 }
+
+/* A single status area for results, countdown and turns */
+.projector-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 12px;
+  padding: 8px 16px;
+  border: 1px solid #52798f;
+  border-radius: 12px;
+  background: #193c51;
+  color: #e5f5ff;
+  font-size: clamp(17px, 1.8vw, 24px);
+  font-weight: 750;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.projector-status[hidden] { display: none; }
+.projector-status.status-turn { color: #a6eaff; border-color: #4ec6f2; }
+.projector-status.status-correct { background: #116541; border-color: #66d9a3; color: #fff; }
+.projector-status.status-wrong { background: #8e2937; border-color: #ff8794; color: #fff; }
+.projector-status.status-countdown { background: #15577a; border-color: #6bd7ff; color: #fff; }
+.challenge-card:fullscreen.round-host .projector-status,
+.challenge-card:-webkit-full-screen.round-host .projector-status {
+  position: absolute;
+  z-index: 4;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(44vw, 620px);
+  min-height: 52px;
+  margin: 0;
+  box-shadow: 0 6px 20px #0005;
+}
+.challenge-card:fullscreen.round-host .projector-stage h2,
+.challenge-card:-webkit-full-screen.round-host .projector-stage h2 { display: none; }
+.challenge-card:fullscreen.round-host .projector-queue,
+.challenge-card:-webkit-full-screen.round-host .projector-queue { top: 92px; }
+@media (max-width: 900px) {
+  .challenge-card:fullscreen.round-host .projector-queue,
+  .challenge-card:-webkit-full-screen.round-host .projector-queue { display: none; }
+  .challenge-card:fullscreen.round-host .projector-status,
+  .challenge-card:-webkit-full-screen.round-host .projector-status { max-width: 86vw; }
+}
