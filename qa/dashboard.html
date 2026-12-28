@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>QA Room · Frogs Play</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#101c2a;color:#e8f3fa;font:16px/1.5 system-ui,sans-serif}
+    main{max-width:1050px;margin:auto;padding:28px 20px 48px}h1,h2,h3,p{margin:0 0 12px}
+    h1{font-size:clamp(30px,5vw,48px);line-height:1.1}h2{font-size:22px}
+    .eyebrow{color:#6bd8f8;font-size:12px;font-weight:800;letter-spacing:.14em}
+    .muted,small{color:#adc5d6}.panel{background:#1c2b3d;border:1px solid #385068;border-radius:18px;padding:20px;margin-top:16px}
+    .hero{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    .code{font-size:clamp(28px,5vw,52px);letter-spacing:.07em;color:#77ddfa;font-weight:800}
+    .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+    button,a.button{border:1px solid #47728a;border-radius:10px;padding:10px 16px;background:#263d51;color:#e8f3fa;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+    .primary{background:#60d3f4!important;color:#102536!important;border-color:#60d3f4!important}
+    button:disabled{opacity:.45;cursor:not-allowed}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    ul,ol{margin:0;padding-left:23px}.checks{padding:0;list-style:none}.checks li{padding:5px 0}
+    .ok{color:#82e4ad}.bad{color:#ffacae}.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;list-style:none;padding:0}
+    .people li,.row{background:#142334;border:1px solid #30465c;border-radius:9px;padding:8px 10px}
+    .rows{display:grid;gap:7px}.row{display:flex;justify-content:space-between;gap:8px}
+    #notice{min-height:24px;margin-top:8px;color:#ffcf8a}
+    @media(max-width:650px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">FROGS PLAY · QA LOKAL</p>
+  <h1>Uji room 20 peserta</h1>
+  <p class="muted">Simulasi memakai logika ronde proyek dan PostgreSQL lokal di memori. Tidak terhubung ke room acara live.</p>
+  <section class="panel hero">
+    <div><p class="eyebrow">KODE ROOM</p><div class="code" id="code">Memuat…</div>
+      <p class="muted" id="summary"></p></div>
+    <a class="button primary" id="hostLink" href="/tebak-wajah.html?qaRole=host" target="_blank" rel="noopener">Buka room Host</a>
+  </section>
+  <section class="panel">
+    <h2>Kontrol simulasi</h2>
+    <p class="muted">Mulai permainan di layar Host, lalu buka buzzer. Gunakan tombol di bawah untuk mengirim acungan peserta simulasi.</p>
+    <div class="actions">
+      <button id="buzz" class="primary">Acungkan 1 peserta</button>
+      <button id="buzzAll">Acungkan semua</button>
+      <button id="check">Ulangi QA otomatis</button>
+      <button id="reset">Reset room simulasi</button>
+    </div>
+    <p id="notice" role="status" aria-live="polite"></p>
+  </section>
+  <div class="grid">
+    <section class="panel"><h2>Hasil QA otomatis</h2><p id="result"></p><ul class="checks" id="checks"></ul></section>
+    <section class="panel"><h2>Antrean live</h2><div class="rows" id="queue"></div></section>
+  </div>
+  <section class="panel"><h2>Peserta room</h2><ul class="people" id="people"></ul></section>
+  <section class="panel"><h2>Ranking live</h2><div class="rows" id="board"></div></section>
+</main>
+<script>
+  const $=id=>document.getElementById(id);
+  let busy=false;
+  const phases={LOBBY:"Lobby",CLUE_READY:"Menyiapkan petunjuk",BUZZ_OPEN:"Buzzer terbuka",
+    IMPERSONATE:"Memperagakan",GUESSING:"Menebak",SCORING:"Penilaian",ROUND_END:"Ronde selesai",FINISHED:"Hasil akhir"};
+  function list(id,items,make,empty){
+    const el=$(id);el.replaceChildren();
+    if(!items.length){const p=document.createElement("p");p.className="muted";p.textContent=empty;el.append(p);return;}
+    items.forEach((item,i)=>el.append(make(item,i)));
+  }
+  function row(left,right){const el=document.createElement("div");el.className="row";
+    const a=document.createElement("span"),b=document.createElement("small");a.textContent=left;b.textContent=right;el.append(a,b);return el;}
+  function render(s){
+    $("code").textContent=s.room;
+    $("summary").textContent=s.participants.length+" peserta · "+(phases[s.phase]||s.phase);
+    const open=["BUZZ_OPEN","IMPERSONATE","GUESSING"].includes(s.phase);
+    $("buzz").disabled=$("buzzAll").disabled=busy||!open||s.queue.length>=20;
+    $("check").disabled=$("reset").disabled=busy;
+    list("people",s.participants,n=>{const el=document.createElement("li");el.textContent=n;return el;},"Belum ada peserta.");
+    list("queue",s.queue,(p,i)=>row((i+1)+". "+p.name,p.status),"Belum ada acungan.");
+    list("board",s.board,(p,i)=>row((i+1)+". "+p.name,p.score+" poin"),"Ranking tersedia setelah permainan dimulai.");
+    $("result").className=s.report.passed?"ok":"bad";
+    $("result").textContent=s.report.passed?"LULUS · Semua pemeriksaan berhasil":"GAGAL · "+(s.report.error||"Periksa hasil");
+    list("checks",s.report.checks,c=>{const li=document.createElement("li");li.className=c.ok?"ok":"bad";
+      li.textContent=(c.ok?"✓ ":"✗ ")+c.label;return li;},"Belum ada hasil.");
+  }
+  async function refresh(){if(busy)return;try{const r=await fetch("/qa/state");render(await r.json());}
+    catch(e){$("notice").textContent="Server QA tidak dapat dihubungi.";}}
+  async function action(name){
+    if(busy)return;if(name==="reset"&&!confirm("Reset seluruh progres room QA lokal?"))return;
+    busy=true;$("notice").textContent="Memproses…";
+    try{const r=await fetch("/qa/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:name})});
+      const s=await r.json();if(!r.ok)throw new Error(s.message);render(s);$("notice").textContent="Selesai.";}
+    catch(e){$("notice").textContent=e.message;}
+    finally{busy=false;await refresh();}
+  }
+  for(const id of ["buzz","buzzAll","check","reset"])$(id).onclick=()=>action(id);
+  refresh();setInterval(refresh,2000);
+</script>
+</body>
+</html>

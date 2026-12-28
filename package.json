@@ -3,6 +3,10 @@
   "private": true,
   "scripts": {
     "build": "node build-site.cjs",
+    "qa:room": "node qa/room-server.cjs",
     "test": "node --test tests/avatars3d.test.cjs tests/round-ui.test.cjs tests/dom-refs.test.cjs tests/lobby-qr.test.cjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
   }
 }
