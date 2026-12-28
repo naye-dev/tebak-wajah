@@ -724,20 +724,58 @@
     finally{buttons.forEach(button=>button.disabled=false);}
   }
 
+  const joinSubmit=$("joinSubmit"), entryArt=document.querySelector(".entry-art");
+  let joiningRoom=false, inspectTimer=0;
+  function updateJoinButton(){
+    joinSubmit.disabled=joiningRoom||!$("roomInput").value.trim()||!$("playerInput").value.trim();
+  }
+  function respondToTyping(){
+    updateJoinButton();
+    $("joinError").textContent="";
+    if(!entryArt||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    entryArt.classList.add("is-engaged");
+    clearTimeout(inspectTimer);
+    inspectTimer=setTimeout(()=>entryArt.classList.remove("is-engaged"),700);
+  }
+  $("playerInput").addEventListener("input",respondToTyping);
+  $("roomInput").addEventListener("input",()=>{$("joinError").textContent="";updateJoinButton();});
+  window.addEventListener("pageshow",updateJoinButton);
+  $("openHost").addEventListener("click",()=>sound("click"));
+  updateJoinButton();
   $("joinForm").addEventListener("submit",async e=>{
     e.preventDefault();
+    if(joiningRoom)return;
     const code=$("roomInput").value.trim().toUpperCase();
     player=$("playerInput").value.trim();
     if(!player){$("joinError").textContent="Masukkan nama pemain terlebih dahulu.";return;}
     $("joinError").textContent="";
-    if(hasSupabaseConfig()){
-      try{await joinRemoteRoom(code,player);}
-      catch(err){$("joinError").textContent=err.message;}
-      return;
+    sound("click");
+    joiningRoom=true;
+    joinSubmit.textContent="Menghubungkan…";
+    $("joinForm").setAttribute("aria-busy","true");
+    updateJoinButton();
+    try{
+      if(hasSupabaseConfig()){
+        await joinRemoteRoom(code,player);
+        return;
+      }
+      if(code!==state.roomCode.toUpperCase()){
+        $("joinError").textContent="Kode room tidak cocok. Periksa kode dari Host.";
+        sound("wrong");return;
+      }
+      if(!state.questions.length){$("joinError").textContent="Belum ada foto ronde yang tersedia.";return;}
+      startGame();
+    }catch(err){
+      const message=err.message||"";
+      $("joinError").textContent=/room.*(not found|does not exist|invalid)|kode.*(salah|tidak ditemukan|tidak cocok)/i.test(message)
+        ?"Kode room tidak ditemukan. Periksa kode dari Host.":message||"Gagal menghubungkan. Coba lagi.";
+      sound("wrong");
+    }finally{
+      joiningRoom=false;
+      joinSubmit.textContent="Gabung ke Room";
+      $("joinForm").removeAttribute("aria-busy");
+      updateJoinButton();
     }
-    if(code!==state.roomCode.toUpperCase()){$("joinError").textContent="Kode room tidak cocok. Periksa kode dari Host.";sound("wrong");return;}
-    if(!state.questions.length){$("joinError").textContent="Belum ada foto ronde yang tersedia.";return;}
-    startGame();
   });
   function startGame(){currentIndex=0;score=0;correct=0;wrong=0;streak=0;$("nextQuestion").hidden=false;$("nextQuestion").disabled=false;$("playAgain").hidden=false;$("backHome").textContent="Kembali ke Home";$("playerNameDisplay").textContent=player;showQuestion();}
   function showQuestion(){

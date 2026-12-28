@@ -553,3 +553,54 @@ body { overflow-x: clip; }
   }
   #homeScreen .entry-stage > .entry-steps { grid-column: 1 / -1; grid-row: 4; z-index: 1; }
 }
+
+/* Room entry interactions */
+.entry-preview {
+  width: min(100%, 158px);
+  margin: 14px 0;
+  padding: 5px;
+  border: 1px solid #8ed9f266;
+  border-radius: 12px;
+  background: #0d3049;
+  color: #d5f4ff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.entry-preview span { display: block; padding: 4px 3px 1px; }
+.preview-picture { position: relative; overflow: hidden; border-radius: 7px; }
+.preview-picture svg { display: block; width: 100%; animation: preview-focus 7s ease-in-out infinite; }
+.preview-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, #123e5a55 0 1px, transparent 1px 33.33%);
+  animation: preview-curtain 7s ease-in-out infinite;
+}
+@keyframes preview-focus {
+  0%, 12%, 100% { filter: blur(5px); }
+  42%, 76% { filter: blur(0); }
+}
+@keyframes preview-curtain {
+  0%, 12%, 100% { clip-path: inset(0 0 0 0); opacity: 1; }
+  42%, 76% { clip-path: inset(0 100% 0 0); opacity: 0; }
+}
+.entry-art.is-engaged .entry-mascot { animation: entry-inspect .65s ease-in-out; }
+@keyframes entry-inspect {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-7px) rotate(-4deg); }
+  70% { transform: translateY(-3px) rotate(3deg); }
+}
+#joinSubmit:not(:disabled):hover, #openHost:hover { transform: translateY(-2px); }
+#joinSubmit:not(:disabled):active, #openHost:active { transform: scale(.98); }
+#joinSubmit:disabled { opacity: .58; cursor: not-allowed; box-shadow: none; }
+#homeScreen .tiny-note, .app-shell:has(#homeScreen.active) footer { font-size: 14px; }
+#homeScreen .entry-steps, #homeScreen .entry-steps b { font-size: 14px; }
+@media (min-width: 761px) {
+  #homeScreen .entry-stage > .entry-art { grid-row: 1 / 5; }
+  #homeScreen .entry-stage > .entry-preview { grid-column: 1; grid-row: 4; align-self: start; }
+  #homeScreen .entry-stage > .entry-steps { grid-row: 5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview-picture svg, .preview-picture::after, .entry-art.is-engaged .entry-mascot { animation: none; }
+  .preview-picture::after { display: none; }
+}
