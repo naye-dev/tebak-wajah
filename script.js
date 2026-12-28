@@ -590,6 +590,17 @@
       },sound,leave:leaveRemoteRoom,meme:roundMeme
     });
   }
+  async function openRemoteSnapshot(snapshot){
+    if(["playing","revealed","finished"].includes(snapshot.status)){
+      const round=await roundRpc("state",{},roundAssetKey);
+      if(round.phase==="LOBBY")throw new Error("Data ronde belum tersedia.");
+      remote.snapshot=snapshot;
+      renderRound(round);
+    }else{
+      remote.snapshot=snapshot;
+      renderRemote(snapshot);
+    }
+  }
   async function refreshRemote(){
     if(!remote.role)return;
     if(remote.busy){refreshQueued=true;return;}
@@ -704,7 +715,8 @@
       $("sharedRoomLink").value=share.protocol==="file:"?"Buka dengan Live Server untuk membuat tautan yang bisa dibagikan.":share.href;
       $("sharedRoomInfo").hidden=false;
       $("sharedRoomMessage").textContent="Lobby dibuat. Bagikan kode atau tautan kepada peserta.";
-      showScreen("lobby");startRemotePolling();
+      await openRemoteSnapshot({status:"waiting",participants:[],messages:[],reactions:[]});
+      startRemotePolling();
     }catch(err){
       let message=err.message;
       if(roomCreated){
@@ -741,7 +753,8 @@
     remote.role="player";remote.roomCode=code;remote.playerId=id;remote.hostToken="";
     remote.memes=sharedMemes;remote.chatKey="";remote.reactionKey="";remote.error="";
     try{sessionStorage.setItem("frogsActivePlayer",JSON.stringify({code,name}));}catch(err){}
-    showScreen("lobby");startRemotePolling();
+    const snapshot=await supabaseRpc("quiz_room_snapshot",{p_room_code:code,p_client_id:id,p_host_token:null});
+    await openRemoteSnapshot(snapshot);startRemotePolling();
   }
   async function leaveRemoteRoom(){
     if(leavingRoom)return;
@@ -928,14 +941,13 @@
       const memes=await supabaseRpc("quiz_room_memes",{p_room_code:code,p_client_id:null,p_host_token:token});
       remote.role="host";remote.roomCode=code;remote.hostToken=token;remote.memes=memes;
       remote.snapshot=snapshot;
-      showScreen("lobby");
+      await openRemoteSnapshot(snapshot);
       startRemotePolling();
     }catch(err){
       // Keep the token on network failure so a later refresh can retry.
       $("joinError").textContent="Sesi Host belum dapat dipulihkan: "+err.message;
     }
   }
-  restoreHostSession();
   async function restorePlayerSession(){
     if(!hasSupabaseConfig())return;
     try{
@@ -946,5 +958,12 @@
       await joinRemoteRoom(saved.code,player);
     }catch(err){console.warn("Sesi peserta belum dapat dipulihkan.",err);}
   }
-  restorePlayerSession();
+  (async()=>{
+    try{
+      await restoreHostSession();
+      await restorePlayerSession();
+    }finally{
+      document.documentElement.classList.remove("restoring-session");
+    }
+  })();
 })();

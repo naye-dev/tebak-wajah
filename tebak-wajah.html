@@ -3,6 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    try {
+      if (sessionStorage.getItem("tebakWajahActiveHost") || sessionStorage.getItem("frogsActivePlayer"))
+        document.documentElement.classList.add("restoring-session");
+    } catch (_) {}
+  </script>
+  <style>
+    html.restoring-session .screen { display: none !important; }
+    html.restoring-session::after {
+      content: "Memulihkan sesi…";
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #0e2a47;
+      color: #fff;
+      font: 700 20px "Nunito Sans", sans-serif;
+      z-index: 100;
+    }
+  </style>
   <title>Tebak Wajah — Frogs Play</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
