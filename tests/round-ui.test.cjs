@@ -5,7 +5,7 @@ const vm=require("node:vm");
 const source=fs.readFileSync(require("node:path").join(__dirname,"../round-ui.js"),"utf8");
 function setup(){
   class Element{
-    constructor(tag){this.tag=tag;this.children=[];this.style={};this.dataset={};this.clientWidth=720;this.clientHeight=405;this.classList={toggle(){}};}
+    constructor(tag){this.tag=tag;this.children=[];this.style={};this.dataset={};this.classList={toggle(){}};}
     append(...els){this.children.push(...els);}
     replaceChildren(...els){this.children=els;}
     setAttribute(){}
@@ -22,11 +22,11 @@ function state(){return {host:true,phase:"PREPARE",round:0,total:3,stage:"tight"
   board:[],serverMs:Date.now(),deadline:Date.now()+5000};}
 function all(el){return [el,...el.children.flatMap(all)];}
 function buttons(root){return all(root).filter(el=>el.tag==="button");}
-test("host stage fits the available presentation area",()=>{
+test("host stage uses flexible layout without a fixed scale",()=>{
   const {ui,root}=setup();
   ui.render(state(),{act:async()=>true,leave(){}});
   const stage=all(root).find(el=>el.className==="stage");
-  assert.equal(stage.style.transform,"translate(-50%, -50%) scale(0.5)");
+  assert.equal(stage.style.transform,undefined);
   ui.stop();
 });
 test("projector keeps decisions visible and enables them only for an active turn",async()=>{

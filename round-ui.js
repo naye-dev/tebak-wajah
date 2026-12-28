@@ -4,16 +4,6 @@
   let queueKey="";
   let activeKey="",activeUntil=0,decisionLockUntil=0;
   let resultText="",resultKind="",resultUntil=0,lastWrong=0,lastResultKey="",nextTurn=false,playerTurnKey="";
-  let stageObserver=null,stageViewport=null,stageElement=null;
-  function fitStage(){
-    if(!stageViewport||!stageElement)return;
-    const scale=Math.min(stageViewport.clientWidth/1440,stageViewport.clientHeight/810);
-    if(scale>0)stageElement.style.transform="translate(-50%, -50%) scale("+scale+")";
-  }
-  window.addEventListener?.("resize",fitStage);
-  function clearStage(){
-    stageObserver?.disconnect();stageObserver=null;stageViewport=null;stageElement=null;
-  }
   function updateProjectorStatus(s){
     const banner=document.getElementById("projectorStatus");
     if(!banner||!s.host)return;
@@ -84,14 +74,13 @@
       s.answer,s.division,s.board,s.you,s.deadline,s.tie,s.tieWinner,s.imageKey,Boolean(api.image)]);
     if(key===signature&&root.childElementCount){tick();return;}
     signature=key;
-    clearStage();
     root.replaceChildren();
     root.classList.toggle("round-host",Boolean(s.host));
     root.dataset.phase=s.phase;
     let content=root;
     if(s.host){
-      stageViewport=node("div",undefined,"stage-viewport");
-      stageElement=node("div",undefined,"stage");
+      const stageViewport=node("div",undefined,"stage-viewport");
+      const stageElement=node("div",undefined,"stage");
       stageViewport.append(stageElement);root.append(stageViewport);content=stageElement;
     }
     const meta=node("div",undefined,"projector-meta");
@@ -205,12 +194,6 @@
     const exit=node("button",s.host?"Tutup room":"Keluar room","btn ghost");exit.type="button";
     exit.onclick=()=>{if(confirm(s.host?"Menutup room mengakhiri permainan untuk semua peserta. Lanjutkan?":"Keluar dari room?"))api.leave();};
     const footer=node("div",undefined,"round-exit-area");footer.append(exit);root.append(footer,error);
-    if(stageViewport){
-      fitStage();
-      if(typeof ResizeObserver!=="undefined"){
-        stageObserver=new ResizeObserver(fitStage);stageObserver.observe(stageViewport);
-      }
-    }
     tick();if(!timer)timer=setInterval(tick,200);
   }
   function tick(){
@@ -232,7 +215,6 @@
     }
   }
   function stop(){
-    clearStage();
     clearInterval(timer);timer=null;signature="";current=null;advancing=false;nextAttempt=0;
     queueKey="";
     activeKey="";activeUntil=0;decisionLockUntil=0;
