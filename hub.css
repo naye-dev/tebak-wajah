@@ -2,6 +2,12 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:#f3f5eb;color:#19392d;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:inherit}
+.hub-header{width:auto;max-width:1160px;height:88px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:24px 28px}
+.logo{font-weight:850;font-size:23px;text-decoration:none;letter-spacing:-1px}
+.logo span{font-size:28px;vertical-align:middle}
+.logo{color:var(--hub-ink);display:inline-flex;align-items:center;gap:9px}
+.brand-logo{width:36px;height:36px;object-fit:cover;border-radius:50%;vertical-align:middle}
+.event-tag{background:#fff;color:#07567f;border-color:#b4d9ea}
 .event-tag,.eyebrow,.status{font-size:11px;font-weight:800;letter-spacing:1.6px}
 .event-tag{border:1px solid #adc2a8;border-radius:30px;padding:9px 14px}
 .hub{max-width:1160px;margin:auto;padding:0 28px 44px}
@@ -37,7 +43,7 @@ h3{font-size:25px;letter-spacing:-.04em;margin-bottom:6px}
 .play{background:#194b36;color:#fff;padding:11px 15px;margin-top:auto;justify-content:space-between}
 a:hover{filter:brightness(1.08)}a:focus-visible{outline:3px solid #74b845;outline-offset:4px}
 footer{text-align:center;padding:18px;color:#53675b;font-size:13px}
-@media(max-width:700px){.hub{padding-left:16px;padding-right:16px}.hero{grid-template-columns:1fr;min-height:0;padding:28px}.mascot{min-height:230px;margin:0}.hero-mascot{max-width:360px;max-height:260px}.frog{font-size:115px}.game-grid{grid-template-columns:1fr}.art{height:105px}.event-tag{font-size:9px}}
+@media(max-width:700px){.hub,.hub-header{padding-left:16px;padding-right:16px}.hero{grid-template-columns:1fr;min-height:0;padding:28px}.mascot{min-height:230px;margin:0}.hero-mascot{max-width:360px;max-height:260px}.frog{font-size:115px}.game-grid{grid-template-columns:1fr}.art{height:105px}.event-tag{font-size:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .tech-mark{width:min(82%,310px);position:relative;filter:drop-shadow(0 12px 12px #09271988);transform:rotate(-8deg)}
 .hero{background:radial-gradient(ellipse at 85% 30%,#286b60,transparent 48%),linear-gradient(125deg,#102c26,#164a40)}
