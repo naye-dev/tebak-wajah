@@ -163,6 +163,24 @@
     if(s.phase==="FINISHED"){
       content.append(node("h2","Hasil akhir"));
       content.append(node("p",s.tieWinner?"Juara ronde penentu: "+s.tieWinner:"Peringkat akhir permainan."));
+      const podium=node("section",undefined,"final-podium");
+      podium.setAttribute("aria-label","Podium pemenang");
+      const places=[
+        {rank:2,cls:"podium-second",label:"Juara 2"},
+        {rank:1,cls:"podium-first",label:"Juara 1"},
+        {rank:3,cls:"podium-third",label:"Juara 3"}
+      ];
+      for(const place of places){
+        const player=s.board[place.rank-1];
+        if(!player)continue;
+        const column=node("article",undefined,"podium-place "+place.cls);
+        column.append(node("strong",player.name,"podium-name"));
+        column.append(node("span",player.score+" poin","podium-score"));
+        column.append(node("div",String(place.rank),"podium-block"));
+        column.setAttribute("aria-label",place.label+": "+player.name+", "+player.score+" poin");
+        podium.append(column);
+      }
+      if(podium.children.length)content.append(podium);
       const list=node("ol",undefined,"round-list");
       for(const p of s.board)list.append(node("li",p.name+" · "+p.score+" poin","round-list-row"));
       content.append(list);
