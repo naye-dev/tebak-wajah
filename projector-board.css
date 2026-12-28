@@ -11,6 +11,9 @@ body:has(#challengeScreen.active .round-host) {
   min-height: 0;
   overflow: hidden;
 }
+body:has(#challengeScreen.active .round-host) .frogs-header {
+  background: #0e2a47;
+}
 body:has(#challengeScreen.active .round-host) .app-shell {
   display: flex;
   flex-direction: column;
