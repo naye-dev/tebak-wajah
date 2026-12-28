@@ -103,19 +103,22 @@ a:focus-visible{outline:3px solid #008ac5;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){.mascot-button.reacting .hero-mascot{animation:none}}
 .face-art{background:radial-gradient(ellipse at 50% 90%,#ecfaff,#9edcf5 70%,#83c4ed)}
 .game-illustration{height:100%;max-width:100%;object-fit:contain}
-.game-card:has(.face-art){overflow:visible}
+.game-card:has(.face-art){overflow:hidden}
 .face-art{
-  position:relative;overflow:visible;border-radius:21px 21px 0 0;
+  position:relative;overflow:hidden;height:200px;flex:0 0 200px;
+  border-radius:21px 21px 0 0;background:none;
+}
+.face-art::before{
+  content:"";position:absolute;inset:25px 0 0;
   background:radial-gradient(ellipse at 65% 85%,#e6faff 0%,transparent 47%),
     linear-gradient(135deg,#c5efff,#75bee9);
 }
 .detective-art {
   position:absolute;
   bottom:0;
-  left:50%;
-  transform:translateX(-50%);
-  height:calc(100% + 115px);
-  width:min(100%, 390px);
+  left:0;
+  height:100%;
+  width:100%;
   object-fit:contain;
   object-position:center bottom;
   pointer-events:none;
