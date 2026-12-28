@@ -105,11 +105,11 @@ a:focus-visible{outline:3px solid #008ac5;outline-offset:4px}
 .game-illustration{height:100%;max-width:100%;object-fit:contain}
 .game-card:has(.face-art){overflow:hidden}
 .face-art{
-  position:relative;overflow:hidden;height:200px;flex:0 0 200px;
+  position:relative;overflow:hidden;height:230px;flex:0 0 230px;
   border-radius:21px 21px 0 0;background:none;
 }
 .face-art::before{
-  content:"";position:absolute;inset:25px 0 0;
+  content:"";position:absolute;inset:38px 0 0;
   background:radial-gradient(ellipse at 65% 85%,#e6faff 0%,transparent 47%),
     linear-gradient(135deg,#c5efff,#75bee9);
 }
