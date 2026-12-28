@@ -2,6 +2,9 @@
 body:has(#challengeScreen.active .round-host) {
   background: #0e2a47;
   color: #fff;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
 }
 body:has(#challengeScreen.active .round-host) .app-shell {
   display: flex;
@@ -249,16 +252,4 @@ body:has(#challengeScreen.active .round-host) #roundConnection {
 .round-host[data-phase="FINISHED"] .stage .round-list {
   overflow-y: auto;
   min-height: 0;
-}
-@media (max-width: 900px) {
-  .round-host .stage { gap: 12px; }
-  .round-host .stage .projector-board { gap: 12px; }
-  .round-host .stage .projector-board-side { padding: 12px; }
-  .round-host .stage .board-player-name { font-size: clamp(24px, 8vw, 72px); }
-  .round-host .stage .board-eyebrow,
-  .round-host .stage .board-instruction,
-  .round-host .stage .board-queue-title { font-size: clamp(12px, 2.4vw, 22px); }
-  .round-host .stage .board-actions { gap: 8px; }
-  .round-host .stage .board-actions .btn { font-size: clamp(16px, 3.5vw, 32px); }
-  .round-host .stage .board-actions .board-skip { flex-basis: 24%; width: 24%; }
 }
