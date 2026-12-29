@@ -1,0 +1,101 @@
+.frogs-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(1160px, calc(100% - 48px));
+  height: 88px;
+  margin: 0 auto;
+  padding: 0 16px;
+  color: inherit;
+  background: var(--bg, var(--hub-bg, #f1f7fc));
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.hub-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 68px;
+  padding-top: 0;
+  padding-bottom: 0;
+  background: var(--hub-bg, #f1f7fc);
+  box-shadow: 0 4px 14px #102c4510;
+  transition: background-color .2s ease, box-shadow .2s ease, backdrop-filter .2s ease;
+}
+.hub-header.is-scrolled {
+  background: color-mix(in srgb, var(--hub-bg, #f1f7fc) 72%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 5px 18px #102c4520;
+}
+.frogs-confirm {
+  width: min(92vw, 460px);
+  padding: 0;
+  border: 1px solid #456b82;
+  border-radius: 22px;
+  background: transparent;
+  color: #f5faff;
+  box-shadow: 0 24px 80px #06152288;
+}
+.frogs-confirm::backdrop { background: #061522a8; backdrop-filter: blur(4px); }
+.frogs-confirm-card { padding: 28px; border-radius: 21px; background: #15344b; }
+.frogs-confirm-mark { display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#204e6a;color:#8fd8ff;font-size:24px;font-weight:800; }
+.frogs-confirm-title { margin:16px 0 8px;font-size:24px;line-height:1.2; }
+.frogs-confirm-message { margin:0;color:#d3e5f1;font-size:16px;line-height:1.55; }
+.frogs-confirm-actions { display:flex;justify-content:flex-end;gap:10px;margin-top:24px; }
+.frogs-confirm-actions button { min-height:44px;padding:10px 16px;border:1px solid #6f96ad;border-radius:11px;background:#1b435d;color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer; }
+.frogs-confirm-actions .frogs-confirm-ok { border-color:#bd5860;background:#a83440; }
+.frogs-header .frogs-header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+.frogs-header .frogs-header-brand img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.frogs-header .frogs-header-home,
+.frogs-header .sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  color: inherit;
+  font: 600 15px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+}
+.frogs-header .frogs-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.frogs-header .toggle-icon { margin: 0; }
+.frogs-header :focus-visible { outline: 3px solid #8fd8ff; outline-offset: 3px; }
+.frogs-header + .app-shell { min-height: calc(100dvh - 88px); }
+@media (max-width: 600px) {
+  .frogs-header { width: calc(100% - 22px); padding: 0 6px; gap: 6px; }
+  .frogs-header .frogs-header-brand { font-size: 18px; gap: 5px; }
+  .frogs-header .frogs-header-brand img { width: 28px; height: 28px; }
+  .frogs-header .frogs-header-home, .frogs-header .sound-toggle { padding: 6px 8px; font-size: 13px; }
+  .frogs-header .frogs-header-controls { gap: 4px; }
+  .frogs-header .toggle-label { display: none; }
+}

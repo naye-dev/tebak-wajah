@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 340" role="img" aria-label="Maskot robot drone Frogs">
+<defs>
+  <linearGradient id="shell" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#d9f6ff"/><stop offset="1" stop-color="#55a9cc"/></linearGradient>
+  <linearGradient id="blue" x2=".7" y2="1"><stop stop-color="#55e3ff"/><stop offset=".45" stop-color="#00aeeb"/><stop offset="1" stop-color="#006cae"/></linearGradient>
+  <linearGradient id="screen" x2=".8" y2="1"><stop stop-color="#184d69"/><stop offset="1" stop-color="#071e35"/></linearGradient>
+  <radialGradient id="eye"><stop stop-color="#e9ffff"/><stop offset=".5" stop-color="#72f1ff"/><stop offset="1" stop-color="#00a9ee"/></radialGradient>
+  <radialGradient id="shadow"><stop stop-color="#051b22" stop-opacity=".65"/><stop offset="1" stop-color="#051b22" stop-opacity="0"/></radialGradient>
+  <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#83dff3"/><stop offset="1" stop-color="#12648a"/></linearGradient>
+</defs>
+<ellipse cx="200" cy="307" rx="125" ry="22" fill="url(#shadow)"/>
+<g transform="rotate(-7 200 170)">
+  <!-- Four rotor arms and their housings -->
+  <g stroke-linecap="round">
+    <path d="M145 111 80 65 M255 111 320 65 M133 174 63 197 M267 174 337 197" stroke="#13688c" stroke-width="22"/>
+    <path d="M145 106 80 60 M255 106 320 60 M133 169 63 192 M267 169 337 192" stroke="url(#shell)" stroke-width="17"/>
+  </g>
+  <g fill="url(#blue)" stroke="#3bc4ee" stroke-width="2">
+    <ellipse cx="80" cy="64" rx="23" ry="15"/><ellipse cx="320" cy="64" rx="23" ry="15"/>
+    <ellipse cx="63" cy="196" rx="23" ry="15"/><ellipse cx="337" cy="196" rx="23" ry="15"/>
+  </g>
+  <g fill="url(#metal)">
+    <rect x="75" y="43" width="10" height="18" rx="4"/><rect x="315" y="43" width="10" height="18" rx="4"/>
+    <rect x="58" y="174" width="10" height="18" rx="4"/><rect x="332" y="174" width="10" height="18" rx="4"/>
+  </g>
+  <g fill="#8ee5fa" opacity=".9">
+    <ellipse cx="80" cy="43" rx="40" ry="5"/><ellipse cx="320" cy="43" rx="40" ry="5"/>
+    <ellipse cx="63" cy="174" rx="40" ry="5"/><ellipse cx="337" cy="174" rx="40" ry="5"/>
+  </g>
+  <g fill="url(#blue)">
+    <ellipse cx="80" cy="42" rx="9" ry="7"/><ellipse cx="320" cy="42" rx="9" ry="7"/>
+    <ellipse cx="63" cy="173" rx="9" ry="7"/><ellipse cx="337" cy="173" rx="9" ry="7"/>
+  </g>
+  <!-- Landing feet -->
+  <g fill="url(#blue)" stroke="#1687b0" stroke-width="2">
+    <path d="M148 220q-17 24-14 43 7 11 30 5l15-36z"/>
+    <path d="M252 220q17 24 14 43-7 11-30 5l-15-36z"/>
+  </g>
+  <path d="M123 144q0-51 42-64 36-13 77 3 36 15 36 65l-8 47q-10 39-68 44-58 0-72-39z" fill="url(#shell)" stroke="#70c6e2" stroke-width="2"/>
+  <path d="M132 183q65 24 138-2l-5 21q-14 32-65 35-53-3-65-34z" fill="url(#blue)"/>
+  <path d="M139 132q2-27 29-34 34-9 69 2 27 9 28 36l-4 30q-5 22-28 25l-63-1q-29-4-32-28z" fill="url(#screen)" stroke="#83d6ed" stroke-width="3"/>
+  <g fill="url(#eye)">
+    <ellipse cx="168" cy="139" rx="14" ry="19"/><ellipse cx="233" cy="139" rx="14" ry="19"/>
+  </g>
+  <g fill="#fff"><ellipse cx="164" cy="132" rx="5" ry="7"/><ellipse cx="229" cy="132" rx="5" ry="7"/></g>
+  <path d="M187 162q14 14 28 0" stroke="#6ceaff" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M151 161h10m80 0h10" stroke="#4bd9ff" stroke-width="4" stroke-linecap="round" opacity=".65"/>
+  <path d="M146 103q18-20 48-20" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="200" cy="209" r="10" fill="#e0f8ff"/><circle cx="200" cy="209" r="5" fill="#079fda"/>
+</g>
+</svg>

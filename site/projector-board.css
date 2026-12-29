@@ -1,0 +1,375 @@
+/* Host presentation fills the space below the Frogs Play header. */
+html:has(#challengeScreen.active .round-host),
+body:has(#challengeScreen.active .round-host),
+:fullscreen {
+  background-color: #0e2a47;
+}
+body:has(#challengeScreen.active .round-host) {
+  background: #0e2a47;
+  color: #fff;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+body:has(#challengeScreen.active .round-host) .frogs-header {
+  background: #0e2a47;
+}
+body:has(#challengeScreen.active .round-host) .app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: calc(100dvh - 88px);
+  min-height: 0;
+  padding: 0;
+}
+body:has(#challengeScreen.active .round-host) .app-shell > footer,
+body:has(#challengeScreen.active .round-host) #roundConnection {
+  display: none;
+}
+#challengeScreen.active:has(.round-host) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-self: center;
+  width: min(94vw, 1700px);
+  min-height: 0;
+}
+#challengeScreen .challenge-card.round-host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #0e2a47;
+  color: #fff;
+  text-align: left;
+  overflow: hidden;
+}
+.round-host .stage-viewport {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.round-host .stage {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: #0e2a47;
+  color: #fff;
+  font-family: "Nunito Sans", sans-serif;
+  font-weight: 600;
+}
+.round-host .stage .projector-meta {
+  display: flex;
+  flex: 0 0 56px;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  margin: 0;
+  gap: 0;
+}
+.round-host .stage .projector-board-title {
+  margin: 0;
+  font-family: "Fredoka", sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.round-host .stage .projector-meta .round-chip {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font: 800 24px "Nunito Sans", sans-serif;
+}
+.round-host .stage .projector-fullscreen {
+  height: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 22px;
+  border: 2px solid #8fd8ff;
+  border-radius: 12px;
+  background: transparent;
+  color: #fff;
+  font: 800 18px "Nunito Sans", sans-serif;
+  box-shadow: none;
+}
+.round-host .stage .projector-board {
+  display: flex;
+  flex: 1;
+  gap: 32px;
+  min-height: 0;
+}
+.round-host .stage .projector-board-photo {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  flex: 2;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #f4d9c6;
+}
+.round-host .stage .projector-board-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.round-host .stage .board-prepare {
+  margin: 0;
+  color: #0e2a47;
+  font: 700 64px "Fredoka", sans-serif;
+}
+.round-host .stage .projector-board-side {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: clamp(16px, 2.5vw, 36px);
+  border: 3px solid #43ccff;
+  border-radius: 28px;
+  background: #16476b;
+  overflow: hidden;
+}
+.round-host .stage .board-turn,
+.round-host .stage .board-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.round-host .stage .board-eyebrow,
+.round-host .stage .board-instruction,
+.round-host .stage .board-queue-title {
+  margin: 0;
+  color: #fff;
+  font: 800 28px/1.15 "Nunito Sans", sans-serif;
+}
+.round-host .stage .board-player-name {
+  color: #fff;
+  font: 700 clamp(36px, 4vw, 72px)/1.15 "Fredoka", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  max-width: 100%;
+  min-width: 0;
+}
+.round-host .stage .board-turn { gap: 16px; min-width: 0; }
+.round-host .stage .projector-board-side { min-width: 0; }
+.round-host .stage .board-queue-list {
+  display: grid;
+  gap: 8px;
+  max-height: 170px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.round-host .stage .board-queue-list li {
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: #0e2a47;
+  color: #fff;
+  font: 800 26px/1.15 "Nunito Sans", sans-serif;
+}
+.round-host .stage .board-status {
+  align-self: flex-start;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #0e2a47;
+  color: #fff;
+  font: 800 20px "Nunito Sans", sans-serif;
+}
+.round-host .stage .board-status[hidden] { display: none; }
+.round-host .stage .board-status.status-correct { background: #157347; }
+.round-host .stage .board-status.status-wrong { background: #c0362c; }
+.round-host .stage .board-actions {
+  display: flex;
+  flex: 0 0 96px;
+  gap: 24px;
+  height: 96px;
+}
+.round-host .stage .board-actions .btn {
+  height: 96px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  color: #fff;
+  font: 700 40px "Fredoka", sans-serif;
+  box-shadow: none;
+}
+.round-host .stage .board-actions .decision-correct {
+  flex: 1;
+  background: #157347;
+}
+.round-host .stage .board-actions .decision-wrong {
+  flex: 1;
+  background: #c0362c;
+}
+.round-host .stage .board-actions .board-next {
+  background: #f4c542;
+  color: #172f43;
+  font-weight: 800;
+}
+.round-host .stage .board-actions .board-next:disabled { opacity: .55; }
+.round-host .stage .soundboard {
+  width: min(100%, 980px);
+  margin: 16px auto 0;
+  padding: 10px 14px;
+  border: 1px solid #31556c;
+  border-radius: 14px;
+  background: #17374e;
+  color: #eaf7ff;
+}
+.round-host .stage .soundboard > summary { cursor: pointer; font-weight: 800; }
+.round-host .stage .soundboard-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 8px; margin-top: 12px; }
+.round-host .stage .soundboard-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.round-host .stage .soundboard-row strong { min-width: 48px; }
+.round-host .stage .soundboard-row .btn { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+.round-host .stage .soundboard-row label input { display: none; }
+.round-host .stage .soundboard-custom { grid-column: 1 / -1; }
+.round-host .stage .soundboard-custom input[type="text"],
+.round-host .stage .soundboard-custom input[type="file"] { min-width: 0; max-width: 210px; padding: 7px; border: 1px solid #41677e; border-radius: 8px; background: #0e2a47; color: #eaf7ff; }
+.round-host .stage .soundboard-controls { display: flex; gap: 8px; margin-top: 10px; }
+.round-host .stage .board-actions .btn:disabled { opacity: .5; }
+.round-host .stage .board-actions .board-skip {
+  flex: 0 0 220px;
+  width: 220px;
+  border: 2px solid #8fd8ff;
+  background: transparent;
+  font: 800 22px "Nunito Sans", sans-serif;
+}
+.round-host > .round-exit-area {
+  display: flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0;
+}
+.round-host > .round-exit-area .btn {
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: #b9d9ed;
+  font: 800 14px "Nunito Sans", sans-serif;
+  box-shadow: none;
+}
+.round-host > .error-message:empty { display: none; }
+.round-host[data-phase="FINISHED"] .stage > h2 {
+  flex: 0 0 auto;
+  margin: 0;
+  text-align: center;
+  color: #fff;
+  font: 700 clamp(30px, 4vw, 56px)/1.1 "Fredoka", sans-serif;
+}
+.round-host[data-phase="FINISHED"] .stage > p {
+  flex: 0 0 auto;
+  margin: 0;
+  text-align: center;
+  color: #d5e8f5;
+  font: 700 clamp(16px, 1.7vw, 24px) "Nunito Sans", sans-serif;
+}
+.projector-player {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 20px;
+  min-height: min(72vh, 720px);
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px;
+  text-align: center;
+}
+.projector-player h2 { margin: 0; color: #fff; font-size: clamp(26px, 5vw, 42px); }
+.projector-player .participant-buzz {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  width: min(320px, 70vw);
+  aspect-ratio: 1;
+  min-height: 0;
+  margin: 8px 0;
+  padding: 24px;
+  overflow: visible;
+  border: 0;
+  border-radius: 50%;
+  background: #43ccff;
+  color: #073450;
+  box-shadow: 0 12px 0 #138bb7, 0 18px 36px #031a2b55;
+  font: 700 20px/1.2 "Fredoka", sans-serif;
+  white-space: normal;
+  cursor: pointer;
+  transition: transform .14s ease, background-color .2s ease, box-shadow .2s ease;
+}
+.projector-player .participant-buzz::before,
+.projector-player .participant-buzz::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  border: 3px solid #43ccff;
+  border-radius: 50%;
+  animation: buzz-ring 1.8s ease-out infinite;
+  pointer-events: none;
+}
+.projector-player .participant-buzz::after { animation-delay: .9s; }
+.buzz-hand { width: 42%; height: 42%; animation: buzz-hand 1.4s ease-in-out infinite; }
+.buzz-label { max-width: 100%; }
+.projector-player .participant-buzz:active,
+.projector-player .participant-buzz.is-pressed { transform: scale(.94); }
+.projector-player .participant-buzz.is-queued {
+  background: #2ca66d;
+  color: #fff;
+  box-shadow: 0 12px 0 #177349, 0 18px 36px #031a2b55;
+  cursor: default;
+}
+.projector-player .participant-buzz.is-queued::before,
+.projector-player .participant-buzz.is-queued::after { display: none; }
+.projector-player .participant-buzz.is-queued .buzz-hand { animation: none; }
+.projector-player .participant-buzz:disabled:not(.is-queued) {
+  opacity: 1;
+  background: #647786;
+  color: #d7e0e7;
+  box-shadow: 0 8px 0 #435461;
+  cursor: not-allowed;
+}
+.projector-player .participant-buzz:disabled::before,
+.projector-player .participant-buzz:disabled::after { display: none; }
+.projector-player .participant-buzz:disabled .buzz-hand { animation: none; }
+.projector-player .participant-status { margin: 0; color: #e4f3fc; font-size: clamp(16px, 2.5vw, 22px); }
+.projector-player > p:last-child { margin: 0; color: #b9d9ed; font-size: 16px; }
+@keyframes buzz-hand { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(4deg); } }
+@keyframes buzz-ring { 0% { transform: scale(.88); opacity: .8; } 100% { transform: scale(1.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .projector-player .participant-buzz,
+  .buzz-hand { animation: none !important; transition: none; }
+  .projector-player .participant-buzz::before,
+  .projector-player .participant-buzz::after { animation: none; }
+}

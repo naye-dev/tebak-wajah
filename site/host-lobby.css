@@ -1,0 +1,148 @@
+.host-lobby-subtitle, .host-code-label { display: none; }
+.is-host-lobby .lobby-card {
+  max-width: 1000px;
+  margin: 24px auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+.is-host-lobby .lobby-heading-code { display: none; }
+.is-host-lobby .section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.is-host-lobby .lobby-card h2 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 42px);
+  letter-spacing: -.035em;
+  line-height: 1.15;
+}
+.is-host-lobby .host-lobby-subtitle {
+  display: block;
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+.is-host-lobby .host-lobby-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: clamp(20px, 3vw, 34px);
+  border: 1px solid #276586;
+  border-radius: 22px;
+  background: linear-gradient(120deg, #102e46, #15577a);
+  color: #f1f8ff;
+}
+.is-host-lobby .host-lobby-invite .eyebrow {
+  margin: 0 0 14px;
+  color: #80d9ff;
+  font-size: 12px;
+  letter-spacing: .14em;
+  font-weight: 700;
+}
+.is-host-lobby .host-code-label {
+  display: block;
+  color: #c2ddeb;
+  font-size: 14px;
+}
+.is-host-lobby .host-lobby-code {
+  display: block;
+  margin: 2px 0 8px;
+  font-size: clamp(30px, 6vw, 64px);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: .055em;
+  overflow-wrap: anywhere;
+}
+.is-host-lobby .host-lobby-invite > p:not(.eyebrow) {
+  margin: 0 0 18px;
+  color: #d5e9f5;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.is-host-lobby .host-room-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.is-host-lobby .host-room-actions .btn { min-height: 44px; padding: 10px 18px; }
+.is-host-lobby .host-room-actions .secondary {
+  background: #ffffff12;
+  border: 1px solid #9bc9e0;
+  color: #f1f8ff;
+}
+.is-host-lobby .host-lobby-qr {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: #d5e9f5;
+  text-align: center;
+}
+.is-host-lobby .host-lobby-qr canvas {
+  width: 148px;
+  height: 148px;
+  border: 5px solid white;
+  border-radius: 10px;
+  background: white;
+  image-rendering: pixelated;
+}
+.is-host-lobby .host-lobby-qr small { font-size: 13px; }
+.is-host-lobby .lobby-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.is-host-lobby .lobby-grid > .panel {
+  padding: clamp(16px, 2.5vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.is-host-lobby .lobby-grid h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 21px;
+}
+.is-host-lobby .participant-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 10px;
+}
+.is-host-lobby .participant-list > .helper {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  font-size: 15px;
+}
+.is-host-lobby .participant-row { min-width: 0; padding: 10px; }
+.is-host-lobby .participant-row strong { font-size: 15px; }
+.is-host-lobby .participant-row small { font-size: 13px; }
+.is-host-lobby .lobby-chat-panel summary { cursor: pointer; font-weight: 600; }
+.is-host-lobby .lobby-start-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px #081e3020;
+}
+.is-host-lobby .lobby-start-bar .helper { margin: 0; font-size: 15px; }
+.is-host-lobby #startSharedGame { min-height: 48px; padding: 12px 22px; font-size: 16px; }
+.is-host-lobby #lobbyStatus { font-size: 14px; }
+@media (max-width: 600px) {
+  .is-host-lobby .lobby-card { margin: 14px auto; }
+  .is-host-lobby .host-lobby-hero { grid-template-columns: 1fr; }
+  .is-host-lobby .host-lobby-qr { justify-items: start; }
+  .is-host-lobby .lobby-start-bar { flex-wrap: wrap; }
+  .is-host-lobby #startSharedGame { width: 100%; }
+}

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="frogs-favicon.svg">
+  <script>
+    try {
+      if (sessionStorage.getItem("tebakWajahActiveHost") || sessionStorage.getItem("frogsActivePlayer"))
+        document.documentElement.classList.add("restoring-session");
+    } catch (_) {}
+  </script>
+  <style>
+    html.restoring-session .screen { display: none !important; }
+    html.restoring-session::after {
+      content: "Memulihkan sesi…";
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #0e2a47;
+      color: #fff;
+      font: 700 20px "Nunito Sans", sans-serif;
+      z-index: 100;
+    }
+  </style>
+  <title>Tebak Wajah — Frogs Play</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;family=Nunito+Sans:wght@600;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="host-lobby.css">
+  <link rel="stylesheet" href="round-ui.css">
+  <link rel="stylesheet" href="projector-board.css">
+  <link rel="stylesheet" href="frogs-header.css">
+</head>
+<body>
+  <script src="frogs-header.js"></script>
+  <main class="app-shell">
+    <div id="stickerLeft" class="sticker-slot left" aria-hidden="true"></div>
+    <div id="stickerRight" class="sticker-slot right" aria-hidden="true"></div>
+
+    <section id="homeScreen" class="screen active">
+      <div class="hero-card card">
+        <div class="entry-stage">
+          <div class="entry-kicker"><span></span> FROGS PLAY · KICK OFF 2027</div>
+          <h1>Tebak<br>Wajah<span>.</span></h1>
+          <p class="entry-intro">Amati potongan foto, peragakan gaya rekanmu, lalu tebak namanya.</p>
+          <div class="entry-art" aria-hidden="true">
+            <div class="entry-orbit"></div>
+            <img class="entry-mascot" src="detective-mascot.svg" alt="">
+          </div>
+          <div class="entry-preview" aria-label="Cuplikan ilustrasi ronde">
+            <div class="preview-picture" aria-hidden="true">
+              <svg viewBox="0 0 160 94" xmlns="http://www.w3.org/2000/svg">
+                <rect width="160" height="94" fill="#75b9d4"/>
+                <path d="M30 94 Q37 69 80 69 Q122 69 132 94" fill="#235775"/>
+                <path d="M66 64 L66 78 Q80 88 94 78 L94 64" fill="#b97853"/>
+                <ellipse cx="80" cy="41" rx="27" ry="34" fill="#e9ad80"/>
+                <path d="M53 39 Q48 9 76 6 Q111 4 109 39 L101 27 Q87 30 68 19Z" fill="#313444"/>
+                <path d="M61 40 Q66 36 72 40 M88 40 Q94 36 100 40" fill="none" stroke="#593f39" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="67" cy="44" r="2.6" fill="#283340"/><circle cx="94" cy="44" r="2.6" fill="#283340"/>
+                <path d="M79 45 L76 54 L82 55 M70 62 Q80 69 91 61" fill="none" stroke="#a46149" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span>Cuplikan ronde</span>
+          </div>
+          <div class="entry-steps" aria-label="Cara bermain">
+            <span><b>01</b> Amati</span><span><b>02</b> Peragakan</span><span><b>03</b> Tebak</span>
+          </div>
+        </div>
+        <div class="entry-form">
+        <div class="entry-kicker">RUANG PERMAINAN</div>
+        <h2>Gabung ke room</h2>
+        <p class="entry-description">Masukkan kode dari host dan nama yang akan tampil di layar.</p>
+        <form id="joinForm" class="join-form">
+          <label for="roomInput">Kode Room</label>
+          <input id="roomInput" autocomplete="off" autocapitalize="characters" placeholder="Kode dari Host" maxlength="12" required>
+          <label for="playerInput">Nama Pemain</label>
+          <input id="playerInput" autocomplete="nickname" placeholder="Masukkan nama kamu" maxlength="24" required>
+          <p id="joinError" class="error-message" role="alert"></p>
+          <button class="btn primary full" id="joinSubmit" type="submit" disabled>Gabung ke Room</button>
+        </form>
+        <button id="openHost" class="btn secondary full" type="button">Buat Room (Mode Host)</button>
+        <p id="demoRoomNote" class="tiny-note" hidden>Kode latihan lokal: <strong>MOCHI1</strong></p>
+        <p id="backendNotice" class="tiny-note">Mode room multiplayer memerlukan konfigurasi Supabase. Tanpa konfigurasi, tombol Mulai Bermain menjalankan demo lokal.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="hostScreen" class="screen">
+      <div class="card host-card">
+        <div class="section-heading">
+          <div><div class="eyebrow">PANEL PENGELOLA</div><h2>Mode Host 🛠️</h2></div>
+        </div>
+        <section class="panel question-editor">
+          <h3>1. Siapkan Foto Ronde</h3>
+          <div class="editor-grid">
+            <div>
+              <span class="field-label">Foto wajah asli</span>
+              <label class="upload-box photo-upload" for="questionUpload" tabindex="0" role="button" aria-label="Pilih foto wajah untuk ronde">
+                <span class="upload-title">＋ Unggah atau seret foto ke sini</span>
+                <small>JPG, PNG, atau WEBP • maksimal 15 MB</small>
+                <span id="questionFileName" class="upload-filename" aria-live="polite">Belum ada foto dipilih</span>
+              </label>
+              <input id="questionUpload" class="visually-hidden" type="file" accept="image/*" aria-hidden="true" tabindex="-1" hidden>
+              <p class="helper crop-instructions">Setelah foto dipilih, geser area crop. Tarik gagang biru di pojok untuk mengubah ukurannya.</p>
+              <div class="crop-layout">
+                <div><span class="mini-label">Area crop</span><canvas id="cropCanvas" width="420" height="300"></canvas></div>
+                <div><span class="mini-label">Live preview</span><canvas id="previewCanvas" width="220" height="220"></canvas></div>
+              </div>
+            </div>
+            <form id="questionForm" class="question-form">
+              <label for="correctAnswer">Nama rekan di foto</label>
+              <input id="correctAnswer" placeholder="Nama yang harus ditebak" maxlength="80" required>
+              <label for="performanceType">Jenis peragaan</label>
+              <select id="performanceType">
+                <option value="bebas">Gaya khas bebas</option>
+                <option value="sapaan">Cara menyapa</option>
+                <option value="briefing">Membuka briefing</option>
+                <option value="ide">Menjelaskan ide</option>
+                <option value="ekspresi">Ekspresi saat senang</option>
+                <option value="jargon">Ucapan khas</option>
+              </select>
+              <p class="helper">Peserta memperagakan gaya rekan yang dikenali dari foto, lalu menebak namanya.</p>
+              <details class="round-extra">
+                <summary>Info tambahan</summary>
+                <label for="targetDivision">Divisi (opsional)</label>
+                <input id="targetDivision" placeholder="Ditampilkan setelah jawaban benar" maxlength="80">
+              </details>
+              <p class="helper">Peserta memperagakan gaya target, lalu menebak namanya. Host menilai setelah jawaban benar.</p>
+              <button class="btn primary full" type="submit" disabled>Simpan Foto Ronde</button>
+              <button class="btn ghost" id="cancelQuestionEdit" type="button" hidden>Batal Edit</button>
+              <p id="hostMessage" class="helper" role="status"></p>
+            </form>
+          </div>
+        </section>
+        <section class="panel saved-rounds">
+          <div class="section-heading"><h3>Urutan Foto Ronde <span id="questionCount" class="count-pill">0</span></h3></div>
+          <div id="questionList" class="question-list"></div>
+          <p id="questionListMessage" class="helper" role="status"></p>
+        </section>
+        <section class="panel multiplayer-panel host-room-panel">
+          <h3>2. Atur Kode Room</h3>
+          <label for="hostRoomInput">Kode Room aktif</label>
+          <div class="inline-fields">
+            <input id="hostRoomInput" maxlength="12">
+            <button id="randomRoom" class="btn secondary" type="button">Acak Kode</button>
+          </div>
+          <div class="host-room-actions">
+            <button id="saveRoom" class="btn secondary" type="button">Simpan Kode</button>
+            <button id="copyHostCode" class="btn secondary" type="button">Salin Kode</button>
+            <button id="copyHostLink" class="btn secondary" type="button">Salin Link</button>
+          </div>
+          <p id="roomMessage" class="helper" role="status"></p>
+          <div class="host-lobby-action">
+            <h3>3. Buat Lobby</h3>
+            <p id="readyRoundCount" class="helper" aria-live="polite"></p>
+            <button id="createSharedRoom" class="btn primary" type="button">Buat Lobby Multiplayer</button>
+            <p id="sharedRoomMessage" class="helper" role="status"></p>
+          </div>
+          <div id="sharedRoomInfo" class="shared-room-info" hidden>
+            <strong>Kode room: <span id="sharedRoomCode"></span></strong>
+            <label for="sharedRoomLink">Tautan untuk peserta</label>
+            <div class="inline-fields">
+              <input id="sharedRoomLink" readonly>
+              <button id="copyRoomLink" class="btn secondary" type="button">Salin Tautan</button>
+            </div>
+          </div>
+        </section>
+        <details class="panel host-memes">
+          <summary>Koleksi Meme (opsional)</summary>
+          <section>
+            <label class="upload-box" for="memeUpload" tabindex="0" role="button">＋ Unggah banyak gambar meme <small>PNG, JPG, WEBP</small></label>
+            <input id="memeUpload" class="visually-hidden" type="file" accept="image/*" multiple aria-hidden="true" tabindex="-1" hidden>
+            <label class="meme-category-label" for="memeCategory">Kategori meme yang diunggah</label>
+            <select id="memeCategory">
+              <option value="all">Umum — tampil acak</option>
+              <option value="correct">Jawaban benar</option>
+              <option value="wrong">Jawaban salah</option>
+            </select>
+            <p class="helper">Meme benar atau salah tampil saat hasil tebakan. Suara opsional maksimal 8 detik dan 250 KB.</p>
+            <div class="meme-settings">
+              <label><input type="checkbox" id="memeHome" checked> Sebelum Mulai (Home)</label>
+              <label><input type="checkbox" id="memeQuestion" checked> Saat Latihan Lokal</label>
+              <label><input type="checkbox" id="memeReveal" checked> Saat Hasil Tebakan</label>
+            </div>
+            <div id="memeList" class="meme-list"><p class="helper">Belum ada meme. Unggah gambar untuk mulai.</p></div>
+            <p id="memeMessage" class="helper" role="status"></p>
+          </section>
+        </details>
+      </div>
+    </section>
+
+    <section id="lobbyScreen" class="screen">
+      <div class="card lobby-card">
+        <div class="section-heading">
+          <div><div class="eyebrow lobby-heading-code">LOBBY • ROOM <strong id="lobbyRoomCode"></strong></div><h2 id="lobbyHeading">Menunggu Host memulai...</h2><p class="host-lobby-subtitle">Undang peserta dan mulai permainan saat semuanya siap.</p></div>
+          <button id="leaveRoom" class="btn ghost" type="button">Keluar Room</button>
+        </div>
+        <section id="hostLobbyHero" class="host-lobby-hero" hidden>
+          <div class="host-lobby-invite">
+            <p class="eyebrow">UNDANG PESERTA</p>
+            <span class="host-code-label">Kode room</span>
+            <strong id="hostLobbyCode" class="host-lobby-code"></strong>
+            <p>Peserta dapat memasukkan kode atau memindai QR untuk bergabung.</p>
+            <div class="host-room-actions">
+              <button id="copyLobbyCode" class="btn primary" type="button">Salin Kode</button>
+              <button id="copyLobbyLink" class="btn secondary" type="button">Salin Tautan</button>
+            </div>
+            <input id="lobbyShareLink" type="hidden">
+          </div>
+          <div class="host-lobby-qr">
+            <canvas id="lobbyQr" width="200" height="200" role="img" aria-label="QR tautan peserta"></canvas>
+            <small id="lobbyQrStatus">Pindai untuk bergabung</small>
+          </div>
+        </section>
+        <div class="lobby-grid">
+          <section class="panel">
+            <h3>Peserta <span id="participantCount" class="count-pill">0</span></h3>
+            <div id="participantList" class="participant-list"></div>
+          </section>
+          <details id="lobbyChatPanel" class="panel lobby-chat-panel" open>
+            <summary>Obrolan Lobby</summary>
+            <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+            <form id="chatForm" class="chat-form">
+              <label class="visually-hidden" for="chatInput">Pesan chat</label>
+              <input id="chatInput" maxlength="300" placeholder="Tulis pesan..." autocomplete="off" required>
+              <button class="btn primary" type="submit">Kirim</button>
+            </form>
+            <div class="reaction-row" aria-label="Kirim reaksi">
+              <button type="button" class="reaction-btn" data-reaction="👍" aria-label="Kirim jempol">👍</button>
+              <button type="button" class="reaction-btn" data-reaction="❤️" aria-label="Kirim hati">❤️</button>
+              <button type="button" class="reaction-btn" data-reaction="😂" aria-label="Kirim tertawa">😂</button>
+              <button type="button" class="reaction-btn" data-reaction="🔥" aria-label="Kirim api">🔥</button>
+              <button type="button" class="reaction-btn" data-reaction="👏" aria-label="Kirim tepuk tangan">👏</button>
+            </div>
+            <div id="lobbyReactions" class="lobby-reactions" aria-live="polite"></div>
+          </details>
+        </div>
+        <div id="lobbyStartBar" class="lobby-start-bar" hidden>
+          <p id="lobbyStartHint" class="helper" role="status">Butuh minimal 1 peserta.</p>
+          <button id="startSharedGame" class="btn primary" type="button">Mulai Permainan</button>
+        </div>
+        <p id="lobbyStatus" class="helper" role="status"></p>
+      </div>
+    </section>
+
+    <section id="challengeScreen" class="screen">
+      <p id="roundConnection" class="helper" role="status">Menghubungkan...</p>
+      <div class="card challenge-card" id="challengeContent"></div>
+    </section>
+    <footer>TEBAK WAJAH <span>•</span> Frogs Play</footer>
+  </main>
+  <script src="supabase-config.js"></script>
+  <script src="qrcode.js"></script>
+  <script src="round-ui.js"></script>
+  <script src="round-realtime.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

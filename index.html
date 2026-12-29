@@ -35,29 +35,46 @@
       <p class="eyebrow">PILIH PERMAINAN</p>
       <h2 id="games-title">Game Arena</h2>
       <div class="game-grid">
+        <article class="game-card game-one">
+          <div class="art second-art" aria-hidden="true">
+            <svg class="game-icon controller-icon" viewBox="0 0 160 120" focusable="false">
+              <path d="M39 30h82c14 0 23 10 27 27l8 34c3 13-10 22-21 14l-20-15H45L25 105C14 113 1 104 4 91l8-34c4-17 13-27 27-27Z" fill="#132e56" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+              <path d="M48 49v30M33 64h30" stroke="#c9e9ff" stroke-width="9" stroke-linecap="round"/>
+              <circle cx="111" cy="56" r="6" fill="#8fdcff"/><circle cx="128" cy="72" r="6" fill="#fff"/>
+            </svg>
+          </div>
+          <div class="card-content">
+            <p class="status pending"><i></i> Segera hadir</p>
+            <h3>Game 1</h3>
+            <p>Permainan pertama sedang disiapkan.</p>
+            <button class="play unavailable" type="button" disabled>Belum tersedia</button>
+          </div>
+        </article>
         <article class="game-card ready">
           <div class="art face-art" aria-hidden="true"><img class="detective-art" src="detective-card.svg" alt=""></div>
           <div class="card-content">
             <p class="status"><i></i> Siap dimainkan</p>
             <h3>Tebak Wajah</h3>
-          <p>Amati potongan wajah, acungkan jari, peragakan gaya target, lalu tebak namanya.</p>
-            <a class="play" href="tebak-wajah.html">Main sekarang</a>
+            <p>Kenali rekanmu dari potongan foto!</p>
+            <div class="game-steps" aria-label="Amati, tebak, lalu tirukan">
+              <span><b>1</b> Amati</span><span><b>2</b> Tebak</span><span><b>3</b> Tirukan</span>
+            </div>
+            <a class="play" href="tebak-wajah.html"><span class="play-label">Main sekarang</span><span class="play-arrow" aria-hidden="true">→</span></a>
           </div>
         </article>
-        <article class="game-card">
-          <div class="art second-art" aria-hidden="true"><span>🎮</span></div>
-          <div class="card-content">
-            <p class="status pending"><i></i> Segera hadir</p>
-            <h3>Game 1</h3>
-            <p>Permainan berikutnya sedang disiapkan.</p>
+        <article class="game-card game-three">
+          <div class="art third-art" aria-hidden="true">
+            <svg class="game-icon trophy-icon" viewBox="0 0 120 140" focusable="false">
+              <path d="M32 17h56v40c0 22-12 37-28 37S32 79 32 57V17Z" fill="#087e9e" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+              <path d="M32 31H13v15c0 17 9 27 25 27M88 31h19v15c0 17-9 27-25 27M60 94v20M40 119h40" fill="none" stroke="#087e9e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="m60 31 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1 5-11Z" fill="#d8fbff"/>
+            </svg>
           </div>
-        </article>
-        <article class="game-card">
-          <div class="art third-art" aria-hidden="true"><span>🏆</span></div>
           <div class="card-content">
             <p class="status pending"><i></i> Segera hadir</p>
-            <h3>Game 03</h3>
-            <p>Siapkan dirimu untuk tantangan selanjutnya.</p>
+            <h3>Game 3</h3>
+            <p>Tantangan berikutnya sedang disiapkan.</p>
+            <button class="play unavailable" type="button" disabled>Belum tersedia</button>
           </div>
         </article>
       </div>
