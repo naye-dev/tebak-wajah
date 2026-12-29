@@ -255,3 +255,30 @@ body{min-height:100dvh;background:var(--g1-page);color:var(--g1-ink);font-family
 :root[data-theme="dark"] .game1-page #room .g1-board li strong{color:#9be5ff}
 @media(max-width:760px){.game1-page #room .g1-room-head{margin-bottom:14px}.game1-page #room .g1-room-grid{grid-template-columns:1fr}.game1-page #room .g1-play-area{min-height:340px}.game1-page #room .g1-card{padding:18px;border-radius:15px}}
 @media(prefers-reduced-motion:reduce){.game1-page #room .g1-play-area>.g1-primary{transition:none}}
+
+/* Host lobby UX: code, roster, and start action */
+.game1-page #room .g1-play-area{justify-content:space-between;align-items:stretch;gap:18px;padding:clamp(22px,3vw,34px)}
+.game1-page #room .g1-lobby-welcome{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.game1-page #room .g1-lobby-welcome h2{margin:0;color:#173b53;font:900 clamp(28px,3vw,36px)/1.1 "Segoe UI",system-ui,sans-serif;letter-spacing:-.8px}
+.game1-page #room .g1-lobby-welcome .g1-note{max-width:560px;text-align:left}
+.game1-page #room .g1-lobby-code{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:108px;padding:14px 20px;border:1px dashed #81c9de;border-radius:16px;background:linear-gradient(135deg,#edf9fc,#f7fbfd);text-align:center}
+.game1-page #room .g1-lobby-code span{color:#5e7d8f;font-size:11px;font-weight:900;letter-spacing:1.5px}
+.game1-page #room .g1-lobby-code strong{color:#087fa8;font:900 clamp(30px,4vw,42px)/1 "Segoe UI",system-ui,sans-serif;letter-spacing:3px}
+.game1-page #room .g1-lobby-roster{min-height:100px;padding:15px 16px;border:1px solid #e0e8ef;border-radius:14px;background:#f8fafc}
+.game1-page #room .g1-lobby-roster-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.game1-page #room .g1-lobby-roster-head h3{margin:0;color:#334b60;font:800 15px "Segoe UI",system-ui,sans-serif}
+.game1-page #room .g1-lobby-roster-head span{display:grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:9px;background:#e5f4f9;color:#087fa8;font-weight:900}
+.game1-page #room .g1-lobby-empty{margin:0;color:#728398;font-size:13px;line-height:1.45}
+.game1-page #room .g1-lobby-roster .g1-player-chips{justify-content:flex-start}
+.game1-page #room .g1-lobby-actions{display:flex;flex-direction:column;align-items:center;gap:8px}
+.game1-page #room .g1-lobby-actions .g1-primary{align-self:stretch;width:100%;min-width:0}
+.game1-page #room .g1-lobby-help{margin:0;color:#728398;font-size:12px;text-align:center}
+:root[data-theme="dark"] .game1-page #room .g1-lobby-welcome h2{color:#f4f6fb}
+:root[data-theme="dark"] .game1-page #room .g1-lobby-code{border-color:#4a728a;background:linear-gradient(135deg,#1a3044,#1d3b52)}
+:root[data-theme="dark"] .game1-page #room .g1-lobby-code span{color:#a9c5d4}
+:root[data-theme="dark"] .game1-page #room .g1-lobby-code strong{color:#67d8fa}
+:root[data-theme="dark"] .game1-page #room .g1-lobby-roster{border-color:#39435c;background:#1c2032}
+:root[data-theme="dark"] .game1-page #room .g1-lobby-roster-head h3{color:#e8f0f8}
+:root[data-theme="dark"] .game1-page #room .g1-lobby-roster-head span{background:#183b50;color:#65d6f8}
+:root[data-theme="dark"] .game1-page #room .g1-lobby-empty,:root[data-theme="dark"] .game1-page #room .g1-lobby-help{color:#aebbd0}
+@media(max-width:760px){.game1-page #room .g1-play-area{gap:15px;padding:18px}.game1-page #room .g1-lobby-code{min-height:90px}.game1-page #room .g1-lobby-roster{min-height:86px}}
