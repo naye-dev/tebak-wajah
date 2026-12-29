@@ -134,3 +134,24 @@ body{min-height:100dvh;background:var(--g1-page);color:var(--g1-ink);font-family
   .g1-host-entry{margin-top:8px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.g1-entry-card *{scroll-behavior:auto}}
+
+/* Game 1: page-scoped shared header and entry alignment */
+.game1-page .frogs-header{width:min(1200px,calc(100% - 48px));padding:0;margin-left:auto;margin-right:auto;background:#f4f6fb;color:#252b42}
+.game1-page .frogs-header .frogs-header-home{display:none}
+.game1-page .frogs-header .frogs-header-controls{margin-left:auto}
+.game1-page .frogs-header .frogs-header-controls button{background:#fff;border-color:#cdd5e2;color:#252b42}
+:root[data-theme="dark"] .game1-page .frogs-header{background:#171b2a;color:#fff}
+:root[data-theme="dark"] .game1-page .frogs-header .frogs-header-controls button{background:#232739;border-color:#4a536b;color:#fff}
+.game1-page .g1-entry-visual h1{margin:auto 0 14px}
+.game1-page .g1-entry-visual>p{margin:0 0 auto}
+.game1-page .g1-mascot-stage{top:50%;transform:translateY(-50%)}
+.game1-page .g1-host-entry{align-self:center;margin-top:12px;padding:4px 8px;min-height:30px;border:0;border-radius:6px;background:transparent;color:#177da1;text-decoration:underline;text-underline-offset:3px;box-shadow:none;transform:none}
+.game1-page .g1-host-entry:hover,.game1-page .g1-host-entry:active{background:transparent;color:#075f80;box-shadow:none;transform:none}
+:root[data-theme="dark"] .game1-page .g1-host-entry{color:#4cc9f5}
+:root[data-theme="dark"] .game1-page .g1-host-entry:hover{color:#9be5ff}
+@media(max-width:767px){
+  .game1-page .frogs-header{width:calc(100% - 20px);padding:0 5px}
+  .game1-page .g1-entry-visual h1{margin:19px 0 7px}
+  .game1-page .g1-entry-visual>p{margin:0}
+  .game1-page .g1-mascot-stage{top:16px;transform:none}
+}
