@@ -282,3 +282,66 @@ body{min-height:100dvh;background:var(--g1-page);color:var(--g1-ink);font-family
 :root[data-theme="dark"] .game1-page #room .g1-lobby-roster-head span{background:#183b50;color:#65d6f8}
 :root[data-theme="dark"] .game1-page #room .g1-lobby-empty,:root[data-theme="dark"] .game1-page #room .g1-lobby-help{color:#aebbd0}
 @media(max-width:760px){.game1-page #room .g1-play-area{gap:15px;padding:18px}.game1-page #room .g1-lobby-code{min-height:90px}.game1-page #room .g1-lobby-roster{min-height:86px}}
+
+/* Game 1 UX refinements for requested flow */
+.game1-page .g1-entry-mobile-note{display:none}
+.game1-page #setup .g1-answer-group{margin:16px 0 8px;padding:13px;border:1px solid #dfe7ef;border-radius:13px;background:#f8fafc}
+.game1-page #setup .g1-answer-group h3{margin:0 0 4px;color:#334b60;font:800 14px "Segoe UI",system-ui,sans-serif}
+.game1-page #setup .g1-answer-group .g1-answer-fields label{margin:9px 0 3px}
+.game1-page #setup .g1-field-error{min-height:0;margin:4px 0 0;color:#b43d46;font-size:13px;font-weight:700}
+.game1-page #setup .g1-setup-summary{margin:8px 0 0;color:#61758b;font-size:13px;font-weight:800}
+.game1-page #setup #createRoom{margin-top:7px}
+:root[data-theme="dark"] .game1-page #setup .g1-answer-group{border-color:#39435c;background:#1c2032}
+:root[data-theme="dark"] .game1-page #setup .g1-answer-group h3{color:#e8f0f8}
+:root[data-theme="dark"] .game1-page #setup .g1-setup-summary{color:#b0b8ca}
+:root[data-theme="dark"] .game1-page #setup .g1-field-error{color:#ff9c9f}
+.game1-page #room #roomCode{display:none}
+.game1-page #room .g1-lobby-action-count{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 2px;color:#526b80;font-size:14px}
+.game1-page #room .g1-lobby-action-count strong{display:grid;place-items:center;min-width:30px;height:30px;padding:0 7px;border-radius:9px;background:#e5f4f9;color:#087fa8;font-size:15px}
+.game1-page #room .g1-board-empty{display:block;padding:16px 13px;border:1px dashed #cbd8e2;border-radius:11px;background:#f8fafc;color:#718297;font-size:14px;line-height:1.45}
+.game1-page #room .g1-live-meta{color:#4b6c83;font-size:13px}
+.game1-page #room .g1-live-timer{align-self:flex-start;min-width:82px;padding:9px 15px;border:1px solid #cbe6ef;border-radius:12px;background:#eaf7fb;color:#087fa8;font-size:18px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+.game1-page #room .g1-live-options{grid-template-columns:1fr 1fr;gap:12px}
+.game1-page #room .g1-live-option{min-height:76px;padding:13px 15px;border:1px solid #d4e0e9;border-radius:14px;background:#f7f9fc;color:#23384d;font:700 17px/1.35 "Segoe UI",system-ui,sans-serif;transition:transform .12s ease,border-color .12s ease,background .12s ease}
+.game1-page #room .g1-live-option:not(:disabled):hover{transform:translateY(-2px);border-color:#4cc9f5;background:#edf9fd}
+.game1-page #room .g1-live-option b{width:36px;height:36px;flex-basis:36px;border-radius:10px;background:#e3f3f9;color:#087fa8;font-size:16px}
+.game1-page #room .g1-host-reveal{align-self:stretch;min-height:58px;border-radius:14px;font-size:18px}
+.game1-page #room .g1-final-list{grid-template-columns:1fr;gap:8px;max-height:min(48vh,440px);min-height:220px;overflow-y:auto;margin:12px 0 0;padding:2px 6px 2px 2px;color:#26384a;font-size:16px}
+.game1-page #room .g1-final-list li{padding:12px 14px;border:1px solid #dfe7ef;border-radius:11px;background:#f7f9fc;font-weight:700;line-height:1.35}
+.game1-page #room .g1-final-list li:nth-child(-n+3){border-color:#b8dbe7;background:#edf8fb;color:#135f7a}
+.game1-page #room:has(.g1-live-options) .g1-board{transition:opacity .15s ease}
+.game1-page #room .g1-live-podium{flex:0 0 auto}
+.g1-close-dialog{width:min(92vw,480px);padding:0;border:1px solid #d2dce6;border-radius:20px;background:transparent;color:#223247;box-shadow:0 24px 80px #06152266}
+.g1-close-dialog::backdrop{background:#0c1422aa;backdrop-filter:blur(4px)}
+.g1-close-dialog-card{padding:25px;border-radius:19px;background:#fff}
+.g1-close-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:#e8f5fa;color:#087fa8;font-size:20px;font-weight:900}
+.g1-close-dialog-card h2{margin:15px 0 6px;font:900 25px "Segoe UI",system-ui,sans-serif}
+.g1-close-dialog-card p{margin:0;color:#61758b;font-size:15px;line-height:1.5}
+.g1-close-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:23px}
+.g1-close-actions button{min-height:44px;padding:0 16px;border-radius:11px;font:800 14px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+.g1-close-actions .g1-primary{order:0;background:#087fa8;color:#fff}
+.g1-close-danger{border:1px solid #d7a3a8;background:#fff;color:#a33442}
+.g1-close-danger:hover{background:#fff0f1}
+:root[data-theme="dark"] .game1-page #room .g1-lobby-action-count{color:#c2ccda}
+:root[data-theme="dark"] .game1-page #room .g1-lobby-action-count strong{background:#183b50;color:#65d6f8}
+:root[data-theme="dark"] .game1-page #room .g1-board-empty{border-color:#4a536b;background:#1c2032;color:#b0b8ca}
+:root[data-theme="dark"] .game1-page #room .g1-live-meta{color:#a9c5d4}
+:root[data-theme="dark"] .game1-page #room .g1-live-timer{border-color:#36566b;background:#183b50;color:#65d6f8}
+:root[data-theme="dark"] .game1-page #room .g1-live-option{border-color:#4a536b;background:#1c2032;color:#f2f6fb}
+:root[data-theme="dark"] .game1-page #room .g1-live-option:not(:disabled):hover{border-color:#4cc9f5;background:#22334a}
+:root[data-theme="dark"] .game1-page #room .g1-live-option b{background:#183b50;color:#65d6f8}
+:root[data-theme="dark"] .game1-page #room .g1-final-list{color:#e6edf6}
+:root[data-theme="dark"] .game1-page #room .g1-final-list li{border-color:#39435c;background:#1c2032;color:#e6edf6}
+:root[data-theme="dark"] .game1-page #room .g1-final-list li:nth-child(-n+3){border-color:#365c70;background:#1b3445;color:#a9e5f8}
+:root[data-theme="dark"] .g1-close-dialog{border-color:#4a536b;color:#f4f6fb}
+:root[data-theme="dark"] .g1-close-dialog-card{background:#232739}
+:root[data-theme="dark"] .g1-close-mark{background:#183b50;color:#65d6f8}
+:root[data-theme="dark"] .g1-close-dialog-card p{color:#b0b8ca}
+:root[data-theme="dark"] .g1-close-danger{border-color:#70424d;background:#392631;color:#ffb2b5}
+:root[data-theme="dark"] .g1-close-danger:hover{background:#4a2c38}
+@media(max-width:767px){.game1-page .g1-entry-mobile-note{display:block;margin:7px 0 0;color:#e0f2fa;font-size:12px;font-weight:700}.game1-page #room .g1-live-options{grid-template-columns:1fr}.game1-page #room .g1-live-option{min-height:66px;font-size:16px}.game1-page #room .g1-final-list{max-height:55vh;min-height:180px;font-size:15px}.g1-close-actions{flex-direction:column}.g1-close-actions button{width:100%}}
+@media(prefers-reduced-motion:reduce){.game1-page #room .g1-live-option,.game1-page #room .g1-board{transition:none}}
+
+/* Final ranking and mobile visibility */
+.game1-page #room.final-results .g1-room-grid{grid-template-columns:1fr}.game1-page #room.final-results .g1-board{display:none}.game1-page #room.final-results .g1-final-list{max-height:min(52vh,520px);min-height:260px}.game1-page #room.final-results .g1-live-podium{height:clamp(185px,26vh,245px)}
+@media(max-width:767px){.game1-page #room:not(.participant-answered) .g1-board{display:none}.game1-page #room.final-results .g1-final-list{max-height:56vh;min-height:220px}.game1-page #room.final-results .g1-room-grid{grid-template-columns:1fr}}
