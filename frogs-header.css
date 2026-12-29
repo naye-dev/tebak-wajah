@@ -14,12 +14,15 @@
   background: var(--bg, var(--hub-bg, #f1f7fc));
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-.hub-header { position: relative; z-index: 2; background: var(--hub-bg, #f1f7fc); }
-html:has(.hub-header), body:has(.hub-header) {
-  height: auto;
-  min-height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
+.hub-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 68px;
+  padding-top: 0;
+  padding-bottom: 0;
+  background: var(--hub-bg, #f1f7fc);
+  box-shadow: 0 4px 14px #102c4510;
 }
 .frogs-confirm {
   width: min(92vw, 460px);
