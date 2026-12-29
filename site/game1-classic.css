@@ -1,0 +1,62 @@
+*{box-sizing:border-box}
+:root{font-family:"Nunito Sans","Segoe UI",sans-serif;color:#18384f;background:#f3f7f9}
+body{margin:0;min-height:100vh;background:#f3f7f9}
+.classic-header{height:72px;background:#fff;border-bottom:1px solid #dbe6eb}
+.classic-header-in{width:min(94vw,1260px);height:100%;margin:auto;display:flex;align-items:center;gap:24px}
+.classic-brand{display:flex;align-items:center;gap:9px;color:#18384f;font-size:19px;text-decoration:none;font-family:"Fredoka",sans-serif;font-weight:600}
+.classic-brand img{width:34px;height:34px;border-radius:50%}
+.classic-header-in>span{color:#6c8190;font-size:10px;font-weight:900;letter-spacing:1px}
+.classic-header-in>a:last-child{margin-left:auto;color:#28738f;text-decoration:none;font-size:13px;font-weight:800}
+.classic-main{width:min(94vw,1260px);margin:22px auto}
+.classic-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.classic-title h1{margin:0;color:#153b56;font:700 clamp(34px,4vw,46px)/1 "Fredoka",sans-serif;letter-spacing:-1.8px;-webkit-text-stroke:.35px currentColor}.classic-title h1 span{color:#13a9d7}
+.classic-title h1 span{color:#09a8dc}
+.classic-room{display:flex;align-items:center;gap:9px;padding:7px 9px 7px 12px;border:1px solid #d4e2e8;border-radius:9px;background:#fff}
+.classic-room small{color:#6b8290;font-size:9px;font-weight:900;letter-spacing:1px}.classic-room b{font-size:16px;letter-spacing:1px}
+.classic-room button,.view-all,.final-ranking{border:0;border-radius:7px;background:#e5f4f9;color:#176987;padding:7px 10px;font:inherit;font-size:12px;font-weight:900;cursor:pointer}
+.classic-tabs{display:flex;gap:5px;margin-bottom:10px}
+.classic-tabs button{padding:8px 13px;border:1px solid #d5e2e8;border-radius:8px;background:#fff;color:#587181;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.classic-tabs button.active{border-color:#09a8dc;background:#09a8dc;color:#fff}
+.classic-panel{display:none;min-height:500px;padding:18px;border:1px solid #d6e3e9;border-radius:14px;background:#fff}
+.classic-panel.active{display:block}
+.classic-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;color:#567487;font-size:12px;font-weight:900}
+.classic-meta span{display:flex;align-items:center;gap:8px}.classic-meta span i{width:8px;height:8px;border-radius:50%;background:#37a7c9}.classic-meta span b{color:#8499a5}
+.classic-meta>strong{color:#234c63}
+.timer{display:grid;place-items:center;width:44px;height:44px;border:3px solid #54b8d5;border-radius:50%;color:#176987;font:700 19px "Fredoka",sans-serif}
+.progress{height:5px;margin-bottom:16px;border-radius:5px;background:#e4edf1;overflow:hidden}.progress i{display:block;width:68%;height:100%;background:#38a9cc}
+.classic-content{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,.8fr);gap:14px}
+.question-card,.classic-board{border:1px solid #dce7ec;border-radius:11px;background:#f8fbfc}
+.question-card{padding:clamp(16px,2.4vw,28px)}
+.question-tag{display:inline-block;margin-bottom:10px;padding:4px 8px;border-radius:5px;background:#e5f4f9;color:#287992;font-size:10px;font-weight:900;letter-spacing:.7px}
+.question-card h2{margin:0 0 18px;color:#18384f;font:600 clamp(24px,2.7vw,34px)/1.18 "Fredoka",sans-serif;letter-spacing:-.45px}
+.classic-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.option{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border:1px solid transparent;border-radius:9px;color:#18384f;font-weight:850}
+.option b{display:grid;place-items:center;width:29px;height:29px;border-radius:7px;background:#ffffffb8;font-size:13px}
+.option.blue{background:#e3f5fb;border-color:#b9e1ee}.option.purple{background:#eaf3f7;border-color:#d2e3e9}.option.green{background:#e6f4f2;border-color:#c9e6e0}.option.orange{background:#edf4f7;border-color:#d2e1e7}
+.question-card footer{display:flex;justify-content:space-between;margin-top:15px;padding-top:11px;border-top:1px solid #dce7ec;color:#718592;font-size:11px}
+.question-card footer b{color:#234f66}
+.classic-board{padding:13px}
+.board-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:9px;border-bottom:1px solid #e0e9ed}
+.board-head h2{margin:0;font:600 19px "Fredoka",sans-serif}.board-head span{padding:4px 7px;border-radius:5px;background:#eaf3f7;color:#347b98;font-size:10px;font-weight:900}
+.classic-board ol{display:grid;gap:5px;margin:10px 0;padding:0;list-style:none}
+.classic-board li{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid #e3eaee;border-radius:7px;background:#fff;font-size:12px}
+.classic-board li>b{width:18px;color:#2580a0}.classic-board li span{flex:1}.classic-board li strong{color:#315d73}
+.classic-board li:first-child{border-color:#b7dbe7;background:#e9f7fb}
+.view-all{width:100%;margin-top:4px}
+.classic-categories{display:flex;justify-content:center;gap:8px;margin-top:13px}
+.classic-categories span{padding:5px 9px;border-radius:5px;background:#f0f5f7;color:#718592;font-size:10px;font-weight:900}
+.classic-categories .selected{background:#e3f5fb;color:#187c9c}.classic-categories .done{color:#398273}
+.classic-page-heading{text-align:center;margin:4px 0 15px}.classic-page-heading small{color:#46839a;font-size:10px;font-weight:900;letter-spacing:1px}.classic-page-heading h2{margin:3px 0;font:700 30px "Fredoka",sans-serif;letter-spacing:-.7px}.classic-page-heading span{color:#778d99;font-size:12px}
+.classic-ranking{width:min(660px,100%);margin:auto}
+.classic-ranking ol{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0;padding:0;list-style:none}
+.classic-ranking li{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid #e0e8ec;border-radius:7px;background:#f8fbfc;font-size:12px}
+.classic-ranking li>b{width:24px;color:#267a98}.classic-ranking li span{flex:1}.classic-ranking li strong{color:#426477;font-size:11px}
+.classic-ranking li.winner{border-color:#b8dce7;background:#e9f7fb}
+.classic-podium{display:flex;align-items:end;justify-content:center;gap:14px;width:min(620px,100%);height:320px;margin:auto}
+.podium-place{display:flex;flex:1;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.podium-place small{color:#387c96;font-size:9px;font-weight:900;letter-spacing:.8px}.podium-place>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 16px "Fredoka",sans-serif}.podium-place>span{color:#718592;font-size:11px}
+.podium-place>div{display:grid;place-items:start center;width:100%;padding-top:11px;border:1px solid #acd0dc;border-bottom:0;border-radius:8px 8px 0 0;background:#e5f0f4;color:#34718a;font-size:25px;font-weight:900}
+.podium-place.first>div{height:142px;background:#d9f0f6;border-color:#85c2d3}.podium-place.second>div{height:104px}.podium-place.third>div{height:76px}
+.final-ranking{display:block;margin:12px auto 0}
+.classic-footer{padding-top:15px;text-align:center;color:#8799a3;font-size:10px;font-weight:800;letter-spacing:1px}
+@media(max-width:720px){.classic-header-in{width:94vw;gap:10px}.classic-header-in>span{display:none}.classic-main{margin-top:15px}.classic-title h1{font-size:26px}.classic-content{grid-template-columns:1fr}.classic-panel{padding:12px}.classic-options{grid-template-columns:1fr}.classic-ranking ol{grid-template-columns:1fr}.classic-categories{gap:5px}.classic-categories span{font-size:9px}.classic-podium{gap:7px;height:290px}.podium-place>b{font-size:12px}}

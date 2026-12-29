@@ -1,0 +1,46 @@
+*{box-sizing:border-box}
+:root{font-family:"Nunito Sans",system-ui,sans-serif;color:#17394f;background:#f2f7f9}
+body{margin:0;min-height:100vh;background:#f2f7f9}
+.g1-header{height:76px;padding:0 max(3vw,20px);display:flex;align-items:center;gap:24px;background:#fff;border-bottom:1px solid #dbe7ec}
+.g1-brand{display:flex;align-items:center;gap:9px;color:#17394f;text-decoration:none;font:600 20px "Fredoka",sans-serif}.g1-brand img{width:36px;height:36px;border-radius:50%}
+.g1-header>span{color:#65808f;font-size:10px;font-weight:900;letter-spacing:1.2px}.g1-header>a:last-child{margin-left:auto;color:#28758f;text-decoration:none;font-size:13px;font-weight:800}
+.g1-app{width:min(94vw,1120px);margin:32px auto}
+.g1-screen{display:none}.g1-screen.active{display:block}
+.g1-welcome{padding:48px 42px;border:1px solid #d4e3e9;border-radius:18px;background:#fff;text-align:center;box-shadow:0 8px 30px #123e5a0d}
+.g1-kicker{color:#2183a2;font-size:11px;font-weight:900;letter-spacing:1.2px}
+.g1-welcome h1{margin:9px 0 4px;color:#123b56;font:700 clamp(42px,7vw,70px)/1 "Fredoka",sans-serif;letter-spacing:-2px}.g1-welcome h1 span{color:#12a8d5}
+.g1-welcome>p:not(.g1-error){margin:0;color:#67808e}
+.g1-entry-actions{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:24px}.g1-entry-actions form{display:flex;gap:8px}
+.g1-entry-actions input,.g1-card input,.g1-card select{height:42px;padding:0 12px;border:1px solid #cbdde5;border-radius:8px;background:#fff;color:#18384f;font:600 14px "Nunito Sans",sans-serif}
+.g1-primary,.g1-secondary{min-height:42px;padding:0 18px;border:0;border-radius:8px;font:800 14px "Nunito Sans",sans-serif;cursor:pointer}
+.g1-primary{background:#087fa8;color:#fff}.g1-primary:hover{background:#066d91}.g1-secondary{border:1px solid #b7d5e1;background:#eaf5f8;color:#176b88}
+.g1-primary:disabled{opacity:.5;cursor:not-allowed}.g1-error{min-height:20px;color:#b43d36;font-size:13px}
+.g1-how{display:flex;justify-content:center;gap:24px;margin:20px;color:#5d7786;font-size:12px}.g1-how b{color:#2382a0;letter-spacing:.8px}
+.g1-page-head,.g1-room-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.g1-page-head h1,.g1-room-head h1{margin:3px 0;color:#143b55;font:700 34px/1.1 "Fredoka",sans-serif}.g1-room-head h1 span{color:#118cb2}
+.g1-text-button{padding:8px 12px;border:1px solid #cbdde5;border-radius:8px;background:#fff;color:#37677e;font:800 12px "Nunito Sans",sans-serif}
+.g1-setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.g1-card{min-width:0;padding:18px;border:1px solid #d4e3e9;border-radius:12px;background:#fff}
+.g1-card h2{display:flex;justify-content:space-between;margin:0 0 13px;font:600 20px "Fredoka",sans-serif}.g1-card h2 small{color:#2086a5}
+.g1-card label{display:flex;flex-direction:column;gap:5px;margin:10px 0;color:#537080;font-size:12px;font-weight:800}
+.g1-answer-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.g1-card .wide{width:100%;margin-top:9px}
+.g1-question-list{display:grid;gap:6px;max-height:180px;overflow:auto;margin:0 0 12px;padding:0;list-style:none}
+.g1-question-list li{display:flex;align-items:center;gap:8px;padding:7px;border-radius:6px;background:#f1f6f8;font-size:12px}
+.g1-question-list li>b{color:#1581a1}.g1-question-list li span{flex:1}.g1-question-list li button{border:0;background:transparent;color:#a34d4a;font-size:11px}
+.g1-room-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,.8fr);gap:14px}
+.g1-play-area{min-height:410px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:14px}
+.g1-play-area h2{margin:0;color:#18384f;font:600 clamp(25px,3vw,36px)/1.2 "Fredoka",sans-serif}
+.g1-play-area>h2:first-child{text-align:center}.g1-play-area .g1-note{margin:0;color:#607d8c;text-align:center}
+.g1-player-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}.g1-player-chips span{padding:6px 10px;border-radius:20px;background:#e8f3f7;color:#37687e;font-size:12px;font-weight:800}
+.g1-play-area>.g1-primary{align-self:center;min-width:190px}
+.g1-board-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #e0e9ed}.g1-board-head h2{margin:0;font:600 20px "Fredoka",sans-serif}.g1-board-head>strong{padding:6px 10px;border-radius:7px;background:#e7f3f7;color:#24768f}
+.g1-board ol{display:grid;gap:6px;margin:11px 0;padding:0;list-style:none}.g1-board li{display:flex;gap:9px;align-items:center;padding:8px;border:1px solid #e0e9ed;border-radius:7px;background:#fafcfd;font-size:12px}.g1-board li>b{width:18px;color:#1883a3}.g1-board li span{flex:1}.g1-board li strong{color:#315f75}.g1-board li:first-child{border-color:#aad5e1;background:#eef8fa}
+.g1-live-meta{display:flex;justify-content:space-between;color:#227b97;font-size:11px;font-weight:900;letter-spacing:.7px}
+.g1-live-timer{align-self:flex-start;padding:6px 12px;border-radius:20px;background:#e8f5f8;color:#167897;font-weight:900}
+.g1-live-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.g1-live-option{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 11px;border:1px solid #cadfe7;border-radius:8px;background:#f3f8fa;color:#23495f;text-align:left;font:800 13px "Nunito Sans",sans-serif}
+.g1-live-option:not(:disabled){cursor:pointer}.g1-live-option:not(:disabled):hover{border-color:#39a9ca;background:#e7f6fa}.g1-live-option:disabled{opacity:.85}
+.g1-live-option b{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:#dceef4;color:#167a98;flex:0 0 28px}.g1-live-option span{line-height:1.25}
+.g1-reveal{padding:13px;border-radius:8px;background:#e4f4f8;color:#136c86;font-weight:900}
+.g1-live-podium{display:flex;align-items:end;justify-content:center;gap:10px;height:220px}.g1-podium-place{display:flex;flex:1;max-width:180px;flex-direction:column;align-items:center;gap:5px}.g1-podium-place small{color:#287b94;font-weight:900;font-size:10px}.g1-podium-place b{font:600 17px "Fredoka",sans-serif}.g1-podium-place span{color:#69818e;font-size:11px}.g1-podium-place strong{display:grid;place-items:start center;width:100%;padding-top:8px;border:1px solid #bad7e0;border-bottom:0;border-radius:8px 8px 0 0;background:#e7f1f5;color:#36798e;font:700 22px "Fredoka",sans-serif}.g1-podium-place.p0 strong{height:105px;background:#d5edf4}.g1-podium-place.p1 strong{height:78px}.g1-podium-place.p2 strong{height:55px}
+.g1-final-list{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:110px;overflow:auto;margin:8px 0;padding:0;list-style:none;color:#526f7e;font-size:11px}
+.g1-error{margin:7px 0}.g1-screen:not(#entry)>.g1-error{color:#b33e39}
+@media(max-width:720px){.g1-header{height:64px;gap:10px;padding:0 12px}.g1-brand{font-size:17px}.g1-brand img{width:30px;height:30px}.g1-header>span{display:none}.g1-app{width:94vw;margin:18px auto}.g1-welcome{padding:32px 16px}.g1-entry-actions,.g1-entry-actions form{flex-direction:column;width:100%}.g1-entry-actions input,.g1-entry-actions button{width:100%}.g1-how{gap:8px;flex-wrap:wrap;font-size:10px}.g1-setup-grid,.g1-room-grid{grid-template-columns:1fr}.g1-live-options{grid-template-columns:1fr}.g1-play-area{min-height:350px}.g1-final-list{grid-template-columns:1fr 1fr}}

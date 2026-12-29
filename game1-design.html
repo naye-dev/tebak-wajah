@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0e2a47">
+  <title>Game 1 — FROGS Inside | Frogs Play</title>
+  <link rel="icon" type="image/svg+xml" href="frogs-favicon.svg">
+  <link rel="stylesheet" href="frogs-header.css">
+  <link rel="stylesheet" href="game1-design.css">
+</head>
+<body>
+  <header class="frogs-header">
+    <div class="frogs-header-inner">
+      <a class="frogs-brand" href="index.html"><img src="frogs-logo.png" alt=""> <span>Frogs Play</span></a>
+      <a class="g1-back" href="index.html">Game Arena</a>
+      <div class="g1-event">KICK OFF 2027</div>
+    </div>
+  </header>
+  <main class="g1-shell">
+    <section class="g1-heading">
+      <div><p class="g1-kicker">GAME 1 · KUIS PENGETAHUAN FROGS</p><h1>FROGS <span>INSIDE</span></h1><p>Seberapa kenal kamu dengan FROGS?</p></div>
+      <div class="g1-room"><span>ROOM</span><strong>F7K2P</strong><button type="button" id="copyCode">Salin kode</button></div>
+    </section>
+    <nav class="g1-tabs" aria-label="Pratinjau layar"><button class="active" data-view="question">Layar soal</button><button data-view="ranking">Ranking</button><button data-view="podium">Podium akhir</button></nav>
+    <section class="g1-view active" id="view-question">
+      <div class="g1-topline"><div><span class="live-dot"></span> LIVE GAME <b>·</b> 24 peserta</div><strong>SOAL 04 <span>/ 12</span></strong><div class="g1-timer"><span>WAKTU</span><b>12</b><i><em></em></i></div></div>
+      <div class="g1-question-layout">
+        <article class="g1-question">
+          <p class="g1-category">FROGS PEOPLE <span>FUN FACT KARYAWAN</span></p>
+          <h2>Divisi mana yang pertama kali menerapkan program ini?</h2>
+          <p class="g1-hint">Pilih satu jawaban di HP kamu sebelum waktu habis.</p>
+          <div class="g1-answers">
+            <div class="g1-answer"><b>A</b><span>People &amp; Culture</span></div><div class="g1-answer"><b>B</b><span>Engineering</span></div>
+            <div class="g1-answer"><b>C</b><span>Operations</span></div><div class="g1-answer"><b>D</b><span>Commercial</span></div>
+          </div>
+          <div class="g1-question-foot"><span>Jawaban masuk <b>18 / 24</b></span><span>Jawaban benar dibuka setelah timer selesai</span></div>
+        </article>
+        <aside class="g1-sidebar"><div class="g1-score-head"><div><p>KLASEMEN SEMENTARA</p><h2>Top pemain</h2></div><strong>04/12</strong></div>
+          <ol class="g1-leaders"><li><span class="rank">01</span><span class="avatar">AR</span><span class="player">Ayu Rahma</span><b>380</b></li><li><span class="rank">02</span><span class="avatar">DM</span><span class="player">Dimas M.</span><b>350</b></li><li><span class="rank">03</span><span class="avatar">SA</span><span class="player">Sinta A.</span><b>320</b></li><li><span class="rank">04</span><span class="avatar">BF</span><span class="player">Bima F.</span><b>280</b></li><li><span class="rank">05</span><span class="avatar">NR</span><span class="player">Nadia R.</span><b>260</b></li></ol>
+          <div class="g1-participants"><span><i></i> 24 peserta bermain</span><b>Ranking lengkap tersedia di akhir</b></div>
+        </aside>
+      </div>
+      <div class="g1-categories"><span>01 <b>Kenal FROGS</b></span><i></i><span class="current">02 <b>FROGS People</b></span><i></i><span>03 <b>Values in Action</b></span></div>
+    </section>
+    <section class="g1-view" id="view-ranking">
+      <div class="g1-result-head"><p class="g1-kicker">KLASEMEN SEMENTARA · SETELAH SOAL 8</p><h2>Semua pemain ikut bersaing.</h2><p>Peringkat diperbarui berdasarkan jawaban benar dan waktu menjawab.</p></div>
+      <div class="g1-full-rank"><div class="g1-rank-summary"><strong>RANKING PESERTA</strong><span>40 pemain <b>·</b> 8 dari 12 soal</span></div><ol><li class="top"><b>01</b><span>Ayu Rahma</span><strong>780 poin</strong></li><li class="top"><b>02</b><span>Dimas M.</span><strong>740 poin</strong></li><li class="top"><b>03</b><span>Sinta A.</span><strong>710 poin</strong></li><li><b>04</b><span>Bima F.</span><strong>680 poin</strong></li><li><b>05</b><span>Nadia R.</span><strong>650 poin</strong></li><li><b>06</b><span>Rizky P.</span><strong>630 poin</strong></li><li><b>07</b><span>Fajar A.</span><strong>610 poin</strong></li><li><b>08</b><span>Putri N.</span><strong>590 poin</strong></li><li><b>09</b><span>Andi S.</span><strong>570 poin</strong></li><li><b>10</b><span>Rani K.</span><strong>540 poin</strong></li></ol></div>
+    </section>
+    <section class="g1-view" id="view-podium">
+      <div class="g1-podium-intro"><p class="g1-kicker">GAME SELESAI</p><h2>Inilah juara FROGS Inside!</h2><p>Terima kasih sudah ikut bermain. Ranking lengkap memuat seluruh peserta.</p></div>
+      <div class="g1-podium"><article class="place second"><span class="place-label">JUARA 2</span><div class="medal">2</div><strong>Dimas M.</strong><span>1.080 poin</span><div class="block">2</div></article><article class="place first"><span class="place-label">JUARA 1</span><div class="medal">1</div><strong>Ayu Rahma</strong><span>1.240 poin</span><div class="block">1</div></article><article class="place third"><span class="place-label">JUARA 3</span><div class="medal">3</div><strong>Sinta A.</strong><span>1.020 poin</span><div class="block">3</div></article></div>
+      <div class="g1-winner-note">PODIUM UNTUK 3 PEMENANG <span>·</span> RANKING AKHIR MENAMPILKAN SEMUA PESERTA</div>
+    </section>
+    <footer class="g1-footer">FROGS PLAY <span>·</span> KICK OFF 2027</footer>
+  </main>
+  <script>
+    document.querySelectorAll('.g1-tabs button').forEach(button=>button.addEventListener('click',()=>{
+      document.querySelectorAll('.g1-tabs button').forEach(item=>item.classList.toggle('active',item===button));
+      document.querySelectorAll('.g1-view').forEach(view=>view.classList.toggle('active',view.id==='view-'+button.dataset.view));
+    }));
+    document.getElementById('copyCode').addEventListener('click',async event=>{
+      try{await navigator.clipboard.writeText('F7K2P');event.currentTarget.textContent='Tersalin';setTimeout(()=>event.currentTarget.textContent='Salin kode',1400)}catch{}
+    });
+  </script>
+</body>
+</html>
