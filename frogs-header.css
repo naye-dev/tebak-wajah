@@ -14,7 +14,7 @@
   background: var(--bg, var(--hub-bg, #f1f7fc));
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-.hub-header { position: sticky; top: 0; z-index: 50; background: var(--hub-bg, #f1f7fc); }
+.hub-header { position: relative; z-index: 2; background: var(--hub-bg, #f1f7fc); }
 .frogs-confirm {
   width: min(92vw, 460px);
   padding: 0;
