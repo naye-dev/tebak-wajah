@@ -213,3 +213,45 @@ body{min-height:100dvh;background:var(--g1-page);color:var(--g1-ink);font-family
 :root[data-theme="dark"] .game1-page .g1-host-entry{border-color:#4a536b;background:#232739;color:#d8e1ec}
 :root[data-theme="dark"] .game1-page .g1-host-entry:hover,:root[data-theme="dark"] .game1-page .g1-host-entry:focus-visible{border-color:#52657e;background:#2b3248;color:#fff}
 @media(prefers-reduced-motion:reduce){.game1-page .g1-host-entry{transition:none}}
+
+/* Game 1 lobby polish */
+.game1-page #room{max-width:1200px;margin:0 auto}
+.game1-page #room .g1-room-head{align-items:flex-end;margin:0 0 22px;padding:0 2px 16px;border-bottom:1px solid #dce5ed}
+.game1-page #room .g1-room-head h1{margin:5px 0 0;color:#173b53;font:900 clamp(30px,3.4vw,40px)/1.05 "Segoe UI",system-ui,sans-serif;letter-spacing:-1.2px}
+.game1-page #room .g1-room-head h1 span{display:inline-block;margin-left:5px;padding:3px 11px;border-radius:9px;background:#e5f5fb;color:#087fa8;font:900 .86em/1.1 "Segoe UI",system-ui,sans-serif;letter-spacing:.5px}
+.game1-page #room .g1-text-button{min-height:42px;padding:0 16px;border:1px solid #cbd7e2;border-radius:11px;background:#fff;color:#526375;font:700 14px "Segoe UI",system-ui,sans-serif}
+.game1-page #room .g1-room-grid{grid-template-columns:minmax(0,1.65fr) minmax(270px,.8fr);gap:18px;align-items:stretch}
+.game1-page #room .g1-card{min-width:0;padding:24px;border:1px solid #dce5ed;border-radius:18px;background:#fff;color:#202b3c;box-shadow:0 8px 26px #152b3b0c}
+.game1-page #room .g1-play-area{min-height:clamp(390px,52vh,480px);gap:18px;background:radial-gradient(ellipse at 50% 40%,#f0f9fc 0,#fff 62%)}
+.game1-page #room .g1-play-area h2{color:#173b53;font:900 clamp(29px,3vw,38px)/1.15 "Segoe UI",system-ui,sans-serif;letter-spacing:-.8px}
+.game1-page #room .g1-play-area .g1-note{color:#637589;font-size:16px;line-height:1.5}
+.game1-page #room .g1-player-chips{gap:9px}
+.game1-page #room .g1-player-chips span{padding:8px 12px;border:1px solid #cfe3eb;border-radius:999px;background:#f0f8fb;color:#27546a;font-size:13px}
+.game1-page #room .g1-play-area>.g1-primary{min-height:50px;min-width:210px;padding:0 24px;border-radius:12px;background:#087fa8;color:#fff;font:800 16px "Segoe UI",system-ui,sans-serif;box-shadow:0 3px 0 #066789;transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
+.game1-page #room .g1-play-area>.g1-primary:hover:not(:disabled){transform:translateY(-1px);background:#0992bd;box-shadow:0 4px 0 #066789}
+.game1-page #room .g1-play-area>.g1-primary:disabled{background:#a8d9e8;color:#21475b;opacity:.76;box-shadow:none}
+.game1-page #room .g1-board-head{padding-bottom:15px;border-color:#e0e8ef}
+.game1-page #room .g1-board-head h2{color:#173b53;font:800 21px "Segoe UI",system-ui,sans-serif}
+.game1-page #room .g1-board-head>strong{min-width:34px;text-align:center;border-radius:9px;background:#e7f4f8;color:#087fa8;font-size:16px}
+.game1-page #room .g1-board ol{gap:9px;margin:15px 0}
+.game1-page #room .g1-board li,.game1-page #room .g1-board li:first-child{min-height:46px;padding:8px 11px;border:1px solid #e0e8ef;border-radius:11px;background:#f8fafc;color:#2a3a4b;font-size:14px}
+.game1-page #room .g1-board li>b{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#e5f3f8;color:#087fa8;font-weight:900}
+.game1-page #room .g1-board li strong{color:#176b88;font-size:14px}
+:root[data-theme="dark"] .game1-page #room .g1-room-head{border-color:#39435c}
+:root[data-theme="dark"] .game1-page #room .g1-kicker{color:#65d6f8}
+:root[data-theme="dark"] .game1-page #room .g1-room-head h1{color:#f4f6fb}
+:root[data-theme="dark"] .game1-page #room .g1-room-head h1 span{background:#183b50;color:#65d6f8}
+:root[data-theme="dark"] .game1-page #room .g1-text-button{border-color:#4a536b;background:#232739;color:#e7f4fa}
+:root[data-theme="dark"] .game1-page #room .g1-card{border-color:#39435c;background:#232739;color:#f4f6fb;box-shadow:0 12px 30px #05081244}
+:root[data-theme="dark"] .game1-page #room .g1-play-area{background:radial-gradient(ellipse at 50% 38%,#20364b 0,#1c2032 70%)}
+:root[data-theme="dark"] .game1-page #room .g1-play-area h2,:root[data-theme="dark"] .game1-page #room .g1-board-head h2{color:#f4f6fb}
+:root[data-theme="dark"] .game1-page #room .g1-play-area .g1-note{color:#bac7d8}
+:root[data-theme="dark"] .game1-page #room .g1-player-chips span{border-color:#40526a;background:#26364b;color:#dff5ff}
+:root[data-theme="dark"] .game1-page #room .g1-play-area>.g1-primary:disabled{background:#3d6275;color:#e9f8ff}
+:root[data-theme="dark"] .game1-page #room .g1-board-head{border-color:#39435c}
+:root[data-theme="dark"] .game1-page #room .g1-board-head>strong{background:#183b50;color:#65d6f8}
+:root[data-theme="dark"] .game1-page #room .g1-board li,:root[data-theme="dark"] .game1-page #room .g1-board li:first-child{border-color:#39435c;background:#1c2032;color:#edf3fa}
+:root[data-theme="dark"] .game1-page #room .g1-board li>b{background:#173a50;color:#65d6f8}
+:root[data-theme="dark"] .game1-page #room .g1-board li strong{color:#9be5ff}
+@media(max-width:760px){.game1-page #room .g1-room-head{margin-bottom:14px}.game1-page #room .g1-room-grid{grid-template-columns:1fr}.game1-page #room .g1-play-area{min-height:340px}.game1-page #room .g1-card{padding:18px;border-radius:15px}}
+@media(prefers-reduced-motion:reduce){.game1-page #room .g1-play-area>.g1-primary{transition:none}}
