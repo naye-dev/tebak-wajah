@@ -3,8 +3,27 @@
 <body><header class="g1-header"><a href="index.html" class="g1-brand"><img src="frogs-logo.png" alt="">Frogs Play</a><span>GAME 1 · KICK OFF 2027</span><a href="index.html">Game Arena</a></header>
 <main class="g1-app">
 <section class="g1-screen active" id="entry">
-<div class="g1-welcome"><div class="g1-kicker">KUIS PENGETAHUAN FROGS</div><h1>FROGS <span>INSIDE</span></h1><p>Kenal FROGS. Kenal tim. Main bareng.</p><div class="g1-entry-actions"><button class="g1-primary" id="hostCreate">Buat game</button><form id="joinForm"><input id="joinCode" placeholder="Kode room" maxlength="12" required><input id="joinName" placeholder="Nama kamu" maxlength="24" required><button class="g1-secondary">Gabung</button></form></div><p class="g1-error" id="entryError"></p></div>
-<div class="g1-how"><b>CARA MAIN</b><span>01&nbsp; Pilih jawaban</span><span>02&nbsp; Kejar poin</span><span>03&nbsp; Masuk podium</span></div>
+<div class="g1-entry-card">
+  <div class="g1-entry-visual">
+    <div class="g1-entry-eyebrow"><span></span> KUIS KANTOR · GAME 1</div>
+    <h1>FROGS<br><em>INSIDE</em></h1>
+    <p>Ayo buktiin seberapa kenal kamu sama FROGS!</p>
+    <div class="g1-entry-tags"><span>Kenal FROGS</span><span>FROGS People</span><span>Values</span></div>
+    <img class="g1-entry-mascot" src="frogs-mascot.svg" alt="">
+  </div>
+  <div class="g1-entry-panel">
+    <div class="g1-entry-panel-heading"><div class="g1-kicker">SIAP-SIAP!</div><h2>Mau main sebagai siapa?</h2></div>
+    <button class="g1-primary g1-host-entry" id="hostCreate" type="button">Buat game</button>
+    <div class="g1-entry-divider"><span>atau gabung sebagai peserta</span></div>
+    <form id="joinForm" class="g1-join-form">
+      <label>Kode room<input id="joinCode" placeholder="Contoh: F1ABCD" maxlength="12" required></label>
+      <label>Nama kamu<input id="joinName" placeholder="Masukkan nama" maxlength="24" required></label>
+      <button class="g1-secondary g1-join-button" type="submit">Gabung ke game</button>
+    </form>
+    <p class="g1-error" id="entryError" role="alert"></p>
+  </div>
+</div>
+<div class="g1-how"><b>CARA MAIN</b><span><i>1</i> Pilih jawaban</span><span><i>2</i> Kumpulkan poin</span><span><i>3</i> Rebut podium</span></div>
 </section>
 <section class="g1-screen" id="setup">
 <div class="g1-page-head"><div><div class="g1-kicker">PANEL HOST</div><h1>Siapkan kuis</h1></div><button class="g1-text-button" data-go="entry">Kembali</button></div>
