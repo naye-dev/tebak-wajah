@@ -29,6 +29,9 @@ h1 span{display:block;color:#b9ef72;font-size:.55em;letter-spacing:-.045em;margi
 .games{padding-top:34px;scroll-margin-top:18px}
 h2{font-size:clamp(30px,4vw,48px);letter-spacing:-.055em;margin-bottom:18px}
 .game-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.game-card:has(.second-art){order:1}
+.game-card.ready{order:2}
+.game-card:has(.third-art){order:3}
 .game-card{background:#fff;border:1px solid #d9e3d4;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 0 #dce5d7}
 .art{height:135px;display:grid;place-items:center;overflow:hidden}
 .art span{font-size:72px;filter:drop-shadow(0 8px 5px #17382944);transform:rotate(-9deg)}
