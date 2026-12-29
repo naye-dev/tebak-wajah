@@ -15,6 +15,12 @@
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 .hub-header { position: relative; z-index: 2; background: var(--hub-bg, #f1f7fc); }
+html:has(.hub-header), body:has(.hub-header) {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
 .frogs-confirm {
   width: min(92vw, 460px);
   padding: 0;
