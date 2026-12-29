@@ -206,3 +206,10 @@ body{min-height:100dvh;background:var(--g1-page);color:var(--g1-ink);font-family
 :root[data-theme="dark"] .game1-page #setup .g1-question-list li button{border-color:#653b48;background:#392631;color:#ffb2b5}
 @media(max-width:760px){.game1-page #setup .g1-setup-grid{grid-template-columns:1fr}.game1-page #setup .g1-card{padding:19px;border-radius:15px}.game1-page #setup .g1-page-head{margin-bottom:14px}.game1-page #setup .g1-card h2{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.game1-page #setup .g1-text-button,.game1-page #setup .g1-secondary,.game1-page #setup .g1-card .wide{transition:none}}
+
+/* Host entry action: secondary button, not a text link */
+.game1-page .g1-host-entry{align-self:center;margin-top:12px;padding:9px 14px;min-height:40px;border:1px solid #d5dfea;border-radius:10px;background:#f7f9fc;color:#526375;text-decoration:none;text-underline-offset:0;font:700 13px "Segoe UI",system-ui,sans-serif;box-shadow:none;transform:none;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.game1-page .g1-host-entry:hover,.game1-page .g1-host-entry:focus-visible{border-color:#b8d7e4;background:#eaf5f8;color:#176b88;text-decoration:none;box-shadow:none;transform:none}
+:root[data-theme="dark"] .game1-page .g1-host-entry{border-color:#4a536b;background:#232739;color:#d8e1ec}
+:root[data-theme="dark"] .game1-page .g1-host-entry:hover,:root[data-theme="dark"] .game1-page .g1-host-entry:focus-visible{border-color:#52657e;background:#2b3248;color:#fff}
+@media(prefers-reduced-motion:reduce){.game1-page .g1-host-entry{transition:none}}
