@@ -197,6 +197,13 @@
       });
     }
   }
+  window.addEventListener("frogs-sound-stop",stopMemeAudio);
+  window.addEventListener("frogs-sound-mute",event=>{
+    muted=Boolean(event.detail?.muted);
+    if(muted)stopMemeAudio();
+    const toggle=$("soundToggle");
+    if(toggle){toggle.querySelector(".toggle-icon").textContent=muted?"ðŸ”‡":"ðŸ”Š";toggle.querySelector(".toggle-label").textContent=muted?"Suara OFF":"Suara ON";toggle.setAttribute("aria-label",muted?"Nyalakan suara":"Matikan suara");}
+  });
   function readAudioDuration(file){
     return new Promise((resolve,reject)=>{
       const audio=new Audio(),url=URL.createObjectURL(file);
@@ -580,7 +587,7 @@
       roundPhaseKey=effectKey;
       const outcome=round.winner&&round.phase==="ROUND_END"?"correct":wrongCount&&round.phase==="BUZZ_OPEN"?"wrong":null;
       roundMeme=outcome&&memeScenes().reveal?pickOutcomeMeme(outcome):null;
-      if(roundMeme)playMemeAudio(roundMeme);
+      if(roundMeme&&remote.role==="host")playMemeAudio(roundMeme);
     }
     ensureScreen("challenge");
     window.FrogsRoundUI.render(round,{
@@ -789,7 +796,7 @@
     try{
       if(name==="start"){
         const readiness=await roundRpc("state");
-        if(readiness.version!==3)throw new Error("Jalankan pembaruan frogs-rounds.sql di Supabase, lalu buat room baru.");
+        if(readiness.version!==4)throw new Error("Jalankan pembaruan frogs-rounds.sql di Supabase, lalu buat room baru.");
         await roundRpc("start");
       }
 

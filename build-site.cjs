@@ -6,3 +6,16 @@ for (const file of ["index.html", "hub.css", "hub.js", "round-ui.js", "round-ui.
   "script.js", "host-lobby.css", "projector-board.css", "frogs-header.js", "frogs-header.css", "supabase-config.js"]) {
   fs.copyFileSync(path.join(__dirname, file), path.join(output, file));
 }
+
+function copyDirectory(source, destination) {
+  if (!fs.existsSync(source)) return;
+  fs.mkdirSync(destination, { recursive: true });
+  for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
+    const from = path.join(source, entry.name);
+    const to = path.join(destination, entry.name);
+    if (entry.isDirectory()) copyDirectory(from, to);
+    else if (entry.isFile()) fs.copyFileSync(from, to);
+  }
+}
+
+copyDirectory(path.join(__dirname, "sounds"), path.join(output, "sounds"));

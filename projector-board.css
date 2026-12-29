@@ -230,6 +230,31 @@ body:has(#challengeScreen.active .round-host) #roundConnection {
   flex: 1;
   background: #c0362c;
 }
+.round-host .stage .board-actions .board-next {
+  background: #f4c542;
+  color: #172f43;
+  font-weight: 800;
+}
+.round-host .stage .board-actions .board-next:disabled { opacity: .55; }
+.round-host .stage .soundboard {
+  width: min(100%, 980px);
+  margin: 16px auto 0;
+  padding: 10px 14px;
+  border: 1px solid #31556c;
+  border-radius: 14px;
+  background: #17374e;
+  color: #eaf7ff;
+}
+.round-host .stage .soundboard > summary { cursor: pointer; font-weight: 800; }
+.round-host .stage .soundboard-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 8px; margin-top: 12px; }
+.round-host .stage .soundboard-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.round-host .stage .soundboard-row strong { min-width: 48px; }
+.round-host .stage .soundboard-row .btn { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+.round-host .stage .soundboard-row label input { display: none; }
+.round-host .stage .soundboard-custom { grid-column: 1 / -1; }
+.round-host .stage .soundboard-custom input[type="text"],
+.round-host .stage .soundboard-custom input[type="file"] { min-width: 0; max-width: 210px; padding: 7px; border: 1px solid #41677e; border-radius: 8px; background: #0e2a47; color: #eaf7ff; }
+.round-host .stage .soundboard-controls { display: flex; gap: 8px; margin-top: 10px; }
 .round-host .stage .board-actions .btn:disabled { opacity: .5; }
 .round-host .stage .board-actions .board-skip {
   flex: 0 0 220px;
@@ -255,10 +280,6 @@ body:has(#challengeScreen.active .round-host) #roundConnection {
   box-shadow: none;
 }
 .round-host > .error-message:empty { display: none; }
-.round-host[data-phase="FINISHED"] .stage .round-list {
-  overflow-y: auto;
-  min-height: 0;
-}
 .round-host[data-phase="FINISHED"] .stage > h2 {
   flex: 0 0 auto;
   margin: 0;
@@ -272,73 +293,6 @@ body:has(#challengeScreen.active .round-host) #roundConnection {
   text-align: center;
   color: #d5e8f5;
   font: 700 clamp(16px, 1.7vw, 24px) "Nunito Sans", sans-serif;
-}
-.round-host[data-phase="FINISHED"] .stage .final-podium {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: end;
-  justify-content: center;
-  gap: clamp(12px, 3vw, 44px);
-  width: min(760px, 100%);
-  min-height: 0;
-  margin: 0 auto;
-  padding: 12px 18px 0;
-}
-.round-host[data-phase="FINISHED"] .stage .podium-place {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: end;
-  gap: 8px;
-  min-width: 0;
-  color: #fff;
-  text-align: center;
-  animation: podium-rise .65s cubic-bezier(.2,.8,.2,1) both;
-}
-.round-host[data-phase="FINISHED"] .stage .podium-second { animation-delay: .12s; }
-.round-host[data-phase="FINISHED"] .stage .podium-first { animation-delay: .28s; }
-.round-host[data-phase="FINISHED"] .stage .podium-third { animation-delay: .42s; }
-.round-host[data-phase="FINISHED"] .stage .podium-name {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  font: 700 clamp(18px, 2.1vw, 30px)/1.1 "Fredoka", sans-serif;
-}
-.round-host[data-phase="FINISHED"] .stage .podium-score {
-  color: #d2eafa;
-  font: 800 clamp(13px, 1.2vw, 17px) "Nunito Sans", sans-serif;
-}
-.round-host[data-phase="FINISHED"] .stage .podium-block {
-  display: grid;
-  place-items: start center;
-  width: 100%;
-  padding-top: 14px;
-  border: 2px solid #75d7ff;
-  border-bottom: 0;
-  border-radius: 16px 16px 0 0;
-  background: linear-gradient(180deg, #246b91, #16476b);
-  color: #fff;
-  font: 700 clamp(26px, 3.3vw, 48px) "Fredoka", sans-serif;
-}
-.round-host[data-phase="FINISHED"] .podium-second .podium-block { height: 112px; }
-.round-host[data-phase="FINISHED"] .podium-first .podium-block {
-  height: 164px;
-  border-color: #a8e8ff;
-  background: linear-gradient(180deg, #3192bb, #17638c);
-}
-.round-host[data-phase="FINISHED"] .podium-third .podium-block { height: 82px; }
-.round-host[data-phase="FINISHED"] .stage > .round-list {
-  flex: 0 1 170px;
-  width: min(760px, 100%);
-  margin: 0 auto;
-  padding: 0 4px;
-}
-@keyframes podium-rise {
-  from { opacity: 0; transform: translateY(22px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .round-host[data-phase="FINISHED"] .podium-place { animation: none; }
 }
 .projector-player {
   display: grid;
