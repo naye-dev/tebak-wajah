@@ -12,6 +12,11 @@
       <button class="sound-toggle" id="soundToggle" type="button" aria-label="Matikan suara"><span class="toggle-icon">🔊</span> <span class="toggle-label">Suara ON</span></button>
     </div>`;
   script.replaceWith(header);
+  function updateHeaderScroll(){
+    header.classList.toggle("is-scrolled",window.scrollY>12);
+  }
+  window.addEventListener("scroll",updateHeaderScroll,{passive:true});
+  updateHeaderScroll();
   const dialog=document.createElement("dialog");
   dialog.className="frogs-confirm";
   dialog.innerHTML='<div class="frogs-confirm-card"><span class="frogs-confirm-mark" aria-hidden="true">!</span><h2 class="frogs-confirm-title">Konfirmasi</h2><p class="frogs-confirm-message"></p><div class="frogs-confirm-actions"><button type="button" class="frogs-confirm-cancel">Batal</button><button type="button" class="frogs-confirm-ok">Keluar room</button></div></div>';
