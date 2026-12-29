@@ -345,3 +345,12 @@ body{min-height:100dvh;background:var(--g1-page);color:var(--g1-ink);font-family
 /* Final ranking and mobile visibility */
 .game1-page #room.final-results .g1-room-grid{grid-template-columns:1fr}.game1-page #room.final-results .g1-board{display:none}.game1-page #room.final-results .g1-final-list{max-height:min(52vh,520px);min-height:260px}.game1-page #room.final-results .g1-live-podium{height:clamp(185px,26vh,245px)}
 @media(max-width:767px){.game1-page #room:not(.participant-answered) .g1-board{display:none}.game1-page #room.final-results .g1-final-list{max-height:56vh;min-height:220px}.game1-page #room.final-results .g1-room-grid{grid-template-columns:1fr}}
+
+/* Demo question loader */
+.game1-page #setup .g1-demo-load{display:block;width:100%;margin:0 0 4px;border:1px solid #b8d7e4;border-radius:10px;background:#eaf5f8;color:#176b88;font:800 13px "Segoe UI",system-ui,sans-serif}
+.game1-page #setup .g1-demo-load:hover:not(:disabled){background:#dff1f7}
+.game1-page #setup .g1-demo-load:disabled{opacity:.68;cursor:default}
+.game1-page #setup .g1-demo-note{margin:0 0 12px;color:#75879a;font-size:12px;line-height:1.4}
+:root[data-theme="dark"] .game1-page #setup .g1-demo-load{border-color:#4a536b;background:#1b3b50;color:#9ce7ff}
+:root[data-theme="dark"] .game1-page #setup .g1-demo-load:hover:not(:disabled){background:#214b64}
+:root[data-theme="dark"] .game1-page #setup .g1-demo-note{color:#b0b8ca}
