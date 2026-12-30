@@ -533,7 +533,7 @@ begin
 
   v_timer := coalesce((v_room.questions -> 0 ->> 'timer')::integer, 15);
   update public.quiz_rooms set status = 'playing', question_index = 0,
-    deadline = now() + make_interval(secs => greatest(1, v_timer))
+    deadline = now() + make_interval(secs => greatest(1, v_timer)) + interval '6 seconds'
   where room_code = v_room.room_code;
   return jsonb_build_object('started', true);
 end;
@@ -563,7 +563,8 @@ begin
   if not found or v_room.status <> 'playing'
     or v_room.question_index <> p_question_index
     or v_room.deadline is null
-    or (v_room.deadline <= now() and p_choice is not null) then
+    or (v_room.deadline <= now() and p_choice is not null)
+    or (v_room.deadline - interval '6 seconds' > now() and p_choice is not null) then
     raise exception 'Waktu menjawab sudah habis atau soal sudah berganti.';
   end if;
 
@@ -577,7 +578,7 @@ begin
     v_streak := v_player.streak + 1;
     v_timer := greatest(1, coalesce((v_room.questions -> v_room.question_index ->> 'timer')::integer, 15));
     v_points := 500
-      + round(700 * greatest(0, extract(epoch from (v_room.deadline - now())) / v_timer))::integer
+      + round(700 * least(1, greatest(0, extract(epoch from (v_room.deadline - interval '6 seconds' - now())) / v_timer)))::integer
       + greatest(0, v_streak - 1) * 100;
     update public.quiz_players set
       score = score + v_points,
@@ -675,7 +676,7 @@ begin
 
   v_timer := coalesce((v_room.questions -> v_next ->> 'timer')::integer, 15);
   update public.quiz_rooms set status = 'playing', question_index = v_next,
-    deadline = now() + make_interval(secs => greatest(1, v_timer))
+    deadline = now() + make_interval(secs => greatest(1, v_timer)) + interval '6 seconds'
   where room_code = v_room.room_code;
   return jsonb_build_object('question_index', v_next);
 end;

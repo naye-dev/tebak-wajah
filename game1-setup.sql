@@ -32,6 +32,7 @@ begin
     end if;
   end if;
 
+  v_state := v_state || jsonb_build_object('server_now', clock_timestamp());
   return v_state;
 end;
 $$;
