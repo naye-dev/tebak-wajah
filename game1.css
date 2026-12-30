@@ -393,3 +393,6 @@
 
 .game1-page .frogs-header { --fh-header-bg:var(--page); }
 .game1-page .frogs-header.is-scrolled { background:color-mix(in srgb,var(--page) 90%,transparent);backdrop-filter:blur(14px); }
+
+.g1-restoring .game1-page .g1-screen{display:none!important}.g1-restoring .game1-page::after{content:"Memulihkan sesi…";position:fixed;inset:0;display:grid;place-items:center;background:var(--page);color:var(--page-ink);z-index:100;font:700 20px system-ui}
+.game1-page .g1-room-code-field{display:flex;gap:8px;align-items:center}.game1-page .g1-room-code-field input{min-width:0;flex:1}.game1-page .g1-invite{display:flex;align-items:center;gap:18px;margin-top:16px;padding:14px;border:1px solid var(--panel-line);border-radius:16px}.game1-page .g1-invite canvas{width:132px;height:132px;image-rendering:pixelated;border-radius:8px}.game1-page .g1-invite input{width:100%}
