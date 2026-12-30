@@ -390,3 +390,6 @@
 @media(prefers-reduced-motion:reduce){
   .game1-page *, .game1-page *::before, .game1-page *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+.game1-page .frogs-header { --fh-header-bg:var(--page); }
+.game1-page .frogs-header.is-scrolled { background:color-mix(in srgb,var(--page) 90%,transparent);backdrop-filter:blur(14px); }
