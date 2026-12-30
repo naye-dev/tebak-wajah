@@ -396,3 +396,39 @@
 
 .g1-restoring .game1-page .g1-screen{display:none!important}.g1-restoring .game1-page::after{content:"Memulihkan sesi…";position:fixed;inset:0;display:grid;place-items:center;background:var(--page);color:var(--page-ink);z-index:100;font:700 20px system-ui}
 .game1-page .g1-room-code-field{display:flex;gap:8px;align-items:center}.game1-page .g1-room-code-field input{min-width:0;flex:1}.game1-page .g1-invite{display:flex;align-items:center;gap:18px;margin-top:16px;padding:14px;border:1px solid var(--panel-line);border-radius:16px}.game1-page .g1-invite canvas{width:132px;height:132px;image-rendering:pixelated;border-radius:8px}.game1-page .g1-invite input{width:100%}
+
+/* Entry palette */
+.game1-page {
+  --page:#eef4f7;--panel:#f5f9fb;--panel-strong:#fbfdfe;
+  --panel-line:#cbdce5;--field:#f3f7fa;
+}
+.game1-page::before {
+  background:radial-gradient(ellipse at 10% 8%,#cfe4ec80,transparent 42%),
+    radial-gradient(ellipse at 92% 88%,#d8e7ee80,transparent 38%);
+}
+:root[data-theme="dark"] .game1-page {
+  --page:#17212e;--panel:#202c3a;--panel-strong:#222e3d;--panel-line:#35465a;
+  --field:#192432;--field-line:#44566b;--muted:#b5c5d4;
+}
+:root[data-theme="dark"] .game1-page::before {
+  background:radial-gradient(ellipse at 8% 6%,#24435466,transparent 42%),
+    radial-gradient(ellipse at 94% 90%,#203d4b55,transparent 38%);
+}
+.game1-page .frogs-header {
+  background:transparent;box-shadow:none;--fh-header-bg:var(--page);
+}
+.game1-page .frogs-header.is-scrolled {
+  background:color-mix(in srgb,var(--page) 94%,transparent);
+  backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--panel-line);
+}
+.game1-page .g1-entry-card {background:var(--panel-strong);border-color:var(--panel-line)}
+.game1-page .g1-entry-visual {
+  background:radial-gradient(ellipse at 78% 50%,#28617a66,transparent 55%),
+    linear-gradient(135deg,#18394f,#20546b);
+}
+.game1-page .g1-entry-visual::before {opacity:0}
+:root[data-theme="dark"] .game1-page .g1-entry-visual {
+  background:radial-gradient(ellipse at 78% 50%,#285a704d,transparent 55%),
+    linear-gradient(135deg,#142e42,#1c4255);
+}
+.game1-page .g1-entry-panel {background:var(--panel-strong)}
