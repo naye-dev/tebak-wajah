@@ -628,3 +628,104 @@
 }
 
 .game1-page .g1-player-welcome {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Host game screens */
+.game1-page.g1-host-playing {
+  --page:#171b2a;--page-ink:#f4f7fb;--panel:#202638;--panel-strong:#232b3e;
+  --panel-line:#3a465d;--muted:#b6c3d1;--host-edge:#2f86a8;
+  background:#171b2a;color:#f4f7fb;overflow-x:hidden;
+}
+.game1-page.g1-host-playing::before {display:none}
+.game1-page.g1-host-playing .frogs-header {
+  width:min(1500px,94vw);height:68px;padding:0;gap:18px;background:#171b2a;
+  color:#f4f7fb;box-shadow:none;
+}
+.game1-page.g1-host-playing .g1-host-phase {
+  margin-left:12px;color:#9de6ff;font-size:clamp(16px,1.7vw,24px);font-weight:800;white-space:nowrap;
+}
+.game1-page.g1-host-playing .frogs-header #leaveGame {
+  position:relative;margin-left:8px;padding:0 14px;min-height:42px;border:1px solid #a75c6466;
+  border-radius:10px;background:transparent;color:#f4f7fb;font-weight:700;cursor:pointer;
+}
+.game1-page.g1-host-playing .frogs-header #leaveGame::before {
+  content:"";position:absolute;left:-14px;top:4px;bottom:4px;width:1px;background:#b76c7477;
+}
+.game1-page.g1-host-playing .g1-app {width:min(1500px,94vw);margin:10px auto}
+.game1-page.g1-host-playing .g1-room-head {display:none}
+.game1-page.g1-host-playing .g1-room-grid {display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+.game1-page.g1-host-playing .g1-play-area {
+  display:block;min-height:0;padding:0;border:0;background:none;box-shadow:none;
+}
+.game1-page.g1-host-playing .g1-host-stage {
+  display:flex;flex-direction:column;gap:clamp(10px,1.6vh,18px);
+  min-height:0;height:calc(100dvh - 100px);padding:clamp(16px,2.2vw,32px);
+  border:2px solid var(--host-edge);border-radius:24px;
+  background:linear-gradient(135deg,#0f2f4a,#115a80);color:#fff;overflow:auto;
+}
+.game1-page.g1-host-playing .g1-host-prep {
+  align-items:center;justify-content:center;text-align:center;gap:8px;overflow:hidden;
+}
+.game1-page.g1-host-playing .g1-host-prep img {width:min(220px,30%);height:clamp(100px,23vh,240px);object-fit:contain}
+.game1-page.g1-host-playing .g1-host-prep h2 {margin:0;font:800 clamp(25px,3vw,48px)/1.15 "Segoe UI",system-ui,sans-serif}
+.game1-page.g1-host-playing .g1-host-prep-count {
+  width:auto;height:auto;aspect-ratio:auto;margin:0;padding:0;border:0;border-radius:0;
+  background:none;color:#fff;box-shadow:none;animation:none;font-size:clamp(90px,18vh,210px);line-height:1;font-weight:900;
+}
+.game1-page.g1-host-playing .g1-host-question {display:flex;align-items:center;gap:20px;flex:1;min-height:0}
+.game1-page.g1-host-playing .g1-host-question h2 {
+  flex:1;min-width:0;margin:0;color:#fff;font:850 clamp(26px,3.1vw,52px)/1.16 "Segoe UI",system-ui,sans-serif;
+  letter-spacing:-.025em;overflow-wrap:anywhere;max-height:100%;overflow:auto;
+}
+.game1-page.g1-host-playing .g1-host-clock {
+  flex:0 0 auto;width:clamp(88px,9vw,140px);height:auto;aspect-ratio:1;margin:0;padding:0;
+  border-radius:50%;background:radial-gradient(closest-side,#17435e 77%,transparent 79%),
+    conic-gradient(from -90deg,#4cc9f5 var(--g1-timer-progress),#36627a 0);
+  color:#fff;font-size:clamp(19px,2vw,32px);box-shadow:none;animation:none;
+}
+.game1-page.g1-host-playing .g1-host-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.game1-page.g1-host-playing .g1-host-choice {
+  display:flex;align-items:center;gap:12px;min-height:clamp(55px,9vh,100px);padding:10px 14px;
+  border-radius:15px;color:#0b2236;background:#81ddfa;font-size:clamp(16px,1.65vw,27px);font-weight:750;
+  overflow-wrap:anywhere;
+}
+.game1-page.g1-host-playing .g1-host-choice:nth-child(2) {background:#c6bbfa}
+.game1-page.g1-host-playing .g1-host-choice:nth-child(3) {background:#f3b4d7}
+.game1-page.g1-host-playing .g1-host-choice:nth-child(4) {background:#9ce6b8}
+.game1-page.g1-host-playing .g1-host-choice b {
+  display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:9px;background:#0b22361a;font-weight:900;
+}
+.game1-page.g1-host-playing .g1-host-choice.is-correct {background:#78dca5;outline:3px solid #a7f3c8}
+.game1-page.g1-host-playing .g1-host-choice.is-muted {opacity:.48}
+.game1-page.g1-host-playing .g1-host-choice span {flex:1;min-width:0}
+.game1-page.g1-host-playing .g1-host-progress {display:grid;gap:7px;color:#d8f2ff;font-weight:700}
+.game1-page.g1-host-playing .g1-host-progress-track {height:8px;overflow:hidden;border-radius:8px;background:#ffffff30}
+.game1-page.g1-host-playing .g1-host-progress-track i {display:block;height:100%;background:#4cc9f5;border-radius:8px}
+.game1-page.g1-host-playing .g1-host-explanation {margin:0;padding:10px 14px;background:#ffffff16;border-radius:12px;color:#e3f5ff;line-height:1.4}
+.game1-page.g1-host-playing .g1-host-game-action {
+  flex:0 0 auto;min-height:48px;background:#4cc9f5;color:#0b2236;border:0;box-shadow:none;font-size:18px;
+}
+.game1-page.g1-host-playing .g1-board {
+  width:300px;min-width:0;padding:18px;background:#222b3c;border-color:#39465d;color:#f4f7fb;box-shadow:none;
+}
+.game1-page.g1-host-playing .g1-board-head h2 {font-size:0;color:#f4f7fb}
+.game1-page.g1-host-playing .g1-board-head h2::after {content:"Top 5";font-size:21px}
+.game1-page.g1-host-playing .g1-board li,
+:root[data-theme="dark"] .game1-page.g1-host-playing .g1-board li:first-child {
+  background:#1b3448;border-color:#34536a;color:#f4f7fb;
+}
+.game1-page.g1-host-playing .g1-board li>b,
+.game1-page.g1-host-playing .g1-board li strong {background:#24536d;color:#a4eaff}
+@media(max-width:900px) {
+  .game1-page.g1-host-playing .g1-room-grid {grid-template-columns:minmax(0,1fr) 220px}
+  .game1-page.g1-host-playing .g1-board {width:220px;padding:12px}
+}
+@media(max-width:650px) {
+  .game1-page.g1-host-playing .g1-room-grid {display:block}
+  .game1-page.g1-host-playing .g1-host-stage {height:auto;min-height:65dvh}
+  .game1-page.g1-host-playing .g1-board {width:100%;margin-top:12px}
+  .game1-page.g1-host-playing .g1-host-phase {margin-left:0;font-size:13px}
+  .game1-page.g1-host-playing .frogs-header {gap:5px}
+}
+
+:root[data-theme] .game1-page.g1-host-playing .g1-host-clock {background:radial-gradient(closest-side,#17435e 77%,transparent 79%),conic-gradient(from -90deg,#4cc9f5 var(--g1-timer-progress),#36627a 0);color:#fff;animation:none}
+:root[data-theme] .game1-page.g1-host-playing .g1-host-prep-count {background:none;color:#fff;animation:none}
